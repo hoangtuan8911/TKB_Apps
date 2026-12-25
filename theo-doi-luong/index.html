@@ -143,10 +143,12 @@
   }
   .form-row input.edit-input.filled { background: #bbf7d0; border-color: #16a34a; font-weight: 800; color: #14532d; }
   .form-row input.edit-input:focus { outline: 3px solid #2563eb; outline-offset: 1px; }
-  .add-row {
-    width: 100%; height: 44px; margin: 6px 0; border: 2px dashed #2563eb; border-radius: 8px;
-    font-size: 1rem; font-weight: 700; background: #fff; color: #1d4ed8; padding: 0 8px;
+  .thin-row {
+    display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 32px;
+    margin-bottom: 3px; padding: 4px 12px 4px 8px; border: none; border-radius: 6px;
+    font: inherit; font-size: 0.82rem; color: #64748b; text-align: left; cursor: pointer;
   }
+  .thin-row b { font-size: 1.1rem; color: #1d4ed8; }
   .guide-card ol { margin: 0; padding-left: 20px; }
   .guide-card li { margin-bottom: 6px; }
   .edit-confirm { margin-top: 10px; padding-top: 8px; border-top: 2px solid #cbd5e1; }
@@ -244,7 +246,7 @@
       <div class="sum-card"><div class="lbl">Trung bình tháng trước thuế</div><div class="val" id="sumAvgPretax">0</div><div class="usd" id="sumAvgPretaxUsd">0.00 USD</div></div>
       <div class="sum-card"><div class="lbl">Trung bình tháng sau thuế</div><div class="val" id="sumAvg">0</div><div class="usd" id="sumAvgUsd">0.00 USD</div></div>
     </div>
-    <p class="hint">Chạm số tháng để mở phiếu nhập. Gõ số rồi bấm Tiếp để sang ô dưới, số tự lưu. Dòng chưa hiện thì chọn ở + Thêm dòng.</p>
+    <p class="hint">Chạm số tháng để mở phiếu nhập. Gõ số rồi bấm Tiếp để sang ô dưới, số tự lưu. Dòng trống thu thành vạch mảnh, chạm vào để mở ô.</p>
     <div class="legend">
       <span class="grp-taxable">Thu nhập chịu thuế</span>
       <span class="grp-nontax">Thu nhập không chịu thuế</span>
@@ -292,7 +294,7 @@
       <h2>Hướng dẫn</h2>
       <ol>
         <li>Chạm số tháng (hàng nút 1–12) để mở phiếu nhập tháng đó. Chạm tên dòng trong bảng để nhập dòng đó cho cả 12 tháng.</li>
-        <li>Phiếu chỉ hiện dòng hay dùng và dòng đã có số ở tháng này hoặc tháng trước. Dòng khác chọn ở <b>+ Thêm dòng…</b></li>
+        <li>Phiếu hiện đủ các dòng theo thứ tự như bảng. Dòng hay dùng và dòng có số ở tháng này hoặc tháng trước có ô nhập sẵn. Dòng trống thu thành vạch mảnh màu xám, chạm vào để mở ô nhập.</li>
         <li>Gõ số, bấm <b>Tiếp</b> (trên phiếu hoặc trên bàn phím) để sang ô dưới. Số tự lưu khi gõ, tự có dấu phẩy phần nghìn.</li>
         <li><b>±</b> đổi số âm/dương (cho dòng điều chỉnh). <b>000</b> thêm ba số 0.</li>
         <li><b>Chép tháng trước</b> điền Lương, Phụ cấp xe, Giảm trừ gia cảnh, Người phụ thuộc từ tháng trước vào ô còn trống.</li>
@@ -1019,7 +1021,6 @@
 
   // Dòng luôn hiện trong phiếu tháng, kể cả khi trống.
   const COMMON_KEYS = ["luong", "nguoiPhuThuoc", "giamTruGiaCanh"];
-  const GROUP_SHORT = { taxable: "chịu thuế", nontax: "không chịu thuế", deduct: "khấu trừ", other: "khấu trừ khác" };
   let lastInput = null;
 
   function openMonthEdit(monthIndex, focusKey) {
@@ -1048,7 +1049,7 @@
     render();
   }
 
-  // Phiếu tháng hiện: dòng chung, dòng có số ở tháng này hoặc tháng trước, dòng vừa thêm.
+  // Dòng có ô nhập: dòng chung, dòng có số ở tháng này hoặc tháng trước, dòng vừa chạm mở. Dòng khác thu thành vạch mảnh.
   function isRowShown(row, monthIndex) {
     const months = currentYearData().months;
     if (COMMON_KEYS.indexOf(row.key) >= 0 || editMode.extra.indexOf(row.key) >= 0) return true;
@@ -1073,17 +1074,11 @@
       const i = editMode.month;
       const m = yearData.months[i];
       document.getElementById("editTitle").textContent = "Tháng " + (i + 1);
-      const hiddenRows = [];
       displayRows().forEach(function (row) {
         if (isRowShown(row, i)) html += formRowHtml(i, row.label, row, m.v[row.key]);
-        else hiddenRows.push(row);
+        else html += "<button type='button' class='thin-row grp-" + row.group + "' data-open-key='" + row.key + "'>" +
+          "<span>" + row.label + "</span><b>+</b></button>";
       });
-      if (hiddenRows.length) {
-        html += "<select id='addRowSelect' class='add-row'><option value=''>+ Thêm dòng…</option>" +
-          hiddenRows.map(function (r) {
-            return "<option value='" + r.key + "'>" + r.label + " (" + GROUP_SHORT[r.group] + ")</option>";
-          }).join("") + "</select>";
-      }
       html += "<div class='edit-confirm'>" +
         "<div class='calc-line'><span>Thu nhập sau thuế tính được</span><strong id='editNet'>0</strong></div>" +
         "<div class='calc-line'><span>Chênh lệch</span><strong id='editDiff'>—</strong></div>" +
@@ -1259,14 +1254,7 @@
     if (e.target.classList.contains("edit-input")) commitEditInput(e.target, true);
   });
   editBody.addEventListener("change", function (e) {
-    if (e.target.classList.contains("edit-input")) {
-      commitEditInput(e.target);
-    } else if (e.target.id === "addRowSelect" && e.target.value) {
-      editMode.extra.push(e.target.value);
-      editMode.focusKey = e.target.value;
-      editMode.focusMonth = editMode.month;
-      renderEdit();
-    }
+    if (e.target.classList.contains("edit-input")) commitEditInput(e.target);
   });
   editBody.addEventListener("focusin", function (e) {
     if (e.target.classList.contains("edit-input")) lastInput = e.target;
@@ -1278,6 +1266,16 @@
     }
   });
   editBody.addEventListener("click", function (e) {
+    const thin = e.target.closest("button.thin-row");
+    if (thin) {
+      commitOpenEdits();
+      const key = thin.getAttribute("data-open-key");
+      editMode.extra.push(key);
+      editMode.focusKey = key;
+      editMode.focusMonth = editMode.month;
+      renderEdit();
+      return;
+    }
     if (e.target && e.target.id === "btnEditConfirm") tryConfirmMonth();
   });
   const keyBar = document.getElementById("keyBar");

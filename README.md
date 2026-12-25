@@ -109,7 +109,7 @@ Bản copy của Bảng lương (Claude làm 25/12/2026 để Nick thử), đổ
 Khác Bảng lương ở cửa sổ nhập:
 
 - Mọi ô là ô nhập mở sẵn. Gõ là tự lưu, tự chèn dấu phẩy phần nghìn. Phím Enter / **Tiếp** sang ô dưới.
-- Phiếu tháng chỉ hiện Người phụ thuộc, Giảm trừ gia cảnh, Lương, và dòng có số ở tháng này hoặc tháng trước. Dòng khác chọn ở **+ Thêm dòng…** (`isRowShown`, `COMMON_KEYS`).
+- Phiếu tháng hiện đủ các dòng theo thứ tự của bảng. Người phụ thuộc, Giảm trừ gia cảnh, Lương, và dòng có số ở tháng này hoặc tháng trước có ô nhập sẵn (`isRowShown`, `COMMON_KEYS`). Dòng khác thu thành vạch mảnh `.thin-row`, chạm vào thì mở ô nhập.
 - Thanh nút trên cùng cửa sổ: **±** đổi dấu (bàn phím số iPhone không có dấu trừ), **000**, **↓ Các tháng sau** (chép số ô đang chọn sang mọi tháng sau, `applyLaterMonths`), **Tiếp**, **Chép tháng trước** (chép `FILL_FORWARD` vào ô trống, `copyPrevMonth`). Thanh này chặn `pointerdown` để bàn phím không đóng.
 - Bỏ nút Áp dụng / Bỏ qua tháng sau trên từng ô. Nút **Xong** đóng cửa sổ.
 
