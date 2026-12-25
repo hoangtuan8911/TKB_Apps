@@ -85,17 +85,17 @@ Mục quá số ngày đổi bị tô nổi trên danh sách. Đổi giá trị 
 
 Ghi bảng lương theo năm lương, trên một máy. Lần đầu mở: năm **2026** trống, chưa có số. Người dùng tự nhập lại. Có thể tạo năm lương sau; năm mới cũng trống.
 
-Bảng có 12 tháng, cột **Tổng**, **Tổng cả năm**, **Refund**, **Trung bình tháng**, **USD**. Cột USD lấy số VNĐ chia 26,000. Nhóm dòng giống sheet lương: thu nhập chịu thuế, thu nhập không chịu thuế, khấu trừ cá nhân, khấu trừ khác.
+Bảng có 12 tháng, cột **Tổng**, **Tổng cả năm**, **Refund**, **Trung bình tháng**, **USD**. Cột USD lấy số VNĐ chia 26,000. Nhóm dòng giống sheet lương và mỗi nhóm một màu: thu nhập chịu thuế xanh dương, thu nhập không chịu thuế xanh lá, khấu trừ cá nhân vàng, khấu trừ khác hồng. Cùng màu đó dùng trên bảng và cửa sổ nhập.
 
 Bảo hiểm tháng = 8% / 1.5% / 1% của **Lương**. Thu nhập phải đóng thuế = tổng chịu thuế − BHXH − BHYT − BHTN − điều chỉnh bảo hiểm − giảm trừ gia cảnh − số người phụ thuộc × 6,200,000. Cột tổng và cột năm cũng dùng 6,200,000. Thuế tháng và thuế năm theo bậc lũy tiến; căn cứ ≤ 0 thì thuế = 0. **Refund** = tổng thuế 12 tháng − thuế năm.
 
 Thu nhập sau thuế = tổng thu nhập trước thuế − thuế − BHXH − BHYT − BHTN − điều chỉnh bảo hiểm − công đoàn − điều chỉnh công đoàn − ba dòng khấu trừ khác.
 
-**Người phụ thuộc** và **Giảm trừ gia cảnh** nằm trên cùng vùng nhập. Chạm một tháng hoặc tên dòng để mở cửa sổ nhập một tháng hoặc một dòng. Mỗi lần nhập chọn **Áp dụng tháng sau** hoặc **Bỏ qua tháng sau**. Áp dụng thì các tháng sau được điền cùng giá trị. Bỏ qua thì các tháng sau để trống và không hỏi lại giá trị đó. Tháng trước giữ nguyên. Ô đã điền vẫn sửa được bằng cách mở lại cửa sổ tháng. **Công đoàn** là số nhập tay, không có công thức phần trăm. Số tiền hiện dấu phẩy phần ngàn ngay khi đang gõ.
+**Người phụ thuộc** và **Giảm trừ gia cảnh** nằm trên cùng vùng nhập. Chạm một tháng hoặc tên dòng để mở cửa sổ nhập. Mọi tên dòng luôn hiện. Ô bắt đầu đóng. Chạm ô để mở nhập. Lưu xong ô đóng lại và hiện giá trị đã lưu với nền xanh. Khi ô đang mở, chọn **Áp dụng tháng sau** hoặc **Bỏ qua tháng sau**. Áp dụng thì các tháng sau được điền cùng giá trị. Bỏ qua thì các tháng sau để trống và không hỏi lại giá trị đó. Tháng trước giữ nguyên. **Công đoàn** là số nhập tay, không có công thức phần trăm. Số tiền hiện dấu phẩy phần ngàn ngay khi đang gõ.
 
-Ô đã lưu có nền xanh; ô trống để nền trắng. Đóng cửa sổ nhập thì giá trị đang gõ được lưu. **Bảo hiểm cho người thân** cộng vào thu nhập chịu thuế. **Khấu trừ bảo hiểm cho người thân** trừ vào thu nhập sau thuế.
+Ô đã lưu có nền xanh đậm; ô trống giữ màu nhóm. Đóng cửa sổ nhập thì giá trị đang gõ được lưu. **Bảo hiểm cho người thân** cộng vào thu nhập chịu thuế. **Khấu trừ bảo hiểm cho người thân** trừ vào thu nhập sau thuế.
 
-Mỗi tháng có ô **Lương thực nhận**. Nút **Xác nhận nhanh**: khớp với thu nhập sau thuế thì một lần chạm xác nhận tháng. Lệch thì hiện chênh lệch và không xác nhận. Sửa tháng đã xác nhận thì hủy xác nhận.
+Cuối cửa sổ tháng hiện thu nhập sau thuế tính được và nút **Xác nhận nhanh**. Không cần gõ số thực nhận: một lần chạm xác nhận số tính được. Nếu tháng còn số thực nhận đã gõ từ trước và số đó lệch, app hiện chênh lệch và không xác nhận. Sửa tháng đã xác nhận thì hủy xác nhận.
 
 **Xuất Excel** tải file `.xlsx`, tên sheet = năm lương + 1 (năm 2026 thì sheet `2027`). Cùng nhãn dòng, nhóm, tháng 1–12, tổng, công thức. **Backup** tải `bang-luong_backup_DDMMYYYY.json`. **Khôi phục** chỉ nhận file của app này.
 
