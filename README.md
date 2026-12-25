@@ -11,13 +11,13 @@ Hub các app dùng trên trình duyệt. Trang chủ là menu, mỗi app một n
 
 Không cần cài thư viện. Không có bước build.
 
-Nút **Làm mới** trên menu và trên app tải lại trang, lấy bản mới từ mạng. Dữ liệu khoản trong trình duyệt vẫn còn. Dòng **Cập nhật lúc** hiện ngày giờ của bản đang mở, dạng `25/12/2026 08:30`.
+Nút **↻** góc trên bên phải menu và app tải lại trang, lấy bản mới từ mạng. Dữ liệu khoản trong trình duyệt vẫn còn. Dòng **Cập nhật lúc** hiện ngày giờ của bản đang mở, dạng `25/12/2026 08:30`.
 
 ## App hiện có
 
 ### Menu (`index.html`)
 
-Hiện tiêu đề **TKB_Apps**, nút **Hướng dẫn**, nút **Làm mới**, dòng **Cập nhật lúc**, và nút **Các khoản chờ thu**. Bấm nút app thì mở `cho-thu/`.
+Hiện tiêu đề **TKB_Apps**, nút **↻** góc trên bên phải, dòng **Cập nhật lúc**, và nút **Các khoản chờ thu**. Bấm nút app thì mở `cho-thu/`.
 
 ### Các khoản chờ thu (`cho-thu/index.html`)
 
@@ -34,7 +34,7 @@ Theo dõi khoản tiền người khác còn nợ, trên một máy.
 - Lọc Đang chờ / Quá hạn / Đã thu. Tìm theo tên khoản hoặc tên người trả, không phân biệt hoa thường.
 - Xóa khoản: hỏi xác nhận.
 - Xuất JSON tải file sao lưu. Nhập JSON hỏi xác nhận rồi thay toàn bộ dữ liệu. File sai thì giữ dữ liệu cũ.
-- Nút **Về menu**, **Hướng dẫn**, **Làm mới**. **Ctrl+Alt+T** mở popup xem mã nguồn.
+- Nút **Về menu**. Nút **↻** góc trên bên phải tải lại bản mới. **Ctrl+Alt+T** mở popup xem mã nguồn.
 
 ## Cấu trúc file
 
@@ -50,11 +50,11 @@ TKB_Apps/
     └── update-build-info.yml
 ```
 
-Muốn đổi giao diện hoặc luật của app chờ thu: sửa `cho-thu/index.html`. Muốn thêm app mới: tạo thư mục mới có `index.html`, rồi thêm một nút vào `index.html` ở gốc. Nhớ gắn `cache-bust.js`, nút Làm mới, và dòng Cập nhật lúc giống hai trang hiện có.
+Muốn đổi giao diện hoặc luật của app chờ thu: sửa `cho-thu/index.html`. Muốn thêm app mới: tạo thư mục mới có `index.html`, rồi thêm một nút vào `index.html` ở gốc. Nhớ gắn `cache-bust.js`, nút ↻ góc trên bên phải, và dòng Cập nhật lúc giống hai trang hiện có.
 
 ## Chỗ lưu dữ liệu
 
-App chờ thu lưu trên trình duyệt, `localStorage`, khóa `tkb_cho_thu_v1`. Tắt trình duyệt rồi mở lại trên cùng máy thì dữ liệu còn. Máy khác hoặc trình duyệt khác không thấy dữ liệu đó. Bấm Làm mới không xóa khóa này.
+App chờ thu lưu trên trình duyệt, `localStorage`, khóa `tkb_cho_thu_v1`. Tắt trình duyệt rồi mở lại trên cùng máy thì dữ liệu còn. Máy khác hoặc trình duyệt khác không thấy dữ liệu đó. Bấm ↻ không xóa khóa này.
 
 Mỗi khoản gồm: `id`, `name`, `payer`, `amount` (số cần thu), `dueDate`, `note`, `collected`, `collectedDate`, `actualAmount`, `mismatchReason`, `parentId` (nếu là khoản phụ), `postponements` (lịch sử dời ngày).
 
@@ -68,7 +68,7 @@ Sao lưu: nút **Xuất** tải file JSON. **Nhập** đọc lại file đó.
 - Tên hàm và biến tiếng Anh, ngắn, đúng việc: `formatMoney`, `isOverdue`, `saveItems`.
 - Chữ trên giao diện tiếng Việt.
 - Logic tính (định dạng tiền, quá hạn, tổng, kiểm tra form) nằm trong hàm, rồi mới vẽ lại danh sách.
-- Popup (form, hướng dẫn, xác nhận, xem code) nằm trong trang, không mở cửa sổ hệ thống.
+- Popup (form, xác nhận, xem code) nằm trong trang, không mở cửa sổ hệ thống.
 - Không thêm thư viện nếu trình duyệt đã làm được.
 
 ## Logo

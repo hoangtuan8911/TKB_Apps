@@ -24,7 +24,13 @@
     background: var(--bg); color: var(--ink);
   }
   .wrap { max-width: 720px; margin: 0 auto; padding: 14px 12px 40px; }
-  h1 { font-size: 1.25rem; margin: 0 0 10px; }
+  h1 { font-size: 1.25rem; margin: 0 44px 10px 0; }
+  .btn-refresh {
+    position: fixed; top: 10px; right: 10px; z-index: 15;
+    width: 36px; height: 36px; padding: 0; border: none; border-radius: 10px;
+    background: #b45309; color: #fff; font-size: 1.15rem; font-weight: 700;
+    cursor: pointer; line-height: 36px;
+  }
   .totals { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 10px; }
   @media (min-width: 560px) { .totals { grid-template-columns: 1fr 1fr 1fr; } }
   .total {
@@ -39,7 +45,6 @@
     cursor: pointer; color: #fff; background: #64748b;
   }
   .btn-primary { background: var(--accent); }
-  .btn-warn { background: #b45309; }
   .btn-danger { background: #b91c1c; }
   .btn-filter { background: #e2e8f0; color: var(--ink); }
   .btn-filter.active { background: #0f766e; color: #fff; }
@@ -115,8 +120,6 @@
   .row-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   .err { color: var(--overdue); font-weight: 700; min-height: 1.2em; margin: 8px 0 0; }
   .hist { font-size: 0.85rem; color: var(--muted); margin: 8px 0 0; padding-left: 1.1rem; }
-  .help-body { font-size: 0.92rem; line-height: 1.45; }
-  .help-body ul { padding-left: 1.1rem; }
   .source-card { max-height: 85vh; display: flex; flex-direction: column; }
   .source-card pre {
     flex: 1 1 auto; min-height: 0; overflow: auto; background: #0f172a; color: #e2e8f0;
@@ -127,6 +130,7 @@
 </style>
 </head>
 <body>
+  <button id="btnRefresh" class="btn-refresh" type="button" aria-label="Làm mới" title="Làm mới">↻</button>
   <div class="wrap">
     <h1>Các khoản chờ thu</h1>
     <div class="totals">
@@ -143,8 +147,6 @@
       <button id="btnExport" class="btn" type="button">Xuất</button>
       <button id="btnImport" class="btn" type="button">Nhập</button>
       <input id="importFile" type="file" accept="application/json,.json" class="hidden">
-      <button id="btnHelp" class="btn" type="button">Hướng dẫn</button>
-      <button id="btnRefresh" class="btn btn-warn" type="button">Làm mới</button>
       <a id="btnMenu" class="btn" href="../?v=853d702" style="text-decoration:none;display:inline-flex;align-items:center;">Về menu</a>
     </div>
     <p id="pageMsg" class="msg" role="status"></p>
@@ -226,25 +228,6 @@
         <button id="btnConfirmOk" class="btn btn-danger" type="button">Đồng ý</button>
         <button id="btnConfirmCancel" class="btn" type="button">Hủy</button>
       </div>
-    </div>
-  </div>
-
-  <div id="helpOverlay" class="overlay hidden">
-    <div class="card">
-      <h2>Hướng dẫn Các khoản chờ thu</h2>
-      <div class="help-body">
-        <ul>
-          <li>Bấm <strong>Thêm</strong>, điền tên, người trả, số tiền, ngày dự kiến.</li>
-          <li>Khoản quá ngày hiện nhãn <strong>Quá hạn</strong> và được tô đỏ.</li>
-          <li>Bấm một khoản để sửa, xem lịch sử dời ngày, hoặc xóa. Đổi ngày phải nhập lý do.</li>
-          <li>Tick đã thu: nhập số thực thu. Nếu khác số cần thu thì nhập lý do. Lý do <strong>thu thiếu</strong> có thể tạo khoản phụ cho phần còn lại.</li>
-          <li>Lọc Đang chờ / Quá hạn / Đã thu. Tìm theo tên khoản hoặc người trả.</li>
-          <li><strong>Xuất</strong> / <strong>Nhập</strong> để sao lưu JSON. Dữ liệu lưu trên máy này.</li>
-          <li><strong>Làm mới</strong> lấy bản app mới, dữ liệu khoản vẫn còn.</li>
-          <li><strong>Ctrl+Alt+T</strong>: xem mã nguồn.</li>
-        </ul>
-      </div>
-      <button id="btnCloseHelp" class="btn btn-primary" type="button">Đóng</button>
     </div>
   </div>
 
@@ -742,8 +725,6 @@
     if (this.files && this.files[0]) importJsonFile(this.files[0]);
   });
 
-  document.getElementById("btnHelp").addEventListener("click", function () { show("helpOverlay"); });
-  document.getElementById("btnCloseHelp").addEventListener("click", function () { hide("helpOverlay"); });
   document.getElementById("btnRefresh").addEventListener("click", function () {
     if (window.tkbHardRefresh) window.tkbHardRefresh();
     else location.reload();

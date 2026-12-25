@@ -38,8 +38,12 @@
     cursor: pointer; text-decoration: none; color: #fff;
   }
   .app-btn { background: #0ea5e9; box-shadow: 0 2px 0 rgba(15, 23, 42, 0.2); }
-  .btn-help { background: #134e4a; margin-top: 12px; }
-  .btn-refresh { background: #b45309; margin-top: 10px; }
+  .btn-refresh {
+    position: fixed; top: 10px; right: 10px; z-index: 15;
+    width: 36px; height: 36px; padding: 0; border: none; border-radius: 10px;
+    background: #b45309; color: #fff; font-size: 1.15rem; font-weight: 700;
+    cursor: pointer; line-height: 36px;
+  }
   .overlay {
     position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
     display: flex; align-items: flex-start; justify-content: center;
@@ -51,8 +55,6 @@
     border-radius: 14px; padding: 16px; margin-top: 8px;
   }
   .card h2 { margin: 0 0 10px; font-size: 1.15rem; }
-  .help-body { font-size: 0.92rem; line-height: 1.45; }
-  .help-body ul { padding-left: 1.1rem; margin: 8px 0; }
   .source-card { max-height: 85vh; display: flex; flex-direction: column; }
   .source-card pre {
     flex: 1 1 auto; min-height: 0; overflow: auto;
@@ -66,6 +68,7 @@
 </style>
 </head>
 <body>
+  <button id="btnRefresh" class="btn-refresh" type="button" aria-label="Làm mới" title="Làm mới">↻</button>
   <div class="wrap">
     <div class="inner">
       <h1>TKB_Apps</h1>
@@ -73,24 +76,7 @@
       <div class="app-list">
         <a class="app-btn" id="btnChoThu" href="cho-thu/?v=853d702">Các khoản chờ thu</a>
       </div>
-      <button id="btnHelp" class="btn btn-help" type="button">Hướng dẫn</button>
-      <button id="btnRefresh" class="btn btn-refresh" type="button">Làm mới</button>
       <div id="buildInfo" class="build-info">Cập nhật lúc 25/12/2026 09:13</div>
-    </div>
-  </div>
-
-  <div id="helpOverlay" class="overlay hidden">
-    <div class="card">
-      <h2>Hướng dẫn menu</h2>
-      <div class="help-body">
-        <ul>
-          <li>Bấm <strong>Các khoản chờ thu</strong> để mở app theo dõi tiền chờ thu.</li>
-          <li><strong>Làm mới</strong> tải lại bản mới từ mạng. Dữ liệu khoản trên máy vẫn còn.</li>
-          <li>Dòng <strong>Cập nhật lúc</strong> là ngày giờ của bản đang mở.</li>
-          <li><strong>Ctrl+Alt+T</strong>: xem mã nguồn trong popup.</li>
-        </ul>
-      </div>
-      <button id="btnCloseHelp" class="btn btn-close" type="button">Đóng</button>
     </div>
   </div>
 
@@ -104,8 +90,6 @@
 
 <script>
 (function () {
-  function openHelp() { document.getElementById("helpOverlay").classList.remove("hidden"); }
-  function closeHelp() { document.getElementById("helpOverlay").classList.add("hidden"); }
   function openSource() {
     const pre = document.getElementById("sourceView");
     if (!pre.dataset.loaded) {
@@ -116,8 +100,6 @@
   }
   function closeSource() { document.getElementById("sourceOverlay").classList.add("hidden"); }
 
-  document.getElementById("btnHelp").addEventListener("click", openHelp);
-  document.getElementById("btnCloseHelp").addEventListener("click", closeHelp);
   document.getElementById("btnCloseSource").addEventListener("click", closeSource);
   document.getElementById("btnRefresh").addEventListener("click", function () {
     if (window.tkbHardRefresh) window.tkbHardRefresh();
