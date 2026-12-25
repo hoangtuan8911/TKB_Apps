@@ -272,7 +272,7 @@
       <button id="btnSettings" class="btn" type="button">⚙ Cài đặt</button>
       <button id="btnShare" class="btn btn-ok" type="button">Chia sẻ</button>
       <button id="btnPdf" class="btn btn-primary" type="button">Nhập từ PDF</button>
-      <input id="pdfFile" type="file" accept="application/pdf,.pdf" class="hidden">
+      <input id="pdfFile" type="file" accept="application/pdf,.pdf" multiple class="hidden">
       <button id="btnNewYear" class="btn btn-primary" type="button">Tạo năm sau</button>
       <button id="btnExcel" class="btn" type="button">Xuất Excel</button>
       <button id="btnBackup" class="btn btn-backup" type="button">Backup</button>
@@ -411,7 +411,7 @@
         <li><b>Cài đặt</b>: công thức tháng (tạm tính) có tháng áp dụng: giảm trừ bản thân, mỗi người phụ thuộc, tỷ lệ bảo hiểm, biểu thuế tháng. Công thức năm (quyết toán) có năm áp dụng, tính cả năm 1/1–31/12; biểu năm tự tính = biểu tháng × 12 hoặc nhập riêng. Refund = tổng thuế tạm tính 12 tháng − thuế năm. Giảm trừ bản thân tính cho tháng có Lương.</li>
         <li><b>↓ Các tháng sau</b> chép số ở ô đang chọn sang mọi tháng sau.</li>
         <li>Cuối phiếu tháng là thu nhập sau thuế tính được. Đúng thì chạm <b>Xác nhận nhanh</b>. Tháng đã xác nhận có số tháng màu xanh lá; số lệch màu đỏ.</li>
-        <li><b>Nhập từ PDF</b>: chọn file phiếu lương PDF. Lần đầu gõ mật khẩu file; tick "Nhớ mật khẩu trên máy này" thì lần sau app tự mở (mật khẩu chỉ nằm trong trình duyệt này, không có trong Backup; xóa ở Cài đặt). App đọc chữ ngay trên máy, hiện bảng xem trước và phần so với tổng trên phiếu. Chạm <b>Điền vào app</b> thì số trên phiếu thay số đang có của tháng đó, và tháng chuyển trạng thái đã xác nhận (xanh lá) nếu thực nhận app tính khớp phiếu; lệch thì tháng màu đỏ. Tháng chưa có số: chạm số tháng sẽ hỏi <b>Nhập từ PDF</b> hay <b>Nhập tay</b>. Dòng nào trên phiếu chưa khớp dòng trong app thì app liệt kê ra, không điền.</li>
+        <li><b>Nhập từ PDF</b>: chọn một hoặc nhiều file phiếu lương PDF (chọn nhiều file trong ứng dụng Tệp). Nhiều file thì app hiện một bảng chung, mỗi tháng một dòng, bấm <b>Điền tất cả</b> một lần; hai file cùng tháng thì lấy file chọn sau. Lần đầu gõ mật khẩu file; tick "Nhớ mật khẩu trên máy này" thì lần sau app tự mở (mật khẩu chỉ nằm trong trình duyệt này, không có trong Backup; xóa ở Cài đặt). App đọc chữ ngay trên máy, hiện bảng xem trước và phần so với tổng trên phiếu. Chạm <b>Điền vào app</b> thì số trên phiếu thay số đang có của tháng đó, và tháng chuyển trạng thái đã xác nhận (xanh lá) nếu thực nhận app tính khớp phiếu; lệch thì tháng màu đỏ. Tháng chưa có số: chạm số tháng sẽ hỏi <b>Nhập từ PDF</b> hay <b>Nhập tay</b>. Dòng nào trên phiếu chưa khớp dòng trong app thì app liệt kê ra, không điền.</li>
         <li><b>Chia sẻ</b> gửi link app này (không kèm số liệu). Người nhận mở link sẽ có app trống của riêng họ.</li>
         <li>Dữ liệu lưu trên máy này, riêng với app Bảng lương. Backup thường xuyên để không mất.</li>
       </ol>
@@ -1407,6 +1407,9 @@
   ];
   const MONTHS_EN = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
   let pdfBytes = null;
+  // Nhiều file một lần: đọc lần lượt, gom kết quả rồi hiện một bảng chung.
+  let pdfQueue = [];
+  let batch = null; // { results, failed, pw, name }
   let pdfTarget = null; // tháng anh chọn khi bấm "Nhập từ PDF" trong một tháng
   let pdfResult = null;
 
@@ -1507,6 +1510,8 @@
   function clearPdf() {
     pdfBytes = null;
     pdfResult = null;
+    pdfQueue = [];
+    batch = null;
     document.getElementById("fldPdfPw").value = "";
   }
   // Mật khẩu PDF nhớ trên máy: khóa riêng, không nằm trong dữ liệu app nên không vào Backup.
@@ -1530,22 +1535,84 @@
         if (document.getElementById("chkRememberPw").checked) localStorage.setItem(PDF_PW_KEY, password);
         else localStorage.removeItem(PDF_PW_KEY);
       }
+      if (batch && password) batch.pw = password;
       return readPdfLines(pdf).then(function (lines) {
         pdf.destroy();
-        showPdfPreview(parsePayslip(lines));
+        const res = parsePayslip(lines);
+        if (!batch) { showPdfPreview(res); return; }
+        res.file = batch.name;
+        if (res.month === null) batch.failed.push(batch.name + ": không thấy Payroll cycle");
+        else batch.results.push(res);
+        nextPdf();
       });
     }).catch(function (err) {
       if (err && err.name === "PasswordException") {
         document.getElementById("fldPdfPw").value = "";
-        document.getElementById("pdfPwErr").textContent = !password ? "" : typed ? "Sai mật khẩu. Thử lại." : "Mật khẩu đã lưu không đúng. Nhập lại.";
+        document.getElementById("pdfPwErr").textContent = (batch ? "File " + batch.name + ". " : "") +
+          (!password ? "" : typed ? "Sai mật khẩu. Thử lại." : "Mật khẩu đã lưu không đúng. Nhập lại.");
         show("pdfPwOverlay");
         document.getElementById("fldPdfPw").focus();
         return;
       }
       hide("pdfPwOverlay");
+      if (batch && !(err && err.message === "load")) {
+        batch.failed.push(batch.name + ": không đọc được file");
+        nextPdf();
+        return;
+      }
       clearPdf();
       setPageMsg(err && err.message === "load" ? "Không tải được bộ đọc PDF. Kiểm tra mạng rồi thử lại." : "Không đọc được file PDF.");
     });
+  }
+  function nextPdf() {
+    const file = pdfQueue.shift();
+    if (!file) { showBatchPreview(); return; }
+    batch.name = file.name;
+    const reader = new FileReader();
+    reader.onload = function () {
+      pdfBytes = new Uint8Array(reader.result);
+      tryOpenPdf(batch.pw || savedPdfPw() || undefined, false);
+    };
+    reader.readAsArrayBuffer(file);
+  }
+  // Bảng chung: mỗi tháng một dòng. Hai file cùng tháng thì lấy file chọn sau.
+  function showBatchPreview() {
+    const byKey = {};
+    const dupes = [];
+    batch.results.forEach(function (r) {
+      const key = monthKey(r.year, r.month);
+      if (byKey[key]) dupes.push("Tháng " + fmtMonthKey(key) + " có 2 file, lấy file sau (" + r.file + ").");
+      byKey[key] = r;
+    });
+    const list = Object.keys(byKey).sort().map(function (k) { return byKey[k]; });
+    batch.final = list;
+    document.getElementById("pdfTitle").textContent = "Nhập " + list.length + " phiếu lương";
+    let html = "";
+    if (list.length) {
+      html += "<table class='pdf-table'><tr><th>Tháng</th><th class='num'>Thực nhận phiếu</th><th class='num'>App tính</th></tr>" +
+        list.map(function (r) {
+          const yd = store.years[String(r.year)];
+          const cur = yd ? yd.months[r.month].v : emptyMonth().v;
+          const net = calcMonth(Object.assign({}, cur, r.values), monthRule(r.year, r.month)).net;
+          const slip = r.checks.net;
+          const okRow = slip == null || slip === net;
+          return "<tr class='" + (okRow ? "ok" : "bad") + "'><td>" + (r.month + 1) + "/" + r.year +
+            (cur.luong != null ? " <small>(sẽ thay)</small>" : "") + "</td><td class='num'>" +
+            (slip == null ? "—" : formatMoney(slip)) + "</td><td class='num'>" + formatMoney(net) + "</td></tr>";
+        }).join("") + "</table>";
+      html += "<p class='hint'>Xanh: khớp, điền xong tự xác nhận. Đỏ: lệch, điền xong tháng màu đỏ để anh kiểm tra.</p>";
+    }
+    const notes = dupes.slice();
+    list.forEach(function (r) {
+      if (r.unmatched.length) notes.push("Tháng " + (r.month + 1) + "/" + r.year + " có dòng chưa khớp, chưa điền: " +
+        r.unmatched.map(function (u) { return escHtml(u.label) + " " + formatMoney(u.value); }).join("; ") + ".");
+    });
+    batch.failed.forEach(function (f) { notes.push("Bỏ qua " + escHtml(f) + "."); });
+    if (notes.length) html += "<div class='pdf-warn'>" + notes.map(function (t) { return "<div>" + t + "</div>"; }).join("") + "</div>";
+    document.getElementById("pdfBody").innerHTML = html;
+    document.getElementById("btnPdfApply").textContent = "Điền tất cả";
+    document.getElementById("btnPdfApply").classList.toggle("hidden", !list.length);
+    show("pdfOverlay");
   }
 
   function showPdfPreview(res) {
@@ -1555,6 +1622,8 @@
       return;
     }
     pdfResult = res;
+    document.getElementById("btnPdfApply").textContent = "Điền vào app";
+    document.getElementById("btnPdfApply").classList.remove("hidden");
     const yearData = store.years[String(res.year)];
     const current = yearData ? yearData.months[res.month].v : emptyMonth().v;
     const merged = Object.assign({}, current, res.values);
@@ -1590,11 +1659,19 @@
   }
 
   function applyPdf() {
-    const res = pdfResult;
-    if (!res) return;
+    const list = batch && batch.final ? batch.final : pdfResult ? [pdfResult] : [];
+    if (!list.length) return;
+    list.forEach(applyPdfResult);
+    store.currentYear = list[list.length - 1].year;
+    saveStore();
+    hide("pdfOverlay");
+    clearPdf();
+    setPageMsg("");
+    render();
+  }
+  function applyPdfResult(res) {
     if (!store.years[String(res.year)]) store.years[String(res.year)] = emptyYear();
-    store.currentYear = res.year;
-    const yearData = currentYearData();
+    const yearData = store.years[String(res.year)];
     const month = yearData.months[res.month];
     Object.keys(res.values).forEach(function (key) {
       if (month.v[key] !== res.values[key]) {
@@ -1607,11 +1684,6 @@
     const net = calcMonth(month.v, monthRule(res.year, res.month)).net;
     month.actual = res.checks.net != null ? res.checks.net : net;
     month.confirmed = month.actual === net;
-    saveStore();
-    hide("pdfOverlay");
-    clearPdf();
-    setPageMsg("");
-    render();
   }
 
   // --- Cài đặt thuế: công thức tháng (tạm tính) và công thức năm (quyết toán) ---
@@ -1999,8 +2071,16 @@
     document.getElementById("pdfFile").click();
   });
   document.getElementById("pdfFile").addEventListener("change", function () {
-    const file = this.files && this.files[0];
-    if (!file) return;
+    const files = this.files ? Array.prototype.slice.call(this.files) : [];
+    if (!files.length) return;
+    setPageMsg("");
+    if (files.length > 1) {
+      batch = { results: [], failed: [], pw: "", name: "" };
+      pdfQueue = files;
+      nextPdf();
+      return;
+    }
+    const file = files[0];
     const reader = new FileReader();
     reader.onload = function () {
       pdfBytes = new Uint8Array(reader.result);
@@ -2017,7 +2097,15 @@
   document.getElementById("fldPdfPw").addEventListener("keydown", function (e) {
     if (e.key === "Enter") document.getElementById("btnPdfPwOk").click();
   });
-  document.getElementById("btnPdfPwCancel").addEventListener("click", function () { hide("pdfPwOverlay"); clearPdf(); });
+  document.getElementById("btnPdfPwCancel").addEventListener("click", function () {
+    hide("pdfPwOverlay");
+    if (batch) {
+      batch.failed.push(batch.name + ": không có mật khẩu");
+      nextPdf();
+      return;
+    }
+    clearPdf();
+  });
   document.getElementById("btnPdfApply").addEventListener("click", applyPdf);
   document.getElementById("btnPdfCancel").addEventListener("click", function () { hide("pdfOverlay"); clearPdf(); });
   // Chia sẻ link app (không kèm dữ liệu): iPhone mở bảng chia sẻ, máy tính copy link.
