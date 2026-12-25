@@ -55,7 +55,7 @@ Ngày dự kiến thu luôn sửa tay được. Sửa khác ngày app vừa tín
 - Nếu lý do đúng chữ `thu thiếu` và thực thu nhỏ hơn số cần thu: hỏi có tạo khoản phụ không. Đồng ý thì tạo khoản mới, cùng người trả hoặc người mượn, tên gốc thêm ` (còn thiếu)`, số tiền bằng phần còn thiếu, chọn lại ngày dự kiến, ghi chú ghi mã khoản gốc.
 - Bỏ tick đã thu: khoản về danh sách chờ hoặc quá hạn. Nếu đã sinh khoản phụ chưa thu thì hỏi xác nhận rồi xóa khoản phụ. Nếu khoản phụ đã thu thì không cho bỏ tick.
 - Ba dòng tổng không có khung: **Đang chờ:**, **Quá hạn:**, **Đã thu trong tháng:**. Nhãn bên trái, số tiền bên phải, ba màu khác nhau.
-- Nút **+ Thêm** khác màu. Lọc bằng combobox Đang chờ / Quá hạn / Đã thu. Tìm theo tên khoản hoặc tên người trả / người mượn, không phân biệt hoa thường.
+- Nút **+ Thêm** khác màu. Lọc bằng combobox Chưa thu / Đang chờ / Quá hạn / Đã thu / Tất cả. Mở app mặc định là **Chưa thu** (đang chờ và quá hạn), khoản đã thu ẩn đi; chọn Đã thu hoặc Tất cả để xem lại (Claude sửa 25/12/2026). Tìm theo tên khoản hoặc tên người trả / người mượn, không phân biệt hoa thường.
 - Xóa khoản: hỏi xác nhận.
 - **Backup** tải file `cho-thu_backup_DDMMYYYY.json` chứa mọi khoản đang có trên máy này. Chưa có khoản thì file vẫn tải, danh sách trống.
 - **Khôi phục** chỉ nhận file của app này, kể cả file do nút **Xuất** bản trước tải về (`cho-thu-backup.json`, `app` là `cho-thu`). Hỏi xác nhận rồi thay toàn bộ dữ liệu. Hủy thì dữ liệu giữ nguyên. File sao lưu cả hub hoặc file sai thì báo lỗi và giữ dữ liệu cũ. File của Lưu mật khẩu cũng bị từ chối ở đây.

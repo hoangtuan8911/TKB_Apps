@@ -159,10 +159,11 @@
     <div class="toolbar">
       <button id="btnAdd" class="btn btn-add" type="button">+ Thêm</button>
       <select id="filterSelect" class="filter" aria-label="Lọc khoản">
-        <option value="">Tất cả</option>
+        <option value="open">Chưa thu</option>
         <option value="wait">Đang chờ</option>
         <option value="overdue">Quá hạn</option>
         <option value="collected">Đã thu</option>
+        <option value="">Tất cả</option>
       </select>
       <input id="searchInput" class="search" type="search" placeholder="Tìm tên khoản hoặc người trả">
       <button id="btnExport" class="btn" type="button">Backup</button>
@@ -307,7 +308,8 @@
   const APP_ID = "cho-thu";
 
   let items = [];
-  let filter = "";
+  // Mặc định chỉ hiện khoản đang chờ và quá hạn; khoản đã thu ẩn.
+  let filter = "open";
   let editingId = null;
   let originalDue = "";
   let computedDue = "";
@@ -423,6 +425,7 @@
   }
 
   function matchesFilter(it) {
+    if (filter === "open") return !it.collected;
     if (filter === "wait") return !it.collected && !isOverdue(it);
     if (filter === "overdue") return isOverdue(it);
     if (filter === "collected") return !!it.collected;
