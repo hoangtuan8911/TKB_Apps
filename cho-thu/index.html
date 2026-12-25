@@ -16,6 +16,7 @@
     --bg: #ecfdf5; --ink: #0f172a; --muted: #475569;
     --card: #fff; --line: #cbd5e1; --accent: #0f766e;
     --overdue: #b91c1c; --overdue-bg: #fee2e2;
+    --wait: #1d4ed8; --month: #047857;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; min-height: 100%; }
@@ -23,35 +24,49 @@
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     background: var(--bg); color: var(--ink);
   }
-  .wrap { max-width: 720px; margin: 0 auto; padding: 14px 12px 40px; }
-  h1 { font-size: 1.25rem; margin: 0 44px 10px 0; }
-  .btn-refresh {
-    position: fixed; top: 10px; right: 10px; z-index: 15;
+  .topbar {
+    position: sticky; top: 0; z-index: 12;
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 10px;
+    background: #115e59; color: #fff;
+  }
+  .topbar h1 {
+    flex: 1; margin: 0; font-size: 1.05rem; font-weight: 800;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .btn-home, .btn-refresh {
     width: 36px; height: 36px; padding: 0; border: none; border-radius: 10px;
-    background: #b45309; color: #fff; font-size: 1.15rem; font-weight: 700;
-    cursor: pointer; line-height: 36px;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 1.15rem; font-weight: 700; cursor: pointer;
+    text-decoration: none; flex: 0 0 36px;
   }
-  .totals { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 10px; }
-  @media (min-width: 560px) { .totals { grid-template-columns: 1fr 1fr 1fr; } }
+  .btn-home { background: #0f766e; }
+  .btn-refresh { background: #b45309; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 14px 12px 40px; }
+  .totals { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
   .total {
-    background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px;
+    display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+    background: none; border: none; border-radius: 0; padding: 2px 0;
   }
-  .total .lbl { font-size: 0.78rem; color: var(--muted); }
-  .total .val { font-size: 1.1rem; font-weight: 800; }
-  .total.overdue .val { color: var(--overdue); }
+  .total .lbl { font-size: 1.15rem; font-weight: 800; }
+  .total .val { font-size: 1.35rem; font-weight: 800; }
+  .total.wait .lbl, .total.wait .val { color: var(--wait); }
+  .total.overdue .lbl, .total.overdue .val { color: var(--overdue); }
+  .total.month .lbl, .total.month .val { color: var(--month); }
   .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
   .btn {
     border: none; border-radius: 10px; padding: 10px 12px; font-weight: 700;
     cursor: pointer; color: #fff; background: #64748b;
   }
   .btn-primary { background: var(--accent); }
+  .btn-add { background: #c2410c; }
   .btn-danger { background: #b91c1c; }
-  .btn-filter { background: #e2e8f0; color: var(--ink); }
-  .btn-filter.active { background: #0f766e; color: #fff; }
-  .search {
-    flex: 1 1 140px; min-width: 120px; border: 1px solid var(--line);
-    border-radius: 10px; padding: 10px 12px; font-size: 1rem;
+  .search, .filter {
+    border: 1px solid var(--line); border-radius: 10px;
+    padding: 0 10px; font-size: 1rem; background: #fff; color: var(--ink);
   }
+  .search { flex: 1 1 140px; min-width: 120px; }
+  .filter { flex: 1 1 140px; min-width: 140px; }
   .msg { min-height: 1.2em; color: var(--overdue); font-weight: 700; margin: 0 0 8px; }
   .empty { color: var(--muted); padding: 16px 4px; }
   .item {
@@ -130,24 +145,29 @@
 </style>
 </head>
 <body>
-  <button id="btnRefresh" class="btn-refresh" type="button" aria-label="Làm mới" title="Làm mới">↻</button>
-  <div class="wrap">
+  <header class="topbar">
+    <a id="btnHome" class="btn-home" href="../?v=8a75bf1" aria-label="Trang chủ" title="Trang chủ">⌂</a>
     <h1>Các khoản chờ thu</h1>
+    <button id="btnRefresh" class="btn-refresh" type="button" aria-label="Làm mới" title="Làm mới">↻</button>
+  </header>
+  <div class="wrap">
     <div class="totals">
-      <div class="total"><div class="lbl">Đang chờ</div><div class="val" id="totalWait">0</div></div>
-      <div class="total overdue"><div class="lbl">Quá hạn</div><div class="val" id="totalOverdue">0</div></div>
-      <div class="total"><div class="lbl">Đã thu trong tháng</div><div class="val" id="totalMonth">0</div></div>
+      <div class="total wait"><div class="lbl">Đang chờ:</div><div class="val" id="totalWait">0</div></div>
+      <div class="total overdue"><div class="lbl">Quá hạn:</div><div class="val" id="totalOverdue">0</div></div>
+      <div class="total month"><div class="lbl">Đã thu trong tháng:</div><div class="val" id="totalMonth">0</div></div>
     </div>
     <div class="toolbar">
-      <button id="btnAdd" class="btn btn-primary" type="button">Thêm</button>
-      <button id="btnFilterWait" class="btn btn-filter" type="button" data-filter="wait">Đang chờ</button>
-      <button id="btnFilterOverdue" class="btn btn-filter" type="button" data-filter="overdue">Quá hạn</button>
-      <button id="btnFilterCollected" class="btn btn-filter" type="button" data-filter="collected">Đã thu</button>
+      <button id="btnAdd" class="btn btn-add" type="button">+ Thêm</button>
+      <select id="filterSelect" class="filter" aria-label="Lọc khoản">
+        <option value="">Tất cả</option>
+        <option value="wait">Đang chờ</option>
+        <option value="overdue">Quá hạn</option>
+        <option value="collected">Đã thu</option>
+      </select>
       <input id="searchInput" class="search" type="search" placeholder="Tìm tên khoản hoặc người trả">
       <button id="btnExport" class="btn" type="button">Xuất</button>
       <button id="btnImport" class="btn" type="button">Nhập</button>
       <input id="importFile" type="file" accept="application/json,.json" class="hidden">
-      <a id="btnMenu" class="btn" href="../?v=8a75bf1" style="text-decoration:none;display:inline-flex;align-items:center;">Về menu</a>
     </div>
     <p id="pageMsg" class="msg" role="status"></p>
     <div id="itemList"></div>
@@ -157,16 +177,58 @@
   <div id="formOverlay" class="overlay hidden">
     <div class="card">
       <h2 id="formTitle">Thêm khoản</h2>
-      <label for="fldName">Tên khoản</label>
-      <input id="fldName" type="text">
-      <label for="fldPayer">Người hoặc đơn vị phải trả</label>
-      <input id="fldPayer" type="text">
-      <label for="fldAmount">Số tiền cần thu</label>
-      <input id="fldAmount" type="text" inputmode="numeric">
-      <label for="fldDue">Ngày dự kiến thu</label>
-      <input id="fldDue" type="date">
-      <label for="fldNote">Ghi chú</label>
-      <textarea id="fldNote"></textarea>
+      <label for="fldType">Loại khoản</label>
+      <select id="fldType">
+        <option value="">— chọn loại —</option>
+        <option value="claim">Claim</option>
+        <option value="loan">Cho mượn</option>
+        <option value="advance">Chi trước</option>
+        <option value="other">Khác</option>
+      </select>
+      <div id="claimSubWrap" class="hidden">
+        <label for="fldClaimSub">Loại con</label>
+        <select id="fldClaimSub">
+          <option value="">— chọn loại con —</option>
+          <option value="job">job</option>
+          <option value="ot">OT</option>
+          <option value="insurance">bảo hiểm</option>
+          <option value="other">Khác</option>
+        </select>
+      </div>
+      <div id="claimSubOtherWrap" class="hidden">
+        <label for="fldClaimSubOther">Tên loại con</label>
+        <input id="fldClaimSubOther" type="text">
+      </div>
+      <div id="otherTypeWrap" class="hidden">
+        <label for="fldOtherType">Tên loại</label>
+        <input id="fldOtherType" type="text">
+      </div>
+      <div id="commonFields" class="hidden">
+        <label for="fldName">Tên khoản</label>
+        <input id="fldName" type="text">
+        <div id="payerWrap">
+          <label for="fldPayer">Người hoặc đơn vị phải trả</label>
+          <input id="fldPayer" type="text">
+        </div>
+        <div id="borrowerWrap" class="hidden">
+          <label for="fldBorrower">Người mượn</label>
+          <input id="fldBorrower" type="text">
+        </div>
+        <div id="expenseWrap" class="hidden">
+          <label for="fldExpense">Nội dung chi</label>
+          <input id="fldExpense" type="text">
+        </div>
+        <label for="fldAmount">Số tiền cần thu</label>
+        <input id="fldAmount" type="text" inputmode="numeric">
+        <label for="fldSpend">Ngày chi</label>
+        <input id="fldSpend" type="date">
+        <label for="fldNotify">Ngày thông báo thu</label>
+        <input id="fldNotify" type="date">
+        <label for="fldDue">Ngày dự kiến thu</label>
+        <input id="fldDue" type="date">
+        <label for="fldNote">Ghi chú</label>
+        <textarea id="fldNote"></textarea>
+      </div>
       <div id="reasonWrap" class="hidden">
         <label for="fldReason">Lý do dời ngày</label>
         <input id="fldReason" type="text">
@@ -248,6 +310,8 @@
   let filter = "";
   let editingId = null;
   let originalDue = "";
+  let computedDue = "";
+  let dueManual = false;
   let collectId = null;
   let pendingFollow = null;
   let confirmAction = null;
@@ -258,6 +322,13 @@
   }
   function pad(n) { return n < 10 ? "0" + n : String(n); }
   function monthPrefix() { return todayISO().slice(0, 7); }
+
+  function addDays(iso, n) {
+    const p = String(iso || "").split("-");
+    if (p.length !== 3) return "";
+    const d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]) + n);
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  }
 
   function formatMoney(n) {
     const v = Number(n) || 0;
@@ -294,7 +365,32 @@
   function isOverdue(it) {
     return !it.collected && it.dueDate < todayISO();
   }
-  function isWaiting(it) { return !it.collected; }
+
+  function counterpart(it) {
+    if (it.type === "loan") return it.borrower || it.payer || "";
+    return it.payer || it.borrower || "";
+  }
+
+  function typeLabel(it) {
+    if (it.type === "claim") {
+      if (it.claimSub === "job") return "Claim · job";
+      if (it.claimSub === "ot") return "Claim · OT";
+      if (it.claimSub === "insurance") return "Claim · bảo hiểm";
+      if (it.claimSub === "other") return "Claim · " + (it.claimSubOther || "Khác");
+      return "Claim";
+    }
+    if (it.type === "loan") return "Cho mượn";
+    if (it.type === "advance") return "Chi trước";
+    if (it.type === "other") return it.otherType || "Khác";
+    return "";
+  }
+
+  function dueOffset(type, claimSub) {
+    if (type === "claim" && claimSub === "insurance") return 7;
+    if (type === "advance") return 7;
+    if (type === "claim" && (claimSub === "job" || claimSub === "ot")) return 15;
+    return null;
+  }
 
   function loadItems() {
     try {
@@ -305,7 +401,7 @@
     } catch (e) { return []; }
   }
   function saveItems() {
-    localStorage.setItem(STORE_KEY, JSON.stringify({ app: APP_ID, version: 1, items: items }));
+    localStorage.setItem(STORE_KEY, JSON.stringify({ app: APP_ID, version: 2, items: items }));
   }
 
   function newId() {
@@ -336,7 +432,7 @@
     const q = document.getElementById("searchInput").value.trim().toLowerCase();
     if (!q) return true;
     return (it.name || "").toLowerCase().indexOf(q) !== -1 ||
-      (it.payer || "").toLowerCase().indexOf(q) !== -1;
+      counterpart(it).toLowerCase().indexOf(q) !== -1;
   }
 
   function formatDate(iso) {
@@ -350,11 +446,7 @@
     document.getElementById("totalWait").textContent = formatMoney(t.wait);
     document.getElementById("totalOverdue").textContent = formatMoney(t.overdue);
     document.getElementById("totalMonth").textContent = formatMoney(t.month);
-
-    ["wait", "overdue", "collected"].forEach(function (f) {
-      const btn = document.querySelector('[data-filter="' + f + '"]');
-      btn.classList.toggle("active", filter === f);
-    });
+    document.getElementById("filterSelect").value = filter;
 
     const list = document.getElementById("itemList");
     const shown = items.filter(function (it) { return matchesFilter(it) && matchesSearch(it); });
@@ -369,7 +461,9 @@
     list.innerHTML = shown.map(function (it) {
       const od = isOverdue(it);
       const cls = "item" + (od ? " overdue" : "") + (it.collected ? " collected" : "");
-      let meta = it.payer + " · dự kiến " + formatDate(it.dueDate);
+      const who = counterpart(it);
+      let meta = (typeLabel(it) ? typeLabel(it) + " · " : "") + who + " · dự kiến " + formatDate(it.dueDate);
+      if (it.expense) meta += " · " + escapeHtml(it.expense);
       if (it.note) meta += " · " + escapeHtml(it.note);
       if (it.collected) {
         meta += " · thực thu " + formatMoney(it.actualAmount) + " · ngày thu " + formatDate(it.collectedDate);
@@ -399,17 +493,71 @@
   function hide(id) { document.getElementById(id).classList.add("hidden"); }
   function setPageMsg(t) { document.getElementById("pageMsg").textContent = t || ""; }
 
+  function syncTypeFields() {
+    const type = document.getElementById("fldType").value;
+    const sub = document.getElementById("fldClaimSub").value;
+    const showCommon = !!type || !!editingId;
+    document.getElementById("commonFields").classList.toggle("hidden", !showCommon);
+    document.getElementById("claimSubWrap").classList.toggle("hidden", type !== "claim");
+    document.getElementById("claimSubOtherWrap").classList.toggle("hidden", !(type === "claim" && sub === "other"));
+    document.getElementById("otherTypeWrap").classList.toggle("hidden", type !== "other");
+    document.getElementById("payerWrap").classList.toggle("hidden", type === "loan");
+    document.getElementById("borrowerWrap").classList.toggle("hidden", type !== "loan");
+    document.getElementById("expenseWrap").classList.toggle("hidden", type !== "advance");
+    if (type === "loan" && !document.getElementById("fldBorrower").value) {
+      document.getElementById("fldBorrower").value = document.getElementById("fldPayer").value;
+    }
+    if (type && type !== "loan" && !document.getElementById("fldPayer").value) {
+      document.getElementById("fldPayer").value = document.getElementById("fldBorrower").value;
+    }
+  }
+
+  function recalcDue() {
+    if (dueManual) return;
+    const type = document.getElementById("fldType").value;
+    const sub = document.getElementById("fldClaimSub").value;
+    const off = dueOffset(type, sub);
+    const notice = document.getElementById("fldNotify").value;
+    if (off != null && notice) {
+      const next = addDays(notice, off);
+      document.getElementById("fldDue").value = next;
+      computedDue = next;
+    }
+    syncReason();
+  }
+
+  function baselineDue() {
+    if (editingId && originalDue) return originalDue;
+    return computedDue;
+  }
+
+  function syncReason() {
+    const due = document.getElementById("fldDue").value;
+    const base = baselineDue();
+    const changed = !!base && due !== base;
+    document.getElementById("reasonWrap").classList.toggle("hidden", !changed);
+  }
+
   function openForm(it) {
     editingId = it ? it.id : null;
-    originalDue = it ? it.dueDate : "";
+    originalDue = it ? (it.dueDate || "") : "";
+    computedDue = "";
+    dueManual = false;
     document.getElementById("formTitle").textContent = it ? "Sửa khoản" : "Thêm khoản";
-    document.getElementById("fldName").value = it ? it.name : "";
-    document.getElementById("fldPayer").value = it ? it.payer : "";
+    document.getElementById("fldType").value = it && it.type ? it.type : "";
+    document.getElementById("fldClaimSub").value = it && it.claimSub ? it.claimSub : "";
+    document.getElementById("fldClaimSubOther").value = it ? (it.claimSubOther || "") : "";
+    document.getElementById("fldOtherType").value = it ? (it.otherType || "") : "";
+    document.getElementById("fldName").value = it ? (it.name || "") : "";
+    document.getElementById("fldPayer").value = it ? (it.payer || "") : "";
+    document.getElementById("fldBorrower").value = it ? (it.borrower || (it.type === "loan" ? it.payer : "") || "") : "";
+    document.getElementById("fldExpense").value = it ? (it.expense || "") : "";
     document.getElementById("fldAmount").value = it ? formatMoney(it.amount) : "";
-    document.getElementById("fldDue").value = it ? it.dueDate : todayISO();
+    document.getElementById("fldSpend").value = it ? (it.spendDate || "") : "";
+    document.getElementById("fldNotify").value = it ? (it.notifyDate || "") : "";
+    document.getElementById("fldDue").value = it ? (it.dueDate || "") : "";
     document.getElementById("fldNote").value = it ? (it.note || "") : "";
     document.getElementById("fldReason").value = "";
-    document.getElementById("reasonWrap").classList.add("hidden");
     document.getElementById("formErr").textContent = "";
     document.getElementById("btnDelete").classList.toggle("hidden", !it);
     const hist = document.getElementById("histList");
@@ -418,50 +566,111 @@
       return "<li>" + formatDate(p.oldDate) + " → " + formatDate(p.newDate) +
         " · " + escapeHtml(p.reason) + " · " + escapeHtml(p.at) + "</li>";
     }).join("");
+    syncTypeFields();
+    syncReason();
     show("formOverlay");
   }
 
   function onDueChange() {
     const due = document.getElementById("fldDue").value;
-    const changed = editingId && originalDue && due !== originalDue;
-    document.getElementById("reasonWrap").classList.toggle("hidden", !changed);
+    const base = baselineDue();
+    dueManual = !!(base && due && due !== base);
+    if (!dueManual && computedDue && due === computedDue) dueManual = false;
+    syncReason();
+  }
+
+  function readForm() {
+    return {
+      type: document.getElementById("fldType").value,
+      claimSub: document.getElementById("fldClaimSub").value,
+      claimSubOther: document.getElementById("fldClaimSubOther").value.trim(),
+      otherType: document.getElementById("fldOtherType").value.trim(),
+      name: document.getElementById("fldName").value.trim(),
+      payer: document.getElementById("fldPayer").value.trim(),
+      borrower: document.getElementById("fldBorrower").value.trim(),
+      expense: document.getElementById("fldExpense").value.trim(),
+      amountRaw: document.getElementById("fldAmount").value.trim(),
+      spendDate: document.getElementById("fldSpend").value,
+      notifyDate: document.getElementById("fldNotify").value,
+      dueDate: document.getElementById("fldDue").value,
+      note: document.getElementById("fldNote").value.trim()
+    };
+  }
+
+  function applyForm(it, f, amount) {
+    it.type = f.type;
+    it.claimSub = f.type === "claim" ? f.claimSub : "";
+    it.claimSubOther = f.type === "claim" && f.claimSub === "other" ? f.claimSubOther : "";
+    it.otherType = f.type === "other" ? f.otherType : "";
+    it.name = f.name;
+    it.payer = f.type === "loan" ? (f.borrower || f.payer) : f.payer;
+    it.borrower = f.type === "loan" ? f.borrower : "";
+    it.expense = f.type === "advance" ? f.expense : "";
+    it.amount = amount;
+    it.spendDate = f.spendDate;
+    it.notifyDate = f.notifyDate;
+    it.note = f.note;
   }
 
   function saveForm() {
-    const name = document.getElementById("fldName").value.trim();
-    const payer = document.getElementById("fldPayer").value.trim();
-    const amountRaw = document.getElementById("fldAmount").value.trim();
-    const due = document.getElementById("fldDue").value;
-    const note = document.getElementById("fldNote").value.trim();
+    const f = readForm();
     const err = document.getElementById("formErr");
     err.textContent = "";
-    if (!name) { err.textContent = "Thiếu tên khoản."; return; }
-    if (!payer) { err.textContent = "Thiếu người hoặc đơn vị phải trả."; return; }
-    if (!amountRaw) { err.textContent = "Thiếu số tiền."; return; }
-    const amount = parseDueAmount(amountRaw);
+    if (!f.type) { err.textContent = "Thiếu loại khoản."; return; }
+    if (f.type === "claim" && !f.claimSub) { err.textContent = "Thiếu loại con."; return; }
+    if (f.type === "claim" && f.claimSub === "other" && !f.claimSubOther) {
+      err.textContent = "Thiếu tên loại con."; return;
+    }
+    if (f.type === "other" && !f.otherType) { err.textContent = "Thiếu tên loại."; return; }
+    if (!f.name) { err.textContent = "Thiếu tên khoản."; return; }
+    if (f.type === "loan") {
+      if (!f.borrower) { err.textContent = "Thiếu người mượn."; return; }
+    } else if (!f.payer) {
+      err.textContent = "Thiếu người hoặc đơn vị phải trả."; return;
+    }
+    if (f.type === "advance" && !f.expense) { err.textContent = "Thiếu nội dung chi."; return; }
+    if (!f.amountRaw) { err.textContent = "Thiếu số tiền."; return; }
+    const amount = parseDueAmount(f.amountRaw);
     if (amount == null) { err.textContent = "Số tiền không hợp lệ."; return; }
-    if (!due) { err.textContent = "Thiếu ngày dự kiến thu."; return; }
+    if (!f.spendDate) { err.textContent = "Thiếu ngày chi."; return; }
+    if (!f.notifyDate) { err.textContent = "Thiếu ngày thông báo thu."; return; }
+    if (!f.dueDate) { err.textContent = "Thiếu ngày dự kiến thu."; return; }
+
+    const base = baselineDue();
+    if (base && f.dueDate !== base) {
+      const reason = document.getElementById("fldReason").value.trim();
+      if (!reason) { err.textContent = "Cần lý do dời ngày."; return; }
+    }
 
     if (editingId) {
       const it = items.find(function (x) { return x.id === editingId; });
       if (!it) return;
-      if (due !== it.dueDate) {
+      if (f.dueDate !== it.dueDate) {
         const reason = document.getElementById("fldReason").value.trim();
         if (!reason) { err.textContent = "Cần lý do dời ngày."; return; }
         it.postponements = it.postponements || [];
         it.postponements.push({
-          oldDate: it.dueDate, newDate: due, reason: reason,
+          oldDate: it.dueDate, newDate: f.dueDate, reason: reason,
           at: new Date().toISOString()
         });
-        it.dueDate = due;
       }
-      it.name = name; it.payer = payer; it.amount = amount; it.note = note;
+      applyForm(it, f, amount);
+      it.dueDate = f.dueDate;
     } else {
-      items.push({
-        id: newId(), name: name, payer: payer, amount: amount, dueDate: due, note: note,
-        collected: false, collectedDate: null, actualAmount: null, mismatchReason: "",
-        parentId: null, postponements: []
-      });
+      const row = {
+        id: newId(), collected: false, collectedDate: null, actualAmount: null,
+        mismatchReason: "", parentId: null, postponements: []
+      };
+      applyForm(row, f, amount);
+      row.dueDate = f.dueDate;
+      if (computedDue && f.dueDate !== computedDue) {
+        row.postponements.push({
+          oldDate: computedDue, newDate: f.dueDate,
+          reason: document.getElementById("fldReason").value.trim(),
+          at: new Date().toISOString()
+        });
+      }
+      items.push(row);
     }
     saveItems();
     hide("formOverlay");
@@ -521,7 +730,12 @@
     hide("collectOverlay");
     render();
     if (reason === "thu thiếu" && actual < it.amount) {
-      pendingFollow = { parentId: it.id, remain: it.amount - actual, payer: it.payer, name: it.name };
+      pendingFollow = {
+        parentId: it.id, remain: it.amount - actual, payer: counterpart(it), name: it.name,
+        type: it.type || "", claimSub: it.claimSub || "", claimSubOther: it.claimSubOther || "",
+        otherType: it.otherType || "", borrower: it.borrower || "", expense: it.expense || "",
+        spendDate: it.spendDate || "", notifyDate: it.notifyDate || ""
+      };
       document.getElementById("followText").textContent =
         "Còn thiếu " + formatMoney(pendingFollow.remain) + ". Tạo khoản chờ thu phụ?";
       document.getElementById("followDateWrap").classList.add("hidden");
@@ -543,8 +757,16 @@
     items.push({
       id: newId(),
       name: pendingFollow.name + " (còn thiếu)",
+      type: pendingFollow.type,
+      claimSub: pendingFollow.claimSub,
+      claimSubOther: pendingFollow.claimSubOther,
+      otherType: pendingFollow.otherType,
       payer: pendingFollow.payer,
+      borrower: pendingFollow.borrower,
+      expense: pendingFollow.expense,
       amount: pendingFollow.remain,
+      spendDate: pendingFollow.spendDate,
+      notifyDate: pendingFollow.notifyDate,
       dueDate: due,
       note: "Khoản gốc: " + pendingFollow.parentId,
       collected: false, collectedDate: null, actualAmount: null, mismatchReason: "",
@@ -591,7 +813,7 @@
   }
 
   function exportJson() {
-    const blob = new Blob([JSON.stringify({ app: APP_ID, version: 1, items: items }, null, 2)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify({ app: APP_ID, version: 2, items: items }, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = "cho-thu-backup.json";
@@ -602,9 +824,26 @@
   function validBackup(data) {
     if (!data || data.app !== APP_ID || !Array.isArray(data.items)) return false;
     return data.items.every(function (it) {
-      return it && it.id && typeof it.name === "string" && typeof it.payer === "string" &&
-        Number.isInteger(it.amount) && it.amount > 0 && typeof it.dueDate === "string";
+      if (!it || !it.id || typeof it.name !== "string" ||
+          !Number.isInteger(it.amount) || it.amount <= 0 || typeof it.dueDate !== "string") return false;
+      if (it.type === "loan") return typeof (it.borrower || it.payer) === "string";
+      return typeof it.payer === "string";
     });
+  }
+
+  function normalizeItem(it) {
+    return {
+      id: it.id, name: it.name, payer: it.payer || it.borrower || "",
+      borrower: it.borrower || "", expense: it.expense || "",
+      type: it.type || "", claimSub: it.claimSub || "", claimSubOther: it.claimSubOther || "",
+      otherType: it.otherType || "",
+      amount: it.amount, dueDate: it.dueDate,
+      spendDate: it.spendDate || "", notifyDate: it.notifyDate || "",
+      note: it.note || "", collected: !!it.collected, collectedDate: it.collectedDate || null,
+      actualAmount: it.actualAmount == null ? null : it.actualAmount,
+      mismatchReason: it.mismatchReason || "", parentId: it.parentId || null,
+      postponements: Array.isArray(it.postponements) ? it.postponements : []
+    };
   }
 
   function importJsonFile(file) {
@@ -621,15 +860,7 @@
         return;
       }
       askConfirm("Nhập JSON", "Thay toàn bộ dữ liệu hiện tại bằng file này?", function () {
-        items = data.items.map(function (it) {
-          return {
-            id: it.id, name: it.name, payer: it.payer, amount: it.amount, dueDate: it.dueDate,
-            note: it.note || "", collected: !!it.collected, collectedDate: it.collectedDate || null,
-            actualAmount: it.actualAmount == null ? null : it.actualAmount,
-            mismatchReason: it.mismatchReason || "", parentId: it.parentId || null,
-            postponements: Array.isArray(it.postponements) ? it.postponements : []
-          };
-        });
+        items = data.items.map(normalizeItem);
         saveItems();
         setPageMsg("");
         render();
@@ -646,6 +877,15 @@
   document.getElementById("btnAdd").addEventListener("click", function () { openForm(null); });
   document.getElementById("btnSave").addEventListener("click", saveForm);
   document.getElementById("btnCancelForm").addEventListener("click", function () { hide("formOverlay"); });
+  document.getElementById("fldType").addEventListener("change", function () {
+    syncTypeFields();
+    recalcDue();
+  });
+  document.getElementById("fldClaimSub").addEventListener("change", function () {
+    syncTypeFields();
+    recalcDue();
+  });
+  document.getElementById("fldNotify").addEventListener("change", recalcDue);
   document.getElementById("fldDue").addEventListener("change", onDueChange);
   document.getElementById("btnDelete").addEventListener("click", function () {
     askConfirm("Xóa khoản", "Xóa khoản này?", function () {
@@ -677,12 +917,9 @@
     if (it) openForm(it);
   });
 
-  document.querySelectorAll("[data-filter]").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      const f = btn.getAttribute("data-filter");
-      filter = filter === f ? "" : f;
-      render();
-    });
+  document.getElementById("filterSelect").addEventListener("change", function () {
+    filter = this.value;
+    render();
   });
   document.getElementById("searchInput").addEventListener("input", render);
 

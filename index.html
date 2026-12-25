@@ -22,13 +22,30 @@
     background: linear-gradient(135deg, var(--bg1), var(--bg2));
     color: #f8fafc;
   }
+  .topbar {
+    position: sticky; top: 0; z-index: 12;
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 10px;
+    background: rgba(15, 23, 42, 0.28);
+  }
+  .topbar h1 {
+    flex: 1; margin: 0; font-size: 1.05rem; font-weight: 800;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .btn-home, .btn-refresh {
+    width: 36px; height: 36px; padding: 0; border: none; border-radius: 10px;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 1.15rem; font-weight: 700; cursor: pointer;
+    text-decoration: none; flex: 0 0 36px;
+  }
+  .btn-home { background: #0f766e; }
+  .btn-refresh { background: #b45309; }
   .wrap {
-    min-height: 100vh; min-height: 100dvh;
+    min-height: calc(100vh - 52px); min-height: calc(100dvh - 52px);
     display: flex; justify-content: center;
     padding: 28px 16px 40px;
   }
   .inner { width: 100%; max-width: 480px; }
-  h1 { font-size: 1.45rem; margin: 4px 0; }
   .sub { opacity: 0.85; font-size: 0.92rem; margin: 0 0 16px; }
   .app-list { display: flex; flex-direction: column; gap: 10px; }
   .app-btn, .btn {
@@ -38,12 +55,6 @@
     cursor: pointer; text-decoration: none; color: #fff;
   }
   .app-btn { background: #0ea5e9; box-shadow: 0 2px 0 rgba(15, 23, 42, 0.2); }
-  .btn-refresh {
-    position: fixed; top: 10px; right: 10px; z-index: 15;
-    width: 36px; height: 36px; padding: 0; border: none; border-radius: 10px;
-    background: #b45309; color: #fff; font-size: 1.15rem; font-weight: 700;
-    cursor: pointer; line-height: 36px;
-  }
   .overlay {
     position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
     display: flex; align-items: flex-start; justify-content: center;
@@ -68,10 +79,13 @@
 </style>
 </head>
 <body>
-  <button id="btnRefresh" class="btn-refresh" type="button" aria-label="Làm mới" title="Làm mới">↻</button>
+  <header class="topbar">
+    <a id="btnHome" class="btn-home" href="./?v=8a75bf1" aria-label="Trang chủ" title="Trang chủ">⌂</a>
+    <h1>TKB_Apps</h1>
+    <button id="btnRefresh" class="btn-refresh" type="button" aria-label="Làm mới" title="Làm mới">↻</button>
+  </header>
   <div class="wrap">
     <div class="inner">
-      <h1>TKB_Apps</h1>
       <p class="sub">Chọn một app để mở.</p>
       <div class="app-list">
         <a class="app-btn" id="btnChoThu" href="cho-thu/?v=8a75bf1">Các khoản chờ thu</a>

@@ -11,30 +11,46 @@ Hub các app dùng trên trình duyệt. Trang chủ là menu, mỗi app một n
 
 Không cần cài thư viện. Không có bước build.
 
-Nút **↻** góc trên bên phải menu và app tải lại trang, lấy bản mới từ mạng. Dữ liệu khoản trong trình duyệt vẫn còn. Dòng **Cập nhật lúc** hiện ngày giờ của bản đang mở, dạng `25/12/2026 08:30`.
+Mọi trang có thanh trên cùng: nút ngôi nhà **⌂** về menu, tiêu đề trang, và nút **↻** tải lại bản mới từ mạng. Dữ liệu khoản trong trình duyệt vẫn còn. Dòng **Cập nhật lúc** hiện ngày giờ của bản đang mở, dạng `25/12/2026 08:30`.
 
 ## App hiện có
 
 ### Menu (`index.html`)
 
-Hiện tiêu đề **TKB_Apps**, nút **↻** góc trên bên phải, dòng **Cập nhật lúc**, và nút **Các khoản chờ thu**. Bấm nút app thì mở `cho-thu/`.
+Thanh trên cùng có nút ngôi nhà, tiêu đề **TKB_Apps**, và nút **↻**. Bên dưới là nút **Các khoản chờ thu** và dòng **Cập nhật lúc**. Bấm nút app thì mở `cho-thu/`.
 
 ### Các khoản chờ thu (`cho-thu/index.html`)
 
-Theo dõi khoản tiền người khác còn nợ, trên một máy.
+Theo dõi khoản tiền người khác còn nợ, trên một máy. Form thêm khoản bắt đầu bằng loại.
 
-- Thêm khoản: tên, người hoặc đơn vị phải trả, số tiền cần thu (số nguyên dương), ngày dự kiến thu, ghi chú (không bắt buộc).
+| Loại | Trường riêng bắt buộc |
+|---|---|
+| Claim | Loại con: job, OT, bảo hiểm, hoặc Khác. Chọn Khác thì nhập tên loại con. Người hoặc đơn vị phải trả. |
+| Cho mượn | Người mượn |
+| Chi trước | Nội dung chi. Người hoặc đơn vị phải trả. |
+| Khác | Tên loại nhập tay. Người hoặc đơn vị phải trả. |
+
+Mọi khoản còn có: tên khoản, số tiền cần thu (số nguyên dương), ngày chi, ngày thông báo thu, ngày dự kiến thu, ghi chú (không bắt buộc).
+
+Ngày dự kiến thu mặc định:
+- Claim bảo hiểm và Chi trước: ngày thông báo thu + 7 ngày lịch.
+- Claim job và Claim OT: ngày thông báo thu + 15 ngày lịch.
+- Claim Khác, Cho mượn, Khác: tự chọn ngày.
+
+Ngày dự kiến thu luôn sửa tay được. Sửa khác ngày app vừa tính, hoặc khác ngày đang lưu, thì phải nhập lý do. Đổi ngày thông báo thu hoặc đổi loại thì app tính lại, trừ khi đã sửa tay ngày đó.
+
 - Số tiền hiện có dấu phẩy phần ngàn, ví dụ `1,500,000`.
 - Khoản chưa thu và ngày dự kiến trước hôm nay: nhãn **Quá hạn**, dòng tô nổi. Ngày dự kiến bằng hôm nay thì chưa quá hạn.
-- Sửa tên, người trả, số tiền, ghi chú. Đổi ngày dự kiến thì bắt buộc nhập lý do; mỗi lần dời ghi ngày cũ, ngày mới, lý do, thời điểm.
+- Sửa các trường của loại đang chọn. Đổi ngày dự kiến thì bắt buộc nhập lý do; mỗi lần dời ghi ngày cũ, ngày mới, lý do, thời điểm.
 - Tick đã thu: hỏi **số thực thu**, mặc định bằng số cần thu. Thực thu từ 0 đến số cần thu. Thực thu khác số cần thu thì bắt buộc lý do. Có lựa chọn sẵn `thu thiếu`.
-- Nếu lý do đúng chữ `thu thiếu` và thực thu nhỏ hơn số cần thu: hỏi có tạo khoản phụ không. Đồng ý thì tạo khoản mới, cùng người trả, tên gốc thêm ` (còn thiếu)`, số tiền bằng phần còn thiếu, chọn lại ngày dự kiến, ghi chú ghi mã khoản gốc.
+- Nếu lý do đúng chữ `thu thiếu` và thực thu nhỏ hơn số cần thu: hỏi có tạo khoản phụ không. Đồng ý thì tạo khoản mới, cùng người trả hoặc người mượn, tên gốc thêm ` (còn thiếu)`, số tiền bằng phần còn thiếu, chọn lại ngày dự kiến, ghi chú ghi mã khoản gốc.
 - Bỏ tick đã thu: khoản về danh sách chờ hoặc quá hạn. Nếu đã sinh khoản phụ chưa thu thì hỏi xác nhận rồi xóa khoản phụ. Nếu khoản phụ đã thu thì không cho bỏ tick.
-- Ba tổng: đang chờ (cộng số cần thu của khoản chưa thu), quá hạn (khoản chưa thu đã qua ngày), đã thu trong tháng (cộng số thực thu của khoản có ngày thu thuộc tháng hiện tại).
-- Lọc Đang chờ / Quá hạn / Đã thu. Tìm theo tên khoản hoặc tên người trả, không phân biệt hoa thường.
+- Ba dòng tổng không có khung: **Đang chờ:**, **Quá hạn:**, **Đã thu trong tháng:**. Nhãn bên trái, số tiền bên phải, ba màu khác nhau.
+- Nút **+ Thêm** khác màu. Lọc bằng combobox Đang chờ / Quá hạn / Đã thu. Tìm theo tên khoản hoặc tên người trả / người mượn, không phân biệt hoa thường.
 - Xóa khoản: hỏi xác nhận.
 - Xuất JSON tải file sao lưu. Nhập JSON hỏi xác nhận rồi thay toàn bộ dữ liệu. File sai thì giữ dữ liệu cũ.
-- Nút **Về menu**. Nút **↻** góc trên bên phải tải lại bản mới. **Ctrl+Alt+T** mở popup xem mã nguồn.
+- Khoản lưu từ bản cũ vẫn hiện. Mở sửa thì vào form mới, ô cũ điền sẵn, loại để trống cho đến khi chọn. Lưu lại thì phải đủ trường bắt buộc của loại đã chọn.
+- **Ctrl+Alt+T** mở popup xem mã nguồn.
 
 ## Cấu trúc file
 
@@ -50,15 +66,15 @@ TKB_Apps/
     └── update-build-info.yml
 ```
 
-Muốn đổi giao diện hoặc luật của app chờ thu: sửa `cho-thu/index.html`. Muốn thêm app mới: tạo thư mục mới có `index.html`, rồi thêm một nút vào `index.html` ở gốc. Nhớ gắn `cache-bust.js`, nút ↻ góc trên bên phải, và dòng Cập nhật lúc giống hai trang hiện có.
+Muốn đổi giao diện hoặc luật của app chờ thu: sửa `cho-thu/index.html`. Muốn thêm app mới: tạo thư mục mới có `index.html`, rồi thêm một nút vào `index.html` ở gốc. Nhớ gắn `cache-bust.js`, thanh trên cùng có nút ngôi nhà và nút ↻, và dòng Cập nhật lúc giống hai trang hiện có.
 
 ## Chỗ lưu dữ liệu
 
-App chờ thu lưu trên trình duyệt, `localStorage`, khóa `tkb_cho_thu_v1`. Tắt trình duyệt rồi mở lại trên cùng máy thì dữ liệu còn. Máy khác hoặc trình duyệt khác không thấy dữ liệu đó. Bấm ↻ không xóa khóa này.
+App chờ thu lưu trên trình duyệt, `localStorage`, khóa `tkb_cho_thu_v1`. Tắt trình duyệt rồi mở lại trên cùng máy thì dữ liệu còn. Máy khác hoặc trình duyệt khác không thấy dữ liệu đó. Bấm ↻ không xóa khóa này. Bản mới không xóa khoản cũ.
 
-Mỗi khoản gồm: `id`, `name`, `payer`, `amount` (số cần thu), `dueDate`, `note`, `collected`, `collectedDate`, `actualAmount`, `mismatchReason`, `parentId` (nếu là khoản phụ), `postponements` (lịch sử dời ngày).
+Mỗi khoản gồm: `id`, `name`, `type`, `claimSub`, `claimSubOther`, `otherType`, `payer`, `borrower`, `expense`, `amount` (số cần thu), `spendDate`, `notifyDate`, `dueDate`, `note`, `collected`, `collectedDate`, `actualAmount`, `mismatchReason`, `parentId` (nếu là khoản phụ), `postponements` (lịch sử dời ngày). Khoản bản cũ có thể chưa có các trường loại.
 
-Sao lưu: nút **Xuất** tải file JSON. **Nhập** đọc lại file đó.
+Sao lưu: nút **Xuất** tải file JSON. **Nhập** đọc lại file đó, kể cả file xuất từ bản cũ.
 
 ## Lối viết code
 
@@ -67,7 +83,7 @@ Sao lưu: nút **Xuất** tải file JSON. **Nhập** đọc lại file đó.
 - Comment ngắn, tiếng Việt, chỉ chỗ dễ nhầm.
 - Tên hàm và biến tiếng Anh, ngắn, đúng việc: `formatMoney`, `isOverdue`, `saveItems`.
 - Chữ trên giao diện tiếng Việt.
-- Logic tính (định dạng tiền, quá hạn, tổng, kiểm tra form) nằm trong hàm, rồi mới vẽ lại danh sách.
+- Logic tính (định dạng tiền, quá hạn, tổng, kiểm tra form, cộng ngày) nằm trong hàm, rồi mới vẽ lại danh sách.
 - Popup (form, xác nhận, xem code) nằm trong trang, không mở cửa sổ hệ thống.
 - Không thêm thư viện nếu trình duyệt đã làm được.
 
