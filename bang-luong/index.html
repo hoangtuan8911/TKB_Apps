@@ -93,8 +93,15 @@
   table.pay .sticky-a, table.pay .sticky-b {
     position: sticky; background: #fff; z-index: 2;
   }
-  table.pay .sticky-a { left: 0; min-width: 34px; max-width: 42px; writing-mode: vertical-rl; transform: rotate(180deg); text-align: center; font-weight: 800; color: #0f172a; }
-  table.pay .sticky-b { left: 34px; min-width: 148px; max-width: 168px; font-weight: 700; background: #fff; }
+  table.pay .sticky-a {
+    left: 0; width: 28px; min-width: 28px; max-width: 28px;
+    writing-mode: vertical-rl; transform: rotate(180deg);
+    text-align: center; font-weight: 800; font-size: 0.68rem; letter-spacing: 0.01em;
+    color: #0f172a; white-space: nowrap; padding: 4px 2px;
+  }
+  table.pay .sticky-b { left: 28px; min-width: 228px; max-width: 240px; font-weight: 700; font-size: 0.72rem; background: #fff; white-space: nowrap; }
+  table.pay tbody tr.data-row > td:not([rowspan]) { height: 44px; }
+  table.pay tbody td.sticky-a[rowspan] { vertical-align: middle; }
   table.pay th.sticky-a, table.pay th.sticky-b { z-index: 4; background: #ffedd5; }
   table.pay td.num, table.pay th.num { text-align: right; white-space: nowrap; min-width: 86px; }
   table.pay button.cell {
@@ -195,7 +202,7 @@
   @media (max-width: 640px) {
     .summary { grid-template-columns: 1fr; }
     .month-grid { grid-template-columns: 1fr; }
-    table.pay .sticky-b { min-width: 120px; max-width: 132px; }
+    table.pay .sticky-b { min-width: 228px; max-width: 240px; }
   }
 </style>
 </head>
@@ -668,7 +675,7 @@
         totalVal = formatMoney(cellCalc(totals.yearCalc, key));
         yearVal = totalVal;
       }
-      return "<tr class='" + cls + "'><td class='sticky-a'></td><td class='sticky-b'>" + label + "</td>" +
+      return "<tr class='data-row " + cls + "'><td class='sticky-a'></td><td class='sticky-b'>" + label + "</td>" +
         extraCells("", monthVals, totalVal, yearVal, refundVal, avgVal, usdVal) + "</tr>";
     }
 
@@ -679,36 +686,42 @@
     html += calcRow("calc tax", "Thuế TNCN", "tax");
     html += calcRow("calc net", "Tổng thu nhập sau thuế", "net");
 
-    function inputRow(row, first) {
+    function groupTitleCell(label, span) {
+      return "<td class='sticky-a' rowspan='" + span + "'>" + label + "</td>";
+    }
+    function inputRow(row, titleCell) {
       const monthVals = yearData.months.map(function (m, i) {
         const shown = formatInputValue(row, m.v[row.key]);
         return "<button type='button' class='cell" + (m.v[row.key] != null ? " filled" : "") + "' data-month='" + i + "' data-key='" + row.key + "'>" +
           shown + "</button>";
       });
       const total = row.kind === "count" ? String(totals.sumV[row.key]) : formatMoney(totals.sumV[row.key]);
-      return "<tr class='grp-" + row.group + "'><td class='sticky-a'>" + (first ? row.groupLabel : "") +
-        "</td><td class='sticky-b'><button type='button' class='row-open' data-key='" + row.key + "'>" + row.label + "</button></td>" +
+      return "<tr class='data-row grp-" + row.group + "'>" + (titleCell || "") +
+        "<td class='sticky-b'><button type='button' class='row-open' data-key='" + row.key + "'>" + row.label + "</button></td>" +
         extraCells("", monthVals, total, total, "", "", "") + "</tr>";
     }
-    function calcInsRow(label, key) {
+    function calcInsRow(label, key, titleCell) {
       const monthVals = monthCalcs.map(function (c) { return formatMoney(c[key]); });
       const total = formatMoney(totals.yearCalc[key]);
-      return "<tr class='calc grp-deduct'><td class='sticky-a'></td><td class='sticky-b'>" + label + "</td>" +
+      return "<tr class='data-row calc grp-deduct'>" + (titleCell || "") + "<td class='sticky-b'>" + label + "</td>" +
         extraCells("", monthVals, total, total, "", "", "") + "</tr>";
     }
 
+    const taxableRows = INPUTS.filter(function (r) { return r.group === "taxable"; });
+    const nontaxRows = INPUTS.filter(function (r) { return r.group === "nontax"; });
+    const deductRows = INPUTS.filter(function (r) { return r.group === "deduct" && TOP_INPUTS.indexOf(r.key) < 0; });
+    const otherRows = INPUTS.filter(function (r) { return r.group === "other"; });
     TOP_INPUTS.forEach(function (key, i) {
       const row = INPUTS.find(function (r) { return r.key === key; });
-      html += inputRow(Object.assign({}, row, { groupLabel: i === 0 ? "Giảm trừ" : "" }), i === 0);
+      html += inputRow(Object.assign({}, row, { group: "deduct" }), i === 0 ? groupTitleCell("Giảm trừ", TOP_INPUTS.length) : "");
     });
-    INPUTS.filter(function (r) { return r.group === "taxable"; }).forEach(function (r, i) { html += inputRow(r, i === 0); });
-    INPUTS.filter(function (r) { return r.group === "nontax"; }).forEach(function (r, i) { html += inputRow(r, i === 0); });
-    html += "<tr class='grp-deduct'><td class='sticky-a'>Khấu trừ cá nhân</td><td class='sticky-b'></td>" + extraCells("", ["","","","","","","","","","","",""], "", "", "", "", "") + "</tr>";
-    html += calcInsRow("Bảo hiểm xã hội (8%)", "bhxh");
+    taxableRows.forEach(function (r, i) { html += inputRow(r, i === 0 ? groupTitleCell("Thu nhập chịu thuế", taxableRows.length) : ""); });
+    nontaxRows.forEach(function (r, i) { html += inputRow(r, i === 0 ? groupTitleCell("Thu nhập không chịu thuế", nontaxRows.length) : ""); });
+    html += calcInsRow("Bảo hiểm xã hội (8%)", "bhxh", groupTitleCell("Khấu trừ cá nhân", 3 + deductRows.length));
     html += calcInsRow("Bảo hiểm y tế (1.5%)", "bhyt");
     html += calcInsRow("Bảo hiểm thất nghiệp (1%)", "bhtn");
-    INPUTS.filter(function (r) { return r.group === "deduct" && TOP_INPUTS.indexOf(r.key) < 0; }).forEach(function (r) { html += inputRow(r, false); });
-    INPUTS.filter(function (r) { return r.group === "other"; }).forEach(function (r, i) { html += inputRow(r, i === 0); });
+    deductRows.forEach(function (r) { html += inputRow(r, ""); });
+    otherRows.forEach(function (r, i) { html += inputRow(r, i === 0 ? groupTitleCell("Khấu trừ khác", otherRows.length) : ""); });
     html += "</tbody>";
     document.getElementById("payTable").innerHTML = html;
 
