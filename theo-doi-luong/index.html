@@ -329,7 +329,7 @@
       <span class="grp-other">Khấu trừ khác</span>
     </div>
     <div class="month-strip"><div id="monthStrip"></div><button id="btnPdf" class="btn btn-primary" type="button">Nhập từ PDF</button></div>
-    <div class="table-wrap">
+    <div class="table-wrap hidden"><!-- 1.8.1: ẩn bảng chi tiết, xem/sửa qua ô tháng (Nick chốt) -->
       <table class="pay" id="payTable"></table>
     </div>
     <div id="buildInfo" class="build-info">Cập nhật lúc 25/12/2026 22:44</div>
@@ -429,8 +429,8 @@
     <div class="card guide-card">
       <h2>Hướng dẫn</h2>
       <ol>
-        <li>Chạm số tháng (hàng nút 1–12) để mở tháng đó. Tháng đã có Lương mở chế độ xem: trước thuế, thuế TNCN, thực nhận ở trên cùng, rồi các dòng có số; bấm <b>Sửa</b> để nhập. Tháng chưa có Lương mở thẳng phiếu nhập. Chạm tên dòng trong bảng để nhập dòng đó cho cả 12 tháng.</li>
-        <li>Phiếu hiện đủ các dòng theo thứ tự như bảng. Dòng hay dùng và dòng có số ở tháng này hoặc tháng trước có ô nhập sẵn. Dòng trống thu thành vạch mảnh màu xám, chạm vào để mở ô nhập.</li>
+        <li>Chạm số tháng (hàng nút 1–12) để mở tháng đó. Tháng đã có Lương mở chế độ xem: trước thuế, thuế TNCN, thực nhận ở trên cùng, rồi các dòng có số; bấm <b>Sửa</b> để nhập. Tháng chưa có Lương mở thẳng phiếu nhập.</li>
+        <li>Phiếu hiện đủ các dòng theo thứ tự cố định. Dòng hay dùng và dòng có số ở tháng này hoặc tháng trước có ô nhập sẵn. Dòng trống thu thành vạch mảnh màu xám, chạm vào để mở ô nhập.</li>
         <li>Gõ số, bấm <b>Tiếp</b> (trên phiếu hoặc trên bàn phím) để sang ô dưới. Số tự lưu khi gõ, tự có dấu phẩy phần nghìn.</li>
         <li><b>±</b> đổi số âm/dương (cho dòng điều chỉnh). <b>000</b> thêm ba số 0.</li>
         <li><b>Chép tháng trước</b> điền Lương, Phụ cấp xe, Người phụ thuộc từ tháng trước vào ô còn trống.</li>
@@ -457,7 +457,7 @@
 <script>
 (function () {
   const APP_ID = "theo-doi-luong";
-  const APP_VERSION = "1.8.0"; // sửa nhỏ tăng số cuối, sửa lớn tăng số giữa
+  const APP_VERSION = "1.8.1"; // sửa nhỏ tăng số cuối, sửa lớn tăng số giữa
   const STORE_KEY = "tkb_theo_doi_luong_v1";
   const START_YEAR = 2026;
   const DEFAULT_USD_RATE = 26000;

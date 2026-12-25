@@ -144,7 +144,8 @@ Nút **Chia sẻ** gửi link `theo-doi-luong/` (không kèm dữ liệu, bỏ `
 - 1.6.0 (6f2b4f4): nút Chia sẻ
 - 1.7.0 (eb52f7b): nhập nhiều file PDF
 - 1.7.1 (b622cce): ô Tỷ giá chèn dấu phẩy khi gõ
-- 1.8.0: menu ☰, header cao hơn có phiên bản và giờ cập nhật, Nhập từ PDF sau tháng 12
+- 1.8.0 (3bf4d06): menu ☰, header cao hơn có phiên bản và giờ cập nhật, Nhập từ PDF sau tháng 12
+- 1.8.1: ẩn bảng chi tiết các tháng ở trang chính (`.table-wrap` có class `hidden`, bảng vẫn vẽ trong DOM); xem/sửa qua ô tháng. Mất cách chạm tên dòng để nhập cả 12 tháng (`openRowEdit` còn trong code, không còn chỗ bấm)
 
 > Bàn giao cho Cursor: thư mục `theo-doi-luong/` do Claude viết, tách khỏi `bang-luong/`. Không sửa `bang-luong/` cho app này. Trong `index.html`, `emptyBangLuong(appId)` và `validBangLuong(data, appId)` nhận thêm `appId` (mặc định `bang-luong`) để dùng chung cho hai app.
 
