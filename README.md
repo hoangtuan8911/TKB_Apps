@@ -1,6 +1,6 @@
 # TKB_Apps
 
-Hub các app dùng trên trình duyệt. Trang chủ là menu, mỗi app một nút. Hiện có ba app: **Các khoản chờ thu**, **Lưu mật khẩu** và **Bảng lương**. Dữ liệu nằm trên máy. Menu và từng app đều có **Backup** và **Khôi phục** bằng file JSON.
+Hub các app dùng trên trình duyệt. Trang chủ là menu, mỗi app một nút. Hiện có bốn app: **Các khoản chờ thu**, **Lưu mật khẩu**, **Bảng lương** và **Theo dõi lương**. Dữ liệu nằm trên máy. Menu và từng app đều có **Backup** và **Khôi phục** bằng file JSON.
 
 ## Cách mở
 
@@ -10,6 +10,7 @@ Hub các app dùng trên trình duyệt. Trang chủ là menu, mỗi app một n
   - App chờ thu: https://hoangtuan8911.github.io/TKB_Apps/cho-thu/
   - App lưu mật khẩu: https://hoangtuan8911.github.io/TKB_Apps/luu-mat-khau/
   - App bảng lương: https://hoangtuan8911.github.io/TKB_Apps/bang-luong/
+  - App theo dõi lương: https://hoangtuan8911.github.io/TKB_Apps/theo-doi-luong/
 
 Không cần cài thư viện. Không có bước build.
 
@@ -19,13 +20,13 @@ Mọi trang có thanh trên cùng: nút ngôi nhà **⌂** về menu, tiêu đ�
 
 ### Menu (`index.html`)
 
-Thanh trên cùng có nút ngôi nhà, tiêu đề **TKB_Apps**, và nút **↻**. Bên dưới là nút **Các khoản chờ thu**, nút **Lưu mật khẩu**, nút **Bảng lương**, hai nút **Backup** và **Khôi phục**, rồi dòng **Cập nhật lúc**. Bấm nút app thì mở thư mục app đó. Nền trang sáng, thanh trên xanh than. Mỗi nút app có nền nhạt, dải bên trái và chữ cùng màu thanh trên của app đó (Chờ thu xanh ngọc `#115e59`, Lưu mật khẩu chàm `#3730a3`, Bảng lương cam đất `#9a3412`); màu đặt bằng `--app` và `--tint` theo `id` nút. Thêm app mới thì thêm một dòng `#btnTen { --app: ...; --tint: ...; }`. Backup và Khôi phục là nút trắng có viền.
+Thanh trên cùng có nút ngôi nhà, tiêu đề **TKB_Apps**, và nút **↻**. Bên dưới là nút **Các khoản chờ thu**, nút **Lưu mật khẩu**, nút **Bảng lương**, nút **Theo dõi lương**, hai nút **Backup** và **Khôi phục**, rồi dòng **Cập nhật lúc**. Bấm nút app thì mở thư mục app đó. Nền trang sáng, thanh trên xanh than. Mỗi nút app có nền nhạt, dải bên trái và chữ cùng màu thanh trên của app đó (Chờ thu xanh ngọc `#115e59`, Lưu mật khẩu chàm `#3730a3`, Bảng lương cam đất `#9a3412`, Theo dõi lương xanh dương `#1d4ed8`); màu đặt bằng `--app` và `--tint` theo `id` nút. Thêm app mới thì thêm một dòng `#btnTen { --app: ...; --tint: ...; }`. Backup và Khôi phục là nút trắng có viền.
 
-**Backup** trên menu tải file `TKB_Apps_backup_DDMMYYYY.json` (ngày trên máy, ví dụ `25122026`). File chứa dữ liệu mọi app đang có trong danh sách `APPS` ở cuối `index.html`. App chờ thu được ghi dạng đọc được như trước. App lưu mật khẩu chỉ được ghi khối đã mã hóa (salt, iv, ciphertext), không có mật khẩu chữ thường. App bảng lương được ghi các năm, các tháng đã nhập, và tỷ giá USD trên máy này. App chưa có dữ liệu thì vẫn được ghi chỗ trống.
+**Backup** trên menu tải file `TKB_Apps_backup_DDMMYYYY.json` (ngày trên máy, ví dụ `25122026`). File chứa dữ liệu mọi app đang có trong danh sách `APPS` ở cuối `index.html`. App chờ thu được ghi dạng đọc được như trước. App lưu mật khẩu chỉ được ghi khối đã mã hóa (salt, iv, ciphertext), không có mật khẩu chữ thường. App bảng lương được ghi các năm, các tháng đã nhập, và tỷ giá USD trên máy này. App theo dõi lương được ghi giống vậy, dưới khóa `theo-doi-luong`. App chưa có dữ liệu thì vẫn được ghi chỗ trống.
 
 **Khôi phục** trên menu chỉ nhận file sao lưu cả hub. Chọn file xong, app hỏi xác nhận rồi ghi đè dữ liệu Các khoản chờ thu và Bảng lương nếu file có app đó. File cũ chỉ có chờ thu, hoặc chờ thu kèm kho mật khẩu, vẫn khôi phục được như trước. Nếu file có kho mật khẩu đã mã hóa, menu hỏi mật khẩu chủ; đúng thì ghi đè khóa kho, sai hoặc bỏ qua thì kho trên máy giữ nguyên. File của riêng một app, hoặc file sai, thì báo lỗi và giữ nguyên dữ liệu.
 
-Định dạng hub vẫn là `{ app: "TKB_Apps", version: 1, apps: { ... } }`. Thêm khóa `bang-luong` trong `apps`. File hub cũ không có khóa này vẫn dùng được. App chờ thu và kho mật khẩu không đổi cách đọc file của chính chúng.
+Định dạng hub vẫn là `{ app: "TKB_Apps", version: 1, apps: { ... } }`. Thêm khóa `bang-luong` và `theo-doi-luong` trong `apps`. File hub cũ không có khóa này vẫn dùng được. App chờ thu và kho mật khẩu không đổi cách đọc file của chính chúng.
 
 ### Các khoản chờ thu (`cho-thu/index.html`)
 
@@ -101,6 +102,21 @@ Cuối cửa sổ tháng hiện thu nhập sau thuế tính được và nút **
 
 **Ctrl+Alt+T** mở popup xem mã nguồn. Không có nút Hướng dẫn.
 
+### Theo dõi lương (`theo-doi-luong/index.html`)
+
+Bản copy của Bảng lương (Claude làm 25/12/2026 để Nick thử), đổi cách nhập cho dễ dùng trên điện thoại. Công thức, bảng, tổng năm, Xuất Excel, Backup, Khôi phục giữ như Bảng lương. Dữ liệu riêng, khóa `tkb_theo_doi_luong_v1`, `app` là `theo-doi-luong`; file của Bảng lương không khôi phục được ở đây và ngược lại. Màu xanh dương, có logo TaKebong (`theo-doi-luong/logo.png`) trên thanh trên cùng và làm icon, có nút **Hướng dẫn**.
+
+Khác Bảng lương ở cửa sổ nhập:
+
+- Mọi ô là ô nhập mở sẵn. Gõ là tự lưu, tự chèn dấu phẩy phần nghìn. Phím Enter / **Tiếp** sang ô dưới.
+- Phiếu tháng chỉ hiện Người phụ thuộc, Giảm trừ gia cảnh, Lương, và dòng có số ở tháng này hoặc tháng trước. Dòng khác chọn ở **+ Thêm dòng…** (`isRowShown`, `COMMON_KEYS`).
+- Thanh nút trên cùng cửa sổ: **±** đổi dấu (bàn phím số iPhone không có dấu trừ), **000**, **↓ Các tháng sau** (chép số ô đang chọn sang mọi tháng sau, `applyLaterMonths`), **Tiếp**, **Chép tháng trước** (chép `FILL_FORWARD` vào ô trống, `copyPrevMonth`). Thanh này chặn `pointerdown` để bàn phím không đóng.
+- Bỏ nút Áp dụng / Bỏ qua tháng sau trên từng ô. Nút **Xong** đóng cửa sổ.
+
+**Ctrl+Alt+T** mở popup xem mã nguồn.
+
+> Bàn giao cho Cursor: thư mục `theo-doi-luong/` do Claude viết, tách khỏi `bang-luong/`. Không sửa `bang-luong/` cho app này. Trong `index.html`, `emptyBangLuong(appId)` và `validBangLuong(data, appId)` nhận thêm `appId` (mặc định `bang-luong`) để dùng chung cho hai app.
+
 ## Cấu trúc file
 
 ```
@@ -115,6 +131,9 @@ TKB_Apps/
 │   └── index.html          ← toàn bộ app Lưu mật khẩu (HTML + CSS + JS)
 ├── bang-luong/
 │   └── index.html          ← toàn bộ app Bảng lương (HTML + CSS + JS)
+├── theo-doi-luong/
+│   ├── index.html          ← app Theo dõi lương (bản copy Bảng lương, nhập kiểu phiếu)
+│   └── logo.png            ← logo TaKebong 192×192
 └── .github/workflows/
     └── update-build-info.yml
 ```
@@ -162,4 +181,4 @@ Code sao lưu chờ thu nằm cùng file HTML với giao diện. Trong `cho-thu/
 
 ## Logo
 
-Repo hiện chưa có file logo TaKebong (`IMG_6718.png`). App không dùng icon thay thế.
+Logo TaKebong có ở `theo-doi-luong/logo.png` (192×192), hiện chỉ app Theo dõi lương dùng. Ba app còn lại chưa có logo.
