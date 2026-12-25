@@ -459,7 +459,7 @@
 <script>
 (function () {
   const APP_ID = "theo-doi-luong";
-  const APP_VERSION = "1.10.0"; // sửa nhỏ tăng số cuối, sửa lớn tăng số giữa
+  const APP_VERSION = "1.10.1"; // sửa nhỏ tăng số cuối, sửa lớn tăng số giữa
   const STORE_KEY = "tkb_theo_doi_luong_v1";
   const START_YEAR = 2026;
   const DEFAULT_USD_RATE = 26000;
@@ -1714,7 +1714,9 @@
   // Bỏ số thứ tự, mọi phần trong ngoặc, năm trong "Refund PIT finalization 2025"; chữ thường.
   function normLabel(t) {
     return cleanLabel(t).replace(/[’‘]/g, "'").replace(/\([^)]*\)/g, " ").replace(/:$/, "")
-      .replace(/^(refund pit finalization)\s+\d{4}/i, "$1").replace(/\s+/g, " ").trim().toLowerCase();
+      .replace(/^(refund pit finalization)\s+\d{4}/i, "$1").replace(/\s+/g, " ")
+      // Nhãn xuống dòng giữa chữ có gạch nối thành "Non- Taxable": bỏ khoảng trắng quanh dấu gạch.
+      .replace(/\s*[-‐‑–]\s*/g, "-").trim().toLowerCase();
   }
   // Trống → null; không phải số → undefined; "(1,000)" là số âm.
   function parseSlipNumber(t) {
