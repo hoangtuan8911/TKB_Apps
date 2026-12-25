@@ -277,48 +277,6 @@
     table.pay .sticky-b { min-width: 228px; max-width: 240px; }
   }
 
-  /* Xuất PDF: trang in A4 ngang 1 trang, màu theo sheet lương Excel của Nick (sheet 2028). */
-  .print-area { display: none; }
-  @media print {
-    @page { size: A4 landscape; margin: 8mm; }
-    html, body { background: #fff; }
-    body > *:not(#printArea) { display: none !important; }
-    .print-area { display: block !important; color: #0f172a; font-family: Arial, Helvetica, sans-serif; }
-    .print-area * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  }
-  .pr-head { display: flex; align-items: center; gap: 4mm; height: 15mm; padding: 0 4mm 0 2mm; border-radius: 2.5mm; background: #1d4ed8; color: #fff; }
-  .pr-head img { width: 11mm; height: 11mm; border-radius: 2mm; background: #fff; }
-  .pr-head .t { flex: 1; }
-  .pr-head .t b { display: block; font-size: 15pt; }
-  .pr-head .t span, .pr-head .r span { font-size: 8pt; color: #dbeafe; }
-  .pr-head .r { text-align: right; font-size: 8.5pt; font-weight: 700; }
-  .pr-head .r span { display: block; font-weight: 400; margin-top: 1mm; }
-  .pr-cards { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2mm; margin: 2mm 0 2.5mm; }
-  .pr-card { height: 11mm; border: 0.2mm solid #cbd5e1; border-radius: 2mm; padding: 1.2mm 2mm; box-sizing: border-box; }
-  .pr-card .l { font-size: 6.5pt; font-weight: 700; color: #475569; }
-  .pr-card .v { font-size: 9.5pt; font-weight: 800; text-align: right; margin-top: 0.8mm; }
-  .pr-card .u { font-size: 6.5pt; font-weight: 700; color: #475569; }
-  .pr-card.pre { background: #eff6ff; color: #1e3a8a; } .pr-card.tax { background: #fef2f2; color: #b91c1c; }
-  .pr-card.net { background: #ecfdf5; color: #047857; } .pr-card.ref { background: #f0fdf4; color: #15803d; }
-  .pr-card.ref.bad { background: #fef2f2; color: #b91c1c; } .pr-card.avg { background: #f8fafc; }
-  table.pr { width: 100%; border-collapse: collapse; table-layout: fixed; border: 0.3mm solid #64748b; }
-  table.pr th, table.pr td { padding: 0 1mm; line-height: 1; border-right: 0.1mm solid #cbd5e1; border-bottom: 0.1mm solid #d1d5db; white-space: nowrap; overflow: hidden; }
-  table.pr th { background: #5b9bd5; color: #fff; font-weight: 700; text-align: center; }
-  table.pr td.lb { font-weight: 700; text-overflow: ellipsis; }
-  table.pr td.nm { text-align: right; }
-  table.pr td.gp { text-align: center; font-weight: 700; color: #1e3a8a; background: #fff; border: 0.2mm solid #94a3b8; white-space: normal; line-height: 1.15; }
-  table.pr .c12 { border-right: 0.3mm solid #64748b; }
-  table.pr tr.calc td { font-weight: 700; }
-  table.pr tr.calc-end td { border-bottom: 0.4mm solid #1d4ed8; }
-  table.pr tr.tax td.nm { color: #b91c1c; } table.pr tr.net td.nm { color: #047857; }
-  table.pr td.neg { color: #b91c1c !important; }
-  table.pr th.mismatch { background: #b91c1c; }
-  table.pr tr.g-taxable.alt td:not(.gp) { background: #d9e1f2; }
-  table.pr tr.g-nontax.alt td:not(.gp) { background: #92d050; }
-  table.pr tr.g-deduct.alt td:not(.gp) { background: #fff2cc; }
-  table.pr tr.g-other.alt td:not(.gp) { background: #e2efda; }
-  table.pr tr.g-first td { border-top: 0.3mm solid #64748b; }
-  .pr-foot { display: flex; justify-content: space-between; margin-top: 1.5mm; font-size: 6.5pt; color: #64748b; }
 </style>
 </head>
 <body>
@@ -481,7 +439,7 @@
         <li><b>Cài đặt</b>: công thức tháng (tạm tính) có tháng áp dụng: giảm trừ bản thân, mỗi người phụ thuộc, tỷ lệ bảo hiểm, biểu thuế tháng. Công thức năm (quyết toán) có năm áp dụng, tính cả năm 1/1–31/12; biểu năm tự tính = biểu tháng × 12 hoặc nhập riêng. Refund = tổng thuế tạm tính 12 tháng − thuế năm. Giảm trừ bản thân tính cho tháng có Lương.</li>
         <li><b>↓ Các tháng sau</b> chép số ở ô đang chọn sang mọi tháng sau.</li>
         <li>Cuối phiếu tháng là thu nhập sau thuế tính được. Đúng thì chạm <b>Xác nhận nhanh</b>. Tháng đã xác nhận có số tháng màu xanh lá; số lệch màu đỏ.</li>
-        <li>Nút <b>☰</b> trên cùng mở menu: Hướng dẫn, Cài đặt, Chia sẻ, Tạo năm sau, Xuất Excel, Xuất PDF, Backup, Khôi phục. <b>Xuất PDF</b> dựng 1 trang A4 ngang (thẻ tóm tắt + bảng 12 tháng, bỏ dòng cả năm không có số) rồi mở hộp in; trên iPhone chọn Lưu vào Tệp hoặc chia sẻ để lưu PDF. Dòng nhỏ dưới tên app là số phiên bản và giờ cập nhật.</li>
+        <li>Nút <b>☰</b> trên cùng mở menu: Hướng dẫn, Cài đặt, Chia sẻ, Tạo năm sau, Xuất Excel, Xuất PDF, Backup, Khôi phục. <b>Xuất PDF</b> tạo file PDF 1 trang A4 ngang (thẻ tóm tắt + bảng 12 tháng, bỏ dòng cả năm không có số) rồi mở bảng Chia sẻ; chọn Lưu vào Tệp để lưu. Chạy được cả khi mở app từ biểu tượng màn hình chính. Dòng nhỏ dưới tên app là số phiên bản và giờ cập nhật.</li>
         <li><b>Nhập từ PDF</b> (nút ngay sau ô tháng 12): chọn một hoặc nhiều file phiếu lương PDF (chọn nhiều file trong ứng dụng Tệp). Nhiều file thì app hiện một bảng chung, mỗi tháng một dòng, bấm <b>Điền tất cả</b> một lần; hai file cùng tháng thì lấy file chọn sau. Lần đầu gõ mật khẩu file; tick "Nhớ mật khẩu trên máy này" thì lần sau app tự mở (mật khẩu chỉ nằm trong trình duyệt này, không có trong Backup; xóa ở Cài đặt). App đọc chữ ngay trên máy, hiện bảng xem trước và phần so với tổng trên phiếu. Chạm <b>Điền vào app</b> thì số trên phiếu thay số đang có của tháng đó, và tháng chuyển trạng thái đã xác nhận (xanh lá) nếu thực nhận app tính khớp phiếu; lệch thì tháng màu đỏ. Tháng chưa có số: chạm số tháng sẽ hỏi <b>Nhập từ PDF</b> hay <b>Nhập tay</b>. Dòng nào trên phiếu chưa khớp dòng trong app thì app liệt kê ra, không điền.</li>
         <li><b>Chia sẻ</b> gửi link app này (không kèm số liệu). Người nhận mở link sẽ có app trống của riêng họ.</li>
         <li>Dữ liệu lưu trên máy này, riêng với app Bảng lương. Backup thường xuyên để không mất.</li>
@@ -489,8 +447,6 @@
       <div class="row-btns"><button id="btnCloseGuide" class="btn btn-primary" type="button">Đóng</button></div>
     </div>
   </div>
-
-  <div id="printArea" class="print-area"></div>
 
   <div id="sourceOverlay" class="overlay hidden">
     <div class="card source-card">
@@ -503,7 +459,7 @@
 <script>
 (function () {
   const APP_ID = "theo-doi-luong";
-  const APP_VERSION = "1.9.0"; // sửa nhỏ tăng số cuối, sửa lớn tăng số giữa
+  const APP_VERSION = "1.10.0"; // sửa nhỏ tăng số cuối, sửa lớn tăng số giữa
   const STORE_KEY = "tkb_theo_doi_luong_v1";
   const START_YEAR = 2026;
   const DEFAULT_USD_RATE = 26000;
@@ -1304,7 +1260,7 @@
   }
 
 
-  // Xuất PDF (1.9.0): dựng trang in trong #printArea rồi mở hộp in, Nick lưu PDF từ đó.
+  // Xuất PDF: dữ liệu cho trang PDF.
   // Bỏ dòng cả năm không có số; 12 tháng + Tổng + Tổng cả năm; 6 thẻ tóm tắt lấy cùng số với bảng.
   function buildPrintRows() {
     const yearData = currentYearData();
@@ -1344,73 +1300,204 @@
     return { groups: groups.filter(function (g) { return g.rows.length; }), totals: totals, mc: mc, yearData: yearData };
   }
 
-  function buildPrintHtml(now) {
+  // Tạo file PDF chữ thật bằng jsPDF (để sẵn trong jspdf/, chỉ tải khi bấm), font TKB Sans có dấu tiếng Việt.
+  // Chạy được khi mở app từ biểu tượng màn hình chính (hộp in không mở được ở chế độ đó).
+  let jsPdfPromise = null;
+  function bytesToBase64(bytes) {
+    let bin = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  }
+  function fetchBytes(url) {
+    return fetch(url).then(function (r) {
+      if (!r.ok) throw new Error(url);
+      return r.arrayBuffer();
+    }).then(function (b) { return new Uint8Array(b); });
+  }
+  function loadJsPdf() {
+    if (jsPdfPromise) return jsPdfPromise;
+    const script = new Promise(function (resolve, reject) {
+      if (window.jspdf) { resolve(); return; }
+      const tag = document.createElement("script");
+      tag.src = "jspdf/jspdf.umd.min.js";
+      tag.onload = function () { resolve(); };
+      tag.onerror = function () { reject(new Error("load")); };
+      document.head.appendChild(tag);
+    });
+    jsPdfPromise = Promise.all([script, fetchBytes("jspdf/tkbsans-Regular.ttf"), fetchBytes("jspdf/tkbsans-Bold.ttf"), fetchBytes("logo.png")])
+      .then(function (r) { return { regular: bytesToBase64(r[1]), bold: bytesToBase64(r[2]), logo: "data:image/png;base64," + bytesToBase64(r[3]) }; })
+      .catch(function (e) { jsPdfPromise = null; throw e; });
+    return jsPdfPromise;
+  }
+
+  function rgb(hex) { return [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)]; }
+
+  function buildPdfDoc(lib, now) {
     const data = buildPrintRows();
     const totals = data.totals;
     const rate = currentUsdRate();
-    const rowCount = data.groups.reduce(function (s, g) { return s + g.rows.length; }, 0);
-    const rowH = Math.min(6, 148 / (rowCount + 1)); // chừa chỗ để đủ dòng vẫn 1 trang
-    // Chữ tối đa 7.5pt để số 10 ký tự (vd 48,700,000) vừa cột tháng ~15mm.
-    const fontPt = Math.min(7.5, rowH * 2.835 * 0.58).toFixed(1);
+    const doc = new window.jspdf.jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+    doc.addFileToVFS("tkbsans-Regular.ttf", lib.regular);
+    doc.addFont("tkbsans-Regular.ttf", "TKBSans", "normal");
+    doc.addFileToVFS("tkbsans-Bold.ttf", lib.bold);
+    doc.addFont("tkbsans-Bold.ttf", "TKBSans", "bold");
+    function font(style, pt, hex) { doc.setFont("TKBSans", style); doc.setFontSize(pt); doc.setTextColor.apply(doc, rgb(hex)); }
+    function fill(hex) { doc.setFillColor.apply(doc, rgb(hex)); }
+    function stroke(hex, w) { doc.setDrawColor.apply(doc, rgb(hex)); doc.setLineWidth(w); }
+    function text(t, x, y, align) { doc.text(String(t), x, y, { align: align || "left", baseline: "middle" }); }
+    function fit(t, maxW) {
+      let s = String(t);
+      if (doc.getTextWidth(s) <= maxW) return s;
+      while (s.length > 1 && doc.getTextWidth(s + "…") > maxW) s = s.slice(0, -1);
+      return s.trim() + "…";
+    }
     function pad(x) { return String(x).padStart(2, "0"); }
+    const L = 8, R = 289, W = R - L;
+
+    // Header
+    fill("#1d4ed8"); doc.roundedRect(L, 8, W, 15, 2.5, 2.5, "F");
+    fill("#ffffff"); doc.roundedRect(L + 2, 10, 11, 11, 2, 2, "F");
+    doc.addImage(lib.logo, "PNG", L + 2.5, 10.5, 10, 10);
+    font("bold", 15, "#ffffff"); text("BẢNG THEO DÕI LƯƠNG NĂM " + store.currentYear, L + 17, 14.2);
+    font("normal", 8, "#dbeafe"); text("Theo dõi lương · TaKebong", L + 17, 19.6);
     const stamp = pad(now.getDate()) + "/" + pad(now.getMonth() + 1) + "/" + now.getFullYear() + " " + pad(now.getHours()) + ":" + pad(now.getMinutes());
-    function num(v, count) {
-      if (!v) return "<td class='nm'></td>";
-      return "<td class='nm" + (v < 0 ? " neg" : "") + "'>" + (count ? String(v) : formatMoney(v)) + "</td>";
-    }
-    function card(cls, label, val, usd) {
-      return "<div class='pr-card " + cls + "'><div class='l'>" + label + "</div><div class='v'>" + formatMoney(Math.round(val)) +
-        (usd != null ? " <span class='u'>· " + formatUsd(usd) + " USD</span>" : "") + "</div></div>";
-    }
-    let h = "<div class='pr-head'><img src='logo.png' alt=''><div class='t'><b>BẢNG THEO DÕI LƯƠNG NĂM " + store.currentYear + "</b>" +
-      "<span>Theo dõi lương · TaKebong</span></div><div class='r'>Xuất ngày " + stamp +
-      "<span>Tỷ giá " + formatMoney(rate) + " VNĐ/USD · v" + APP_VERSION + "</span></div></div>";
-    h += "<div class='pr-cards'>" +
-      card("pre", "Tổng thu nhập trước thuế", totals.yearCalc.pretax) +
-      card("tax", "Thuế TNCN cả năm", totals.yearCalc.tax) +
-      card("net", "Tổng thu nhập sau thuế", totals.yearNet) +
-      card("ref" + (totals.refund < 0 ? " bad" : ""), totals.refund < 0 ? "Refund (phải nộp thêm)" : "Refund thuế", totals.refund) +
-      card("avg", "Trung bình tháng trước thuế", totals.avgPretax, totals.avgPretax / rate) +
-      card("avg", "Trung bình tháng sau thuế", totals.avgNet, totals.avgNet / rate) + "</div>";
-    h += "<table class='pr' style='font-size:" + fontPt + "pt'><colgroup><col style='width:20mm'><col style='width:38mm'>";
-    for (let i = 0; i < 12; i++) h += "<col>";
-    h += "<col style='width:20mm'><col style='width:20mm'>";
-    h += "</colgroup><thead><tr style='height:" + rowH.toFixed(2) + "mm'><th></th><th>Tháng</th>";
-    for (let i = 0; i < 12; i++) {
-      const head = monthHeadClass(data.yearData.months[i], data.mc[i]);
-      h += "<th class='" + (head === "mismatch" ? "mismatch" : "") + (i === 11 ? " c12" : "") + "'>" + (i + 1) + "</th>";
-    }
-    h += "<th>Tổng</th><th>Tổng cả năm</th></tr></thead><tbody>";
+    font("bold", 8.5, "#ffffff"); text("Xuất ngày " + stamp, R - 3, 14.2, "right");
+    font("normal", 8, "#dbeafe"); text("Tỷ giá " + formatMoney(rate) + " VNĐ/USD · v" + APP_VERSION, R - 3, 19.6, "right");
+
+    // 6 thẻ tóm tắt, cùng số với cột "Tổng cả năm" và khung Tổng năm của app
+    const refundBad = totals.refund < 0;
+    const cards = [
+      ["Tổng thu nhập trước thuế", totals.yearCalc.pretax, null, "#eff6ff", "#1e3a8a"],
+      ["Thuế TNCN cả năm", totals.yearCalc.tax, null, "#fef2f2", "#b91c1c"],
+      ["Tổng thu nhập sau thuế", totals.yearNet, null, "#ecfdf5", "#047857"],
+      [refundBad ? "Refund (phải nộp thêm)" : "Refund thuế", totals.refund, null, refundBad ? "#fef2f2" : "#f0fdf4", refundBad ? "#b91c1c" : "#15803d"],
+      ["Trung bình tháng trước thuế", totals.avgPretax, totals.avgPretax / rate, "#f8fafc", "#0f172a"],
+      ["Trung bình tháng sau thuế", totals.avgNet, totals.avgNet / rate, "#f8fafc", "#0f172a"]
+    ];
+    const cw = (W - 5 * 2) / 6, cy = 25;
+    cards.forEach(function (c, i) {
+      const x = L + i * (cw + 2);
+      fill(c[3]); stroke("#cbd5e1", 0.2); doc.roundedRect(x, cy, cw, 11, 2, 2, "FD");
+      font("bold", 6.5, "#475569"); text(c[0], x + 2, cy + 3.2);
+      let vx = x + cw - 2;
+      if (c[2] != null) {
+        // USD làm tròn lên số nguyên, dấu $ phía trước (Nick dùng để thương lượng lương).
+        font("bold", 7.5, "#475569"); const u = "$" + formatMoney(Math.ceil(c[2])); text(u, vx, cy + 8, "right");
+        vx -= doc.getTextWidth(u) + 2;
+        font("normal", 7.5, "#94a3b8"); text("·", vx + 1, cy + 8, "center");
+        vx -= 1;
+      }
+      font("bold", 9.5, c[4]); text(formatMoney(Math.round(c[1])), vx, cy + 8, "right");
+    });
+
+    // Bảng: nhóm 20mm, tên dòng 38mm, 12 tháng, Tổng 20mm, Tổng cả năm 20mm
+    const rowCount = data.groups.reduce(function (s, g) { return s + g.rows.length; }, 0);
+    const rowH = Math.min(6, 156 / (rowCount + 1));
+    const colGroup = 18, colLabel = 34, colTot = 21;
+    const colM = (W - colGroup - colLabel - 2 * colTot) / 12;
+    // Cỡ chữ: vừa chiều cao dòng, và co thêm để số dài nhất trong cột tháng / cột tổng luôn hiện đủ (không bị cắt).
+    function cellText(r, v) { return r.count ? String(v) : formatMoney(v); }
+    let wMonth = 0, wTot = 0;
+    font("bold", 10, "#0f172a");
     data.groups.forEach(function (g) {
-      g.rows.forEach(function (r, i) {
-        const cls = g.id === "calc" ? "calc " + r.cls + (i === g.rows.length - 1 ? " calc-end" : "")
-          : "g-" + g.id + (i % 2 === 0 ? " alt" : "") + (i === 0 ? " g-first" : "");
-        h += "<tr class='" + cls + "' style='height:" + rowH.toFixed(2) + "mm'>";
-        if (g.id === "calc") h += "<td></td>";
-        else if (i === 0) h += "<td class='gp' rowspan='" + g.rows.length + "'>" + g.title + "</td>";
-        h += "<td class='lb'>" + r.label + "</td>";
-        r.vals.forEach(function (v, j) { h += num(n(v), r.count).replace("<td class='nm", j === 11 ? "<td class='nm c12" : "<td class='nm"); });
-        h += num(r.total, r.count) + num(r.year, r.count) + "</tr>";
+      g.rows.forEach(function (r) {
+        r.vals.forEach(function (v) { if (n(v)) wMonth = Math.max(wMonth, doc.getTextWidth(cellText(r, n(v)))); });
+        [r.total, r.year].forEach(function (v) { if (v) wTot = Math.max(wTot, doc.getTextWidth(cellText(r, v))); });
       });
     });
-    h += "</tbody></table><div class='pr-foot'><span>Ô trống: chưa có số. Dòng cả năm không có số đã ẩn.</span><span>Theo dõi lương · TaKebong</span></div>";
-    return h;
+    let fs = Math.min(7.5, rowH * 2.835 * 0.58);
+    if (wMonth) fs = Math.min(fs, 10 * (colM - 1.6) / wMonth);
+    if (wTot) fs = Math.min(fs, 10 * (colTot - 1.6) / wTot);
+    const xs = [L, L + colGroup, L + colGroup + colLabel];
+    for (let i = 0; i < 12; i++) xs.push(xs[2] + (i + 1) * colM);
+    xs.push(xs[14] + colTot, xs[14] + 2 * colTot); // xs[0..16]: mép các cột
+    const top = 38.5;
+    let y = top;
+    fill("#5b9bd5"); doc.rect(L, y, W, rowH, "F");
+    for (let i = 0; i < 12; i++) {
+      if (monthHeadClass(data.yearData.months[i], data.mc[i]) === "mismatch") { fill("#b91c1c"); doc.rect(xs[2 + i], y, colM, rowH, "F"); }
+    }
+    font("bold", fs, "#ffffff");
+    text("Tháng", (xs[1] + xs[2]) / 2, y + rowH / 2, "center");
+    for (let i = 0; i < 12; i++) text(String(i + 1), xs[2 + i] + colM / 2, y + rowH / 2, "center");
+    text("Tổng", (xs[14] + xs[15]) / 2, y + rowH / 2, "center");
+    text("Tổng cả năm", (xs[15] + xs[16]) / 2, y + rowH / 2, "center");
+    y += rowH;
+    const GROUP_FILL = { taxable: "#d9e1f2", nontax: "#92d050", deduct: "#fff2cc", other: "#e2efda" };
+    const breaks = []; // đường kẻ đậm giữa các nhóm
+    data.groups.forEach(function (g) {
+      const gy = y;
+      g.rows.forEach(function (r, i) {
+        if (g.id !== "calc" && i % 2 === 0) { fill(GROUP_FILL[g.id]); doc.rect(xs[1], y, R - xs[1], rowH, "F"); }
+        stroke("#d1d5db", 0.1); doc.line(xs[1], y + rowH, R, y + rowH);
+        const mid = y + rowH / 2;
+        // Tên dòng dài: thu nhỏ chữ (tối đa còn 80%), vẫn dài thì cắt "…".
+        font("bold", fs, "#0f172a");
+        const lw = doc.getTextWidth(r.label);
+        if (lw > colLabel - 2) doc.setFontSize(Math.max(fs * 0.8, fs * (colLabel - 2) / lw));
+        text(fit(r.label, colLabel - 2), xs[1] + 1, mid);
+        const vals = r.vals.map(function (v) { return n(v); }).concat([r.total, r.year]);
+        vals.forEach(function (v, j) {
+          if (!v) return;
+          const color = v < 0 ? "#b91c1c" : (r.cls === "tax" ? "#b91c1c" : (r.cls === "net" ? "#047857" : "#0f172a"));
+          font(g.id === "calc" ? "bold" : "normal", fs, color);
+          text(cellText(r, v), xs[3 + j] - 0.8, mid, "right");
+        });
+        y += rowH;
+      });
+      if (g.id === "calc") { stroke("#1d4ed8", 0.4); doc.line(L, y, R, y); }
+      else {
+        fill("#ffffff"); doc.rect(L, gy, colGroup, y - gy, "F");
+        font("bold", Math.min(fs, 7), "#1e3a8a");
+        const lines = doc.splitTextToSize(g.title, colGroup - 2);
+        const lh = Math.min(fs, 7) * 0.3528 * 1.2;
+        lines.forEach(function (ln, k) { text(ln, L + colGroup / 2, (gy + y) / 2 + (k - (lines.length - 1) / 2) * lh, "center"); });
+        breaks.push(y);
+      }
+    });
+    // Kẻ dọc, khung ngoài, đường đậm giữa nhóm và sau tháng 12
+    for (let i = 1; i < 16; i++) {
+      const strong = i === 2 || i === 14;
+      stroke(strong ? "#64748b" : "#cbd5e1", strong ? 0.3 : 0.1);
+      doc.line(xs[i], top, xs[i], y);
+    }
+    stroke("#64748b", 0.3);
+    breaks.forEach(function (by) { doc.line(L, by, R, by); });
+    doc.rect(L, top, W, y - top, "S");
+
+    font("normal", 6.5, "#64748b");
+    text("Ô trống: chưa có số. Dòng cả năm không có số đã ẩn.", L, Math.min(y + 3, 202));
+    text("Theo dõi lương · TaKebong", R, Math.min(y + 3, 202), "right");
+    return doc;
+  }
+
+  function savePdfFile(blob, name) {
+    const file = (typeof File === "function") ? new File([blob], name, { type: "application/pdf" }) : null;
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      const share = function () {
+        return navigator.share({ files: [file], title: name }).catch(function (e) {
+          // Safari đòi người dùng vừa chạm: tải thư viện xong thì chạm thêm một lần.
+          if (e && e.name === "NotAllowedError") askConfirm("File PDF đã sẵn sàng", "Bấm Đồng ý để mở bảng Chia sẻ, chọn Lưu vào Tệp.", share);
+        });
+      };
+      return share();
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 10000);
   }
 
   function exportPdf() {
-    const area = document.getElementById("printArea");
-    area.innerHTML = buildPrintHtml(new Date());
-    const oldTitle = document.title;
-    document.title = "Theo_doi_luong_" + store.currentYear;
-    window.addEventListener("afterprint", function restore() {
-      document.title = oldTitle;
-      window.removeEventListener("afterprint", restore);
+    setPageMsg("Đang tạo file PDF...");
+    loadJsPdf().then(function (lib) {
+      const doc = buildPdfDoc(lib, new Date());
+      setPageMsg("");
+      savePdfFile(doc.output("blob"), "Theo_doi_luong_" + store.currentYear + ".pdf");
+    }).catch(function () {
+      setPageMsg("Không tạo được file PDF. Kiểm tra mạng rồi thử lại.");
     });
-    const img = area.querySelector("img");
-    let done = false;
-    function go() { if (done) return; done = true; window.print(); }
-    if (img.complete) go();
-    else { img.onload = go; img.onerror = go; setTimeout(go, 1500); }
   }
 
   function exportExcel() {
