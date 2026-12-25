@@ -131,6 +131,8 @@ Nút **Chia sẻ** gửi link `theo-doi-luong/` (không kèm dữ liệu, bỏ `
 
 > Bàn giao cho Cursor: thư mục `theo-doi-luong/` do Claude viết, tách khỏi `bang-luong/`. Không sửa `bang-luong/` cho app này. Trong `index.html`, `emptyBangLuong(appId)` và `validBangLuong(data, appId)` nhận thêm `appId` (mặc định `bang-luong`) để dùng chung cho hai app.
 
+> Việc cho Cursor (Nick giao, 25/12/2026): ô **Tỷ giá USD** trong `bang-luong/` (`fldRate`) chỉ hiện dấu phẩy phần nghìn khi rời ô. Nick muốn mọi ô số chèn dấu ngay khi gõ (kiểu 1,234,567.5). Cách đã làm trong `theo-doi-luong/index.html`: `formatDecimalTyping` + `bindLiveDecimal`.
+
 ## Cấu trúc file
 
 ```
