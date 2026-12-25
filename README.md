@@ -1,6 +1,6 @@
 # TKB_Apps
 
-Hub các app dùng trên trình duyệt. Trang chủ là menu, mỗi app một nút. Hiện có hai app: **Các khoản chờ thu** và **Lưu mật khẩu**. Dữ liệu nằm trên máy. Menu và từng app đều có **Backup** và **Khôi phục** bằng file JSON.
+Hub các app dùng trên trình duyệt. Trang chủ là menu, mỗi app một nút. Hiện có ba app: **Các khoản chờ thu**, **Lưu mật khẩu** và **Bảng lương**. Dữ liệu nằm trên máy. Menu và từng app đều có **Backup** và **Khôi phục** bằng file JSON.
 
 ## Cách mở
 
@@ -9,6 +9,7 @@ Hub các app dùng trên trình duyệt. Trang chủ là menu, mỗi app một n
   - Menu: https://hoangtuan8911.github.io/TKB_Apps/
   - App chờ thu: https://hoangtuan8911.github.io/TKB_Apps/cho-thu/
   - App lưu mật khẩu: https://hoangtuan8911.github.io/TKB_Apps/luu-mat-khau/
+  - App bảng lương: https://hoangtuan8911.github.io/TKB_Apps/bang-luong/
 
 Không cần cài thư viện. Không có bước build.
 
@@ -18,13 +19,13 @@ Mọi trang có thanh trên cùng: nút ngôi nhà **⌂** về menu, tiêu đ�
 
 ### Menu (`index.html`)
 
-Thanh trên cùng có nút ngôi nhà, tiêu đề **TKB_Apps**, và nút **↻**. Bên dưới là nút **Các khoản chờ thu**, nút **Lưu mật khẩu**, hai nút **Backup** và **Khôi phục**, rồi dòng **Cập nhật lúc**. Bấm nút app thì mở thư mục app đó.
+Thanh trên cùng có nút ngôi nhà, tiêu đề **TKB_Apps**, và nút **↻**. Bên dưới là nút **Các khoản chờ thu**, nút **Lưu mật khẩu**, nút **Bảng lương**, hai nút **Backup** và **Khôi phục**, rồi dòng **Cập nhật lúc**. Bấm nút app thì mở thư mục app đó.
 
-**Backup** trên menu tải file `TKB_Apps_backup_DDMMYYYY.json` (ngày trên máy, ví dụ `25122026`). File chứa dữ liệu mọi app đang có trong danh sách `APPS` ở cuối `index.html`. App chờ thu được ghi dạng đọc được như trước. App lưu mật khẩu chỉ được ghi khối đã mã hóa (salt, iv, ciphertext), không có mật khẩu chữ thường. App chưa có dữ liệu thì vẫn được ghi chỗ trống.
+**Backup** trên menu tải file `TKB_Apps_backup_DDMMYYYY.json` (ngày trên máy, ví dụ `25122026`). File chứa dữ liệu mọi app đang có trong danh sách `APPS` ở cuối `index.html`. App chờ thu được ghi dạng đọc được như trước. App lưu mật khẩu chỉ được ghi khối đã mã hóa (salt, iv, ciphertext), không có mật khẩu chữ thường. App bảng lương được ghi các năm và các tháng đã nhập trên máy này. App chưa có dữ liệu thì vẫn được ghi chỗ trống.
 
-**Khôi phục** trên menu chỉ nhận file sao lưu cả hub. Chọn file xong, app hỏi xác nhận rồi ghi đè dữ liệu Các khoản chờ thu nếu file có app đó. File cũ chỉ có chờ thu vẫn khôi phục được như trước. Nếu file có kho mật khẩu đã mã hóa, menu hỏi mật khẩu chủ; đúng thì ghi đè khóa kho, sai hoặc bỏ qua thì kho trên máy giữ nguyên. File của riêng một app, hoặc file sai, thì báo lỗi và giữ nguyên dữ liệu.
+**Khôi phục** trên menu chỉ nhận file sao lưu cả hub. Chọn file xong, app hỏi xác nhận rồi ghi đè dữ liệu Các khoản chờ thu và Bảng lương nếu file có app đó. File cũ chỉ có chờ thu, hoặc chờ thu kèm kho mật khẩu, vẫn khôi phục được như trước. Nếu file có kho mật khẩu đã mã hóa, menu hỏi mật khẩu chủ; đúng thì ghi đè khóa kho, sai hoặc bỏ qua thì kho trên máy giữ nguyên. File của riêng một app, hoặc file sai, thì báo lỗi và giữ nguyên dữ liệu.
 
-Định dạng hub vẫn là `{ app: "TKB_Apps", version: 1, apps: { ... } }`. Chỉ thêm khóa `luu-mat-khau` trong `apps`. File hub cũ không có khóa này vẫn dùng được. App chờ thu không đổi cách đọc file của chính nó.
+Định dạng hub vẫn là `{ app: "TKB_Apps", version: 1, apps: { ... } }`. Thêm khóa `bang-luong` trong `apps`. File hub cũ không có khóa này vẫn dùng được. App chờ thu và kho mật khẩu không đổi cách đọc file của chính chúng.
 
 ### Các khoản chờ thu (`cho-thu/index.html`)
 
@@ -80,6 +81,24 @@ Mục quá số ngày đổi bị tô nổi trên danh sách. Đổi giá trị 
 
 **Ctrl+Alt+T** mở popup xem mã nguồn. Không có nút Hướng dẫn.
 
+### Bảng lương (`bang-luong/index.html`)
+
+Ghi bảng lương theo năm lương, trên một máy. Lần đầu mở: năm **2026** trống, chưa có số. Người dùng tự nhập lại. Có thể tạo năm lương sau; năm mới cũng trống.
+
+Bảng có 12 tháng, cột **Tổng**, **Tổng cả năm**, **Refund**, **Trung bình tháng**, **USD**. Cột USD lấy số VNĐ chia 26,000. Nhóm dòng giống sheet lương: thu nhập chịu thuế, thu nhập không chịu thuế, khấu trừ cá nhân, khấu trừ khác.
+
+Bảo hiểm tháng = 8% / 1.5% / 1% của **Lương**. Thu nhập phải đóng thuế = tổng chịu thuế − BHXH − BHYT − BHTN − điều chỉnh bảo hiểm − giảm trừ gia cảnh − số người phụ thuộc × 6,200,000. Cột tổng và cột năm cũng dùng 6,200,000. Thuế tháng và thuế năm theo bậc lũy tiến; căn cứ ≤ 0 thì thuế = 0. **Refund** = tổng thuế 12 tháng − thuế năm.
+
+Thu nhập sau thuế = tổng thu nhập trước thuế − thuế − BHXH − BHYT − BHTN − điều chỉnh bảo hiểm − công đoàn − điều chỉnh công đoàn − ba dòng khấu trừ khác.
+
+Các dòng thường ổn định (**Lương**, **Phụ cấp xe**, **Giảm trừ gia cảnh**, **Người phụ thuộc**, **Công đoàn**) được chép sang tháng trống kế tiếp làm số khởi đầu. Mọi ô vẫn sửa được. Số tiền hiện dấu phẩy phần ngàn.
+
+Mỗi tháng có ô **Lương thực nhận**. Khớp với thu nhập sau thuế thì xác nhận được tháng. Lệch thì hiện chênh lệch và không xác nhận. Sửa tháng đã xác nhận thì hủy xác nhận.
+
+**Xuất Excel** tải file `.xlsx`, tên sheet = năm lương + 1 (năm 2026 thì sheet `2027`). Cùng nhãn dòng, nhóm, tháng 1–12, tổng, công thức. **Backup** tải `bang-luong_backup_DDMMYYYY.json`. **Khôi phục** chỉ nhận file của app này.
+
+**Ctrl+Alt+T** mở popup xem mã nguồn. Không có nút Hướng dẫn.
+
 ## Cấu trúc file
 
 ```
@@ -92,11 +111,13 @@ TKB_Apps/
 │   └── index.html          ← toàn bộ app Các khoản chờ thu (HTML + CSS + JS)
 ├── luu-mat-khau/
 │   └── index.html          ← toàn bộ app Lưu mật khẩu (HTML + CSS + JS)
+├── bang-luong/
+│   └── index.html          ← toàn bộ app Bảng lương (HTML + CSS + JS)
 └── .github/workflows/
     └── update-build-info.yml
 ```
 
-Muốn đổi giao diện hoặc luật của app chờ thu: sửa `cho-thu/index.html`. Muốn đổi kho mật khẩu: sửa `luu-mat-khau/index.html`. Muốn thêm app mới: tạo thư mục mới có `index.html`, thêm một nút vào `#appList` trong `index.html` ở gốc, thêm một dòng vào mảng `APPS` cùng file nếu app lưu `localStorage`, và thêm file HTML đó vào `stamp_html` trong `.github/workflows/update-build-info.yml`. Nhớ gắn `cache-bust.js`, thanh trên cùng có nút ngôi nhà và nút ↻, và dòng Cập nhật lúc giống các trang hiện có.
+Muốn đổi giao diện hoặc luật của app chờ thu: sửa `cho-thu/index.html`. Muốn đổi kho mật khẩu: sửa `luu-mat-khau/index.html`. Muốn đổi bảng lương: sửa `bang-luong/index.html`. Muốn thêm app mới: tạo thư mục mới có `index.html`, thêm một nút vào `#appList` trong `index.html` ở gốc, thêm một dòng vào mảng `APPS` cùng file nếu app lưu `localStorage`, và thêm file HTML đó vào `stamp_html` trong `.github/workflows/update-build-info.yml`. Nhớ gắn `cache-bust.js`, thanh trên cùng có nút ngôi nhà và nút ↻, và dòng Cập nhật lúc giống các trang hiện có.
 
 ## Chỗ lưu dữ liệu
 
@@ -106,7 +127,11 @@ Mỗi khoản gồm: `id`, `name`, `type`, `claimSub`, `claimSubOther`, `otherTy
 
 App lưu mật khẩu dùng khóa `tkb_luu_mat_khau_v1`. Giá trị trong khóa này là JSON `{ app, version, kdf, hash, iterations, salt, iv, ciphertext }`. Không lưu mật khẩu chủ, mật khẩu thứ hai, hay giá trị mục ở dạng đọc được.
 
-Sao lưu từng app: trong từng app, nút **Backup** tải JSON, nút **Khôi phục** đọc lại file đó. Sao lưu cả hub: trên menu, **Backup** đọc mọi khóa trong `APPS` và ghi vào một file; **Khôi phục** ghi đè từng khóa có trong file, riêng kho mật khẩu thì hỏi mật khẩu chủ. Khôi phục luôn thay hết, không gộp với dữ liệu đang có. File từng app và file cả hub không dùng lẫn chỗ. File chờ thu chỉ khôi phục trong app chờ thu.
+App bảng lương dùng khóa `tkb_bang_luong_v1`. JSON `{ app, version, currentYear, years }`. Mỗi năm có 12 tháng; mỗi tháng có các ô nhập, số thực nhận, và cờ đã xác nhận. Ô trống lưu `null`.
+
+Sao lưu từng app: trong từng app, nút **Backup** tải JSON, nút **Khôi phục** đọc lại file đó. Sao lưu cả hub: trên menu, **Backup** đọc mọi khóa trong `APPS` và ghi vào một file; **Khôi phục** ghi đè từng khóa có trong file, riêng kho mật khẩu thì hỏi mật khẩu chủ. Khôi phục luôn thay hết, không gộp với dữ liệu đang có. File từng app và file cả hub không dùng lẫn chỗ. File chờ thu chỉ khôi phục trong app chờ thu. File bảng lương chỉ khôi phục trong app bảng lương.
+
+Trong `bang-luong/index.html`: `calcFromValues`, `monthTax`, `yearTax` tính bảo hiểm, thuế, thực nhận. `copyStableToNext` chép dòng ổn định sang tháng trống kế. `exportExcel` ghi file `.xlsx` không dùng thư viện. `backupApp` / `importJsonFile` sao lưu JSON của app này.
 
 ## Cách mã hóa kho mật khẩu
 

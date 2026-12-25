@@ -107,6 +107,7 @@
       <div class="app-list" id="appList">
         <a class="app-btn" id="btnChoThu" href="cho-thu/?v=271bbad">Các khoản chờ thu</a>
         <a class="app-btn" id="btnLuuMatKhau" href="luu-mat-khau/?v=271bbad">Lưu mật khẩu</a>
+        <a class="app-btn" id="btnBangLuong" href="bang-luong/?v=271bbad">Bảng lương</a>
       </div>
       <div class="backup-row">
         <button id="btnBackup" class="btn btn-backup" type="button">Backup</button>
@@ -169,6 +170,13 @@
       storageKey: "tkb_luu_mat_khau_v1",
       empty: { app: "luu-mat-khau", version: 1, empty: true },
       valid: validVault
+    },
+    {
+      id: "bang-luong",
+      name: "Bảng lương",
+      storageKey: "tkb_bang_luong_v1",
+      empty: emptyBangLuong(),
+      valid: validBangLuong
     }
   ];
 
@@ -189,6 +197,39 @@
     if (data.empty) return true;
     if (Array.isArray(data.entries) || data.value || data.master || data.password) return false;
     return typeof data.salt === "string" && typeof data.iv === "string" && typeof data.ciphertext === "string";
+  }
+
+  function emptyBangLuong() {
+    const keys = [
+      "luong", "dieuChinhLuong", "commission", "thuongKpi", "dauXe", "dieuChinhDauXe",
+      "phuCapXe", "dieuChinhPhuCapXe", "otChiuThue", "tienKhongNghiPhep", "phuCapCongViecChiuThue",
+      "thuongKhac", "baoHiemNguoiThan", "thuNhapChiuThueKhac", "phuCapCongViecKhongThue",
+      "otKhongThue", "refundLastYear", "dienThoai", "thuongLeTet", "dieuChinhDienThoai",
+      "dieuChinhBaoHiem", "congDoan", "dieuChinhCongDoan", "giamTruGiaCanh", "nguoiPhuThuoc",
+      "khauTruTraTruoc", "khauTruBaoHiemNguoiThan", "khauTruKhac"
+    ];
+    const months = [];
+    for (let i = 0; i < 12; i++) {
+      const v = {};
+      keys.forEach(function (k) { v[k] = null; });
+      months.push({ v: v, actual: null, confirmed: false });
+    }
+    return { app: "bang-luong", version: 1, currentYear: 2026, years: { "2026": { months: months } } };
+  }
+
+  function validBangLuong(data) {
+    if (!data || data.app !== "bang-luong" || !data.years || typeof data.years !== "object") return false;
+    if (!Number.isInteger(data.currentYear) || !data.years[String(data.currentYear)]) return false;
+    const keys = Object.keys(emptyBangLuong().years["2026"].months[0].v);
+    function numOrNull(x) { return x === null || (typeof x === "number" && Number.isFinite(x)); }
+    return Object.keys(data.years).every(function (yk) {
+      const y = data.years[yk];
+      if (!/^\d{4}$/.test(yk) || !y || !Array.isArray(y.months) || y.months.length !== 12) return false;
+      return y.months.every(function (m) {
+        if (!m || !m.v || typeof m.confirmed !== "boolean" || !numOrNull(m.actual)) return false;
+        return keys.every(function (k) { return numOrNull(m.v[k]); });
+      });
+    });
   }
 
   function validChoThu(data) {
