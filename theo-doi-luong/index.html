@@ -340,8 +340,9 @@
   <div id="pdfPwOverlay" class="overlay hidden">
     <div class="card">
       <h2>Mật khẩu file PDF</h2>
-      <p class="hint">Mật khẩu chỉ dùng để mở file lần này. App không lưu mật khẩu.</p>
+      <p class="hint">Mật khẩu nhớ trên máy chỉ nằm trong trình duyệt này, không có trong file Backup. Ai mở được máy và app thì dùng được.</p>
       <input id="fldPdfPw" class="pw-input" type="password" autocomplete="off">
+      <label class="radio-line"><input id="chkRememberPw" type="checkbox" checked> Nhớ mật khẩu trên máy này</label>
       <p id="pdfPwErr" class="msg"></p>
       <div class="row-btns">
         <button id="btnPdfPwOk" class="btn btn-primary" type="button">Mở file</button>
@@ -375,6 +376,9 @@
       <p class="hint">Áp cho cả năm 1/1–31/12, từ năm áp dụng đến khi có công thức năm mới. Giảm trừ bản thân cả năm = mức tháng × số tháng có Lương.</p>
       <div id="yearRuleList"></div>
       <button id="btnAddYearRule" class="btn btn-outline" type="button">+ Thêm công thức năm</button>
+      <h3 class="set-h">Mật khẩu file PDF</h3>
+      <p id="pdfPwState" class="hint"></p>
+      <button id="btnForgetPw" class="btn btn-danger" type="button">Quên mật khẩu đã lưu</button>
     </div>
   </div>
 
@@ -405,7 +409,7 @@
         <li><b>Cài đặt</b>: công thức tháng (tạm tính) có tháng áp dụng: giảm trừ bản thân, mỗi người phụ thuộc, tỷ lệ bảo hiểm, biểu thuế tháng. Công thức năm (quyết toán) có năm áp dụng, tính cả năm 1/1–31/12; biểu năm tự tính = biểu tháng × 12 hoặc nhập riêng. Refund = tổng thuế tạm tính 12 tháng − thuế năm. Giảm trừ bản thân tính cho tháng có Lương.</li>
         <li><b>↓ Các tháng sau</b> chép số ở ô đang chọn sang mọi tháng sau.</li>
         <li>Cuối phiếu tháng là thu nhập sau thuế tính được. Đúng thì chạm <b>Xác nhận nhanh</b>. Tháng đã xác nhận có số tháng màu xanh lá; số lệch màu đỏ.</li>
-        <li><b>Nhập từ PDF</b>: chọn file phiếu lương PDF, gõ mật khẩu file (app hỏi mỗi lần, không lưu). App đọc chữ ngay trên máy, hiện bảng xem trước và phần so với tổng trên phiếu. Chạm <b>Điền vào app</b> thì số trên phiếu thay số đang có của tháng đó. Dòng nào trên phiếu chưa khớp dòng trong app thì app liệt kê ra, không điền.</li>
+        <li><b>Nhập từ PDF</b>: chọn file phiếu lương PDF. Lần đầu gõ mật khẩu file; tick "Nhớ mật khẩu trên máy này" thì lần sau app tự mở (mật khẩu chỉ nằm trong trình duyệt này, không có trong Backup; xóa ở Cài đặt). App đọc chữ ngay trên máy, hiện bảng xem trước và phần so với tổng trên phiếu. Chạm <b>Điền vào app</b> thì số trên phiếu thay số đang có của tháng đó. Dòng nào trên phiếu chưa khớp dòng trong app thì app liệt kê ra, không điền.</li>
         <li>Dữ liệu lưu trên máy này, riêng với app Bảng lương. Backup thường xuyên để không mất.</li>
       </ol>
       <div class="row-btns"><button id="btnCloseGuide" class="btn btn-primary" type="button">Đóng</button></div>
@@ -1352,7 +1356,7 @@
     if (focusEl) focusEl.focus();
   }
 
-  // --- Nhập từ phiếu lương PDF (đọc ngay trên máy bằng pdf.js, mật khẩu hỏi mỗi lần, không lưu) ---
+  // --- Nhập từ phiếu lương PDF (đọc ngay trên máy bằng pdf.js, mật khẩu có thể nhớ trên máy, khóa riêng ngoài Backup) ---
   // Nhãn trên phiếu đã chuẩn hóa (normLabel) → dòng trong app. Nhãn có số mà không có ở đây thì báo "chưa khớp".
   const PDF_MAP = {
     "number of dependents": "nguoiPhuThuoc",
@@ -1491,12 +1495,27 @@
     pdfResult = null;
     document.getElementById("fldPdfPw").value = "";
   }
-  function tryOpenPdf(password) {
+  // Mật khẩu PDF nhớ trên máy: khóa riêng, không nằm trong dữ liệu app nên không vào Backup.
+  const PDF_PW_KEY = "tkb_theo_doi_luong_pdf_pw";
+  function savedPdfPw() {
+    try { return localStorage.getItem(PDF_PW_KEY) || ""; } catch (e) { return ""; }
+  }
+  function renderPwState() {
+    const has = !!savedPdfPw();
+    document.getElementById("pdfPwState").textContent = has ? "Đang nhớ mật khẩu trên máy này." : "Chưa nhớ mật khẩu nào.";
+    document.getElementById("btnForgetPw").classList.toggle("hidden", !has);
+  }
+  // typed: mật khẩu vừa gõ (lưu nếu tick nhớ); không typed mà có password là mật khẩu đã lưu.
+  function tryOpenPdf(password, typed) {
     loadPdfLib().then(function (lib) {
       // getDocument chiếm mảng truyền vào nên đưa bản sao, giữ bản gốc để thử lại mật khẩu.
       return lib.getDocument({ data: pdfBytes.slice(0), password: password }).promise;
     }).then(function (pdf) {
       hide("pdfPwOverlay");
+      if (typed) {
+        if (document.getElementById("chkRememberPw").checked) localStorage.setItem(PDF_PW_KEY, password);
+        else localStorage.removeItem(PDF_PW_KEY);
+      }
       return readPdfLines(pdf).then(function (lines) {
         pdf.destroy();
         showPdfPreview(parsePayslip(lines));
@@ -1504,7 +1523,7 @@
     }).catch(function (err) {
       if (err && err.name === "PasswordException") {
         document.getElementById("fldPdfPw").value = "";
-        document.getElementById("pdfPwErr").textContent = password ? "Sai mật khẩu. Thử lại." : "";
+        document.getElementById("pdfPwErr").textContent = !password ? "" : typed ? "Sai mật khẩu. Thử lại." : "Mật khẩu đã lưu không đúng. Nhập lại.";
         show("pdfPwOverlay");
         document.getElementById("fldPdfPw").focus();
         return;
@@ -1951,14 +1970,14 @@
     reader.onload = function () {
       pdfBytes = new Uint8Array(reader.result);
       setPageMsg("");
-      tryOpenPdf(undefined);
+      tryOpenPdf(savedPdfPw() || undefined, false);
     };
     reader.readAsArrayBuffer(file);
   });
   document.getElementById("btnPdfPwOk").addEventListener("click", function () {
     const pw = document.getElementById("fldPdfPw").value;
     document.getElementById("fldPdfPw").value = "";
-    if (pw && pdfBytes) tryOpenPdf(pw);
+    if (pw && pdfBytes) tryOpenPdf(pw, true);
   });
   document.getElementById("fldPdfPw").addEventListener("keydown", function (e) {
     if (e.key === "Enter") document.getElementById("btnPdfPwOk").click();
@@ -1966,7 +1985,11 @@
   document.getElementById("btnPdfPwCancel").addEventListener("click", function () { hide("pdfPwOverlay"); clearPdf(); });
   document.getElementById("btnPdfApply").addEventListener("click", applyPdf);
   document.getElementById("btnPdfCancel").addEventListener("click", function () { hide("pdfOverlay"); clearPdf(); });
-  document.getElementById("btnSettings").addEventListener("click", function () { renderSettings(); show("settingsOverlay"); });
+  document.getElementById("btnSettings").addEventListener("click", function () { renderSettings(); renderPwState(); show("settingsOverlay"); });
+  document.getElementById("btnForgetPw").addEventListener("click", function () {
+    localStorage.removeItem(PDF_PW_KEY);
+    renderPwState();
+  });
   document.getElementById("btnCloseSettings").addEventListener("click", function () { hide("settingsOverlay"); });
   document.getElementById("settingsOverlay").addEventListener("click", function (e) {
     const m = e.target.closest("[data-edit-month]");
