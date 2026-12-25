@@ -270,6 +270,7 @@
       <select id="yearSelect" class="year-select"></select>
       <button id="btnGuide" class="btn btn-ok" type="button">Hướng dẫn</button>
       <button id="btnSettings" class="btn" type="button">⚙ Cài đặt</button>
+      <button id="btnShare" class="btn btn-ok" type="button">Chia sẻ</button>
       <button id="btnPdf" class="btn btn-primary" type="button">Nhập từ PDF</button>
       <input id="pdfFile" type="file" accept="application/pdf,.pdf" class="hidden">
       <button id="btnNewYear" class="btn btn-primary" type="button">Tạo năm sau</button>
@@ -411,6 +412,7 @@
         <li><b>↓ Các tháng sau</b> chép số ở ô đang chọn sang mọi tháng sau.</li>
         <li>Cuối phiếu tháng là thu nhập sau thuế tính được. Đúng thì chạm <b>Xác nhận nhanh</b>. Tháng đã xác nhận có số tháng màu xanh lá; số lệch màu đỏ.</li>
         <li><b>Nhập từ PDF</b>: chọn file phiếu lương PDF. Lần đầu gõ mật khẩu file; tick "Nhớ mật khẩu trên máy này" thì lần sau app tự mở (mật khẩu chỉ nằm trong trình duyệt này, không có trong Backup; xóa ở Cài đặt). App đọc chữ ngay trên máy, hiện bảng xem trước và phần so với tổng trên phiếu. Chạm <b>Điền vào app</b> thì số trên phiếu thay số đang có của tháng đó, và tháng chuyển trạng thái đã xác nhận (xanh lá) nếu thực nhận app tính khớp phiếu; lệch thì tháng màu đỏ. Tháng chưa có số: chạm số tháng sẽ hỏi <b>Nhập từ PDF</b> hay <b>Nhập tay</b>. Dòng nào trên phiếu chưa khớp dòng trong app thì app liệt kê ra, không điền.</li>
+        <li><b>Chia sẻ</b> gửi link app này (không kèm số liệu). Người nhận mở link sẽ có app trống của riêng họ.</li>
         <li>Dữ liệu lưu trên máy này, riêng với app Bảng lương. Backup thường xuyên để không mất.</li>
       </ol>
       <div class="row-btns"><button id="btnCloseGuide" class="btn btn-primary" type="button">Đóng</button></div>
@@ -2018,6 +2020,17 @@
   document.getElementById("btnPdfPwCancel").addEventListener("click", function () { hide("pdfPwOverlay"); clearPdf(); });
   document.getElementById("btnPdfApply").addEventListener("click", applyPdf);
   document.getElementById("btnPdfCancel").addEventListener("click", function () { hide("pdfOverlay"); clearPdf(); });
+  // Chia sẻ link app (không kèm dữ liệu): iPhone mở bảng chia sẻ, máy tính copy link.
+  document.getElementById("btnShare").addEventListener("click", function () {
+    const url = location.origin + location.pathname;
+    if (navigator.share) {
+      navigator.share({ title: "Theo dõi lương", url: url }).catch(function () { /* người dùng đóng bảng chia sẻ */ });
+      return;
+    }
+    const done = function () { setPageMsg("Đã copy link: " + url); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { setPageMsg("Link app: " + url); });
+    else setPageMsg("Link app: " + url);
+  });
   document.getElementById("btnSettings").addEventListener("click", function () { renderSettings(); renderPwState(); show("settingsOverlay"); });
   document.getElementById("btnForgetPw").addEventListener("click", function () {
     localStorage.removeItem(PDF_PW_KEY);
