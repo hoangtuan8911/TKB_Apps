@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="tkb-build" content="09e5471">
+<meta name="tkb-built-at" content="25/12/2026 08:31">
+<meta name="tkb-root" content="../">
+<title>Các khoản chờ thu</title>
+<script src="../cache-bust.js?v=09e5471"></script>
+<style>
+  :root {
+    --bg: #ecfdf5; --ink: #0f172a; --muted: #475569;
+    --card: #fff; --line: #cbd5e1; --accent: #0f766e;
+    --overdue: #b91c1c; --overdue-bg: #fee2e2;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg); color: var(--ink);
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 14px 12px 40px; }
+  h1 { font-size: 1.25rem; margin: 0 0 10px; }
+  .totals { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 10px; }
+  @media (min-width: 560px) { .totals { grid-template-columns: 1fr 1fr 1fr; } }
+  .total {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px;
+  }
+  .total .lbl { font-size: 0.78rem; color: var(--muted); }
+  .total .val { font-size: 1.1rem; font-weight: 800; }
+  .total.overdue .val { color: var(--overdue); }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .btn {
+    border: none; border-radius: 10px; padding: 10px 12px; font-weight: 700;
+    cursor: pointer; color: #fff; background: #64748b;
+  }
+  .btn-primary { background: var(--accent); }
+  .btn-warn { background: #b45309; }
+  .btn-danger { background: #b91c1c; }
+  .btn-filter { background: #e2e8f0; color: var(--ink); }
+  .btn-filter.active { background: #0f766e; color: #fff; }
+  .search {
+    flex: 1 1 140px; min-width: 120px; border: 1px solid var(--line);
+    border-radius: 10px; padding: 10px 12px; font-size: 1rem;
+  }
+  .msg { min-height: 1.2em; color: var(--overdue); font-weight: 700; margin: 0 0 8px; }
+  .empty { color: var(--muted); padding: 16px 4px; }
+  .item {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 10px 12px; margin-bottom: 8px; cursor: pointer;
+  }
+  .item.overdue { background: var(--overdue-bg); border-color: #fca5a5; }
+  .item.collected { opacity: 0.92; }
+  .item-top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+  .item-name { font-weight: 800; }
+  .item-amt { font-weight: 800; white-space: nowrap; }
+  .item-meta { font-size: 0.88rem; color: var(--muted); margin-top: 4px; }
+  .badge {
+    display: inline-block; background: var(--overdue); color: #fff;
+    font-size: 0.72rem; font-weight: 800; border-radius: 999px; padding: 2px 8px; margin-left: 6px;
+  }
+  .tick { display: flex; align-items: center; gap: 6px; font-size: 0.88rem; margin-top: 6px; white-space: nowrap; }
+  .tick input { width: auto; }
+  .overlay {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+    display: flex; align-items: flex-start; justify-content: center;
+    padding: 16px 10px; z-index: 20; overflow: auto;
+  }
+  .overlay.hidden { display: none !important; }
+  .card {
+    width: min(520px, 100%); background: #fff; color: var(--ink);
+    border-radius: 14px; padding: 16px; margin-top: 8px;
+  }
+  .card h2 { margin: 0 0 10px; font-size: 1.1rem; }
+  label { display: block; font-size: 0.85rem; font-weight: 700; margin: 8px 0 4px; }
+  input, textarea, select {
+    width: 100%; border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px; font-size: 1rem; font-family: inherit;
+  }
+  textarea { min-height: 70px; resize: vertical; }
+  .row-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .err { color: var(--overdue); font-weight: 700; min-height: 1.2em; margin: 8px 0 0; }
+  .hist { font-size: 0.85rem; color: var(--muted); margin: 8px 0 0; padding-left: 1.1rem; }
+  .help-body { font-size: 0.92rem; line-height: 1.45; }
+  .help-body ul { padding-left: 1.1rem; }
+  .source-card { max-height: 85vh; display: flex; flex-direction: column; }
+  .source-card pre {
+    flex: 1 1 auto; min-height: 0; overflow: auto; background: #0f172a; color: #e2e8f0;
+    border-radius: 10px; padding: 10px; font-size: 0.68rem; white-space: pre-wrap; word-break: break-word;
+  }
+  .build-info { margin-top: 16px; font-size: 0.78rem; color: var(--muted); }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Các khoản chờ thu</h1>
+    <div class="totals">
+      <div class="total"><div class="lbl">Đang chờ</div><div class="val" id="totalWait">0</div></div>
+      <div class="total overdue"><div class="lbl">Quá hạn</div><div class="val" id="totalOverdue">0</div></div>
+      <div class="total"><div class="lbl">Đã thu trong tháng</div><div class="val" id="totalMonth">0</div></div>
+    </div>
+    <div class="toolbar">
+      <button id="btnAdd" class="btn btn-primary" type="button">Thêm</button>
+      <button id="btnFilterWait" class="btn btn-filter" type="button" data-filter="wait">Đang chờ</button>
+      <button id="btnFilterOverdue" class="btn btn-filter" type="button" data-filter="overdue">Quá hạn</button>
+      <button id="btnFilterCollected" class="btn btn-filter" type="button" data-filter="collected">Đã thu</button>
+      <input id="searchInput" class="search" type="search" placeholder="Tìm tên khoản hoặc người trả">
+      <button id="btnExport" class="btn" type="button">Xuất</button>
+      <button id="btnImport" class="btn" type="button">Nhập</button>
+      <input id="importFile" type="file" accept="application/json,.json" class="hidden">
+      <button id="btnHelp" class="btn" type="button">Hướng dẫn</button>
+      <button id="btnRefresh" class="btn btn-warn" type="button">Làm mới</button>
+      <a id="btnMenu" class="btn" href="../?v=09e5471" style="text-decoration:none;display:inline-flex;align-items:center;">Về menu</a>
+    </div>
+    <p id="pageMsg" class="msg" role="status"></p>
+    <div id="itemList"></div>
+    <div id="buildInfo" class="build-info">Cập nhật lúc 25/12/2026 08:31</div>
+  </div>
+
+  <div id="formOverlay" class="overlay hidden">
+    <div class="card">
+      <h2 id="formTitle">Thêm khoản</h2>
+      <label for="fldName">Tên khoản</label>
+      <input id="fldName" type="text">
+      <label for="fldPayer">Người hoặc đơn vị phải trả</label>
+      <input id="fldPayer" type="text">
+      <label for="fldAmount">Số tiền cần thu</label>
+      <input id="fldAmount" type="text" inputmode="numeric">
+      <label for="fldDue">Ngày dự kiến thu</label>
+      <input id="fldDue" type="date">
+      <label for="fldNote">Ghi chú</label>
+      <textarea id="fldNote"></textarea>
+      <div id="reasonWrap" class="hidden">
+        <label for="fldReason">Lý do dời ngày</label>
+        <input id="fldReason" type="text">
+      </div>
+      <ul id="histList" class="hist"></ul>
+      <p id="formErr" class="err"></p>
+      <div class="row-btns">
+        <button id="btnSave" class="btn btn-primary" type="button">Lưu</button>
+        <button id="btnDelete" class="btn btn-danger hidden" type="button">Xóa</button>
+        <button id="btnCancelForm" class="btn" type="button">Hủy</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="collectOverlay" class="overlay hidden">
+    <div class="card">
+      <h2>Ghi nhận đã thu</h2>
+      <p id="collectNeed"></p>
+      <label for="fldActual">Số tiền thực thu</label>
+      <input id="fldActual" type="text" inputmode="numeric">
+      <div id="mismatchWrap" class="hidden">
+        <label for="fldMismatch">Lý do lệch số tiền</label>
+        <select id="fldMismatchPreset">
+          <option value="">— chọn hoặc nhập bên dưới —</option>
+          <option value="thu thiếu">thu thiếu</option>
+        </select>
+        <input id="fldMismatch" type="text" placeholder="Nhập lý do khác nếu cần" style="margin-top:8px;">
+      </div>
+      <p id="collectErr" class="err"></p>
+      <div class="row-btns">
+        <button id="btnSaveCollect" class="btn btn-primary" type="button">Lưu</button>
+        <button id="btnCancelCollect" class="btn" type="button">Hủy</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="followOverlay" class="overlay hidden">
+    <div class="card">
+      <h2>Tạo khoản phụ?</h2>
+      <p id="followText"></p>
+      <div id="followDateWrap" class="hidden">
+        <label for="fldFollowDue">Ngày dự kiến thu khoản phụ</label>
+        <input id="fldFollowDue" type="date">
+      </div>
+      <p id="followErr" class="err"></p>
+      <div class="row-btns">
+        <button id="btnFollowYes" class="btn btn-primary" type="button">Đồng ý</button>
+        <button id="btnFollowNo" class="btn" type="button">Từ chối</button>
+        <button id="btnFollowSave" class="btn btn-primary hidden" type="button">Tạo khoản phụ</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="confirmOverlay" class="overlay hidden">
+    <div class="card">
+      <h2 id="confirmTitle">Xác nhận</h2>
+      <p id="confirmText"></p>
+      <div class="row-btns">
+        <button id="btnConfirmOk" class="btn btn-danger" type="button">Đồng ý</button>
+        <button id="btnConfirmCancel" class="btn" type="button">Hủy</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="helpOverlay" class="overlay hidden">
+    <div class="card">
+      <h2>Hướng dẫn Các khoản chờ thu</h2>
+      <div class="help-body">
+        <ul>
+          <li>Bấm <strong>Thêm</strong>, điền tên, người trả, số tiền, ngày dự kiến.</li>
+          <li>Khoản quá ngày hiện nhãn <strong>Quá hạn</strong> và được tô đỏ.</li>
+          <li>Bấm một khoản để sửa, xem lịch sử dời ngày, hoặc xóa. Đổi ngày phải nhập lý do.</li>
+          <li>Tick đã thu: nhập số thực thu. Nếu khác số cần thu thì nhập lý do. Lý do <strong>thu thiếu</strong> có thể tạo khoản phụ cho phần còn lại.</li>
+          <li>Lọc Đang chờ / Quá hạn / Đã thu. Tìm theo tên khoản hoặc người trả.</li>
+          <li><strong>Xuất</strong> / <strong>Nhập</strong> để sao lưu JSON. Dữ liệu lưu trên máy này.</li>
+          <li><strong>Làm mới</strong> lấy bản app mới, dữ liệu khoản vẫn còn.</li>
+          <li><strong>Ctrl+Alt+T</strong>: xem mã nguồn.</li>
+        </ul>
+      </div>
+      <button id="btnCloseHelp" class="btn btn-primary" type="button">Đóng</button>
+    </div>
+  </div>
+
+  <div id="sourceOverlay" class="overlay hidden">
+    <div class="card source-card">
+      <h2>Mã nguồn Các khoản chờ thu</h2>
+      <pre id="sourceView"></pre>
+      <button id="btnCloseSource" class="btn btn-primary" type="button">Đóng</button>
+    </div>
+  </div>
+
+<script>
+(function () {
+  const STORE_KEY = "tkb_cho_thu_v1";
+  const APP_ID = "cho-thu";
+
+  let items = [];
+  let filter = "";
+  let editingId = null;
+  let originalDue = "";
+  let collectId = null;
+  let pendingFollow = null;
+  let confirmAction = null;
+
+  function todayISO() {
+    const d = new Date();
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  }
+  function pad(n) { return n < 10 ? "0" + n : String(n); }
+  function monthPrefix() { return todayISO().slice(0, 7); }
+
+  function formatMoney(n) {
+    const v = Number(n) || 0;
+    return String(Math.trunc(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+  function digitsOnly(s) { return String(s || "").replace(/[^\d]/g, ""); }
+  function isMoneyText(s) {
+    return /^[\d,]+$/.test(String(s || "").trim());
+  }
+  function parseDueAmount(s) {
+    if (!isMoneyText(s)) return null;
+    const d = digitsOnly(s);
+    if (!d) return null;
+    const n = Number(d);
+    if (!Number.isInteger(n) || n <= 0) return null;
+    return n;
+  }
+  function parseActualAmount(s) {
+    if (!isMoneyText(s)) return null;
+    const d = digitsOnly(s);
+    if (d === "") return null;
+    const n = Number(d);
+    if (!Number.isInteger(n) || n < 0) return null;
+    return n;
+  }
+  function bindMoneyInput(el) {
+    el.addEventListener("input", function () {
+      if (!isMoneyText(el.value) && el.value.trim() !== "") return;
+      const d = digitsOnly(el.value);
+      el.value = d ? formatMoney(d) : "";
+    });
+  }
+
+  function isOverdue(it) {
+    return !it.collected && it.dueDate < todayISO();
+  }
+  function isWaiting(it) { return !it.collected; }
+
+  function loadItems() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return [];
+      const data = JSON.parse(raw);
+      return Array.isArray(data.items) ? data.items : [];
+    } catch (e) { return []; }
+  }
+  function saveItems() {
+    localStorage.setItem(STORE_KEY, JSON.stringify({ app: APP_ID, version: 1, items: items }));
+  }
+
+  function newId() {
+    return "k" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+
+  function totals() {
+    let wait = 0, overdue = 0, month = 0;
+    const pref = monthPrefix();
+    items.forEach(function (it) {
+      if (!it.collected) {
+        wait += it.amount;
+        if (isOverdue(it)) overdue += it.amount;
+      } else if (it.collectedDate && it.collectedDate.slice(0, 7) === pref) {
+        month += Number(it.actualAmount) || 0;
+      }
+    });
+    return { wait: wait, overdue: overdue, month: month };
+  }
+
+  function matchesFilter(it) {
+    if (filter === "wait") return !it.collected && !isOverdue(it);
+    if (filter === "overdue") return isOverdue(it);
+    if (filter === "collected") return !!it.collected;
+    return true;
+  }
+  function matchesSearch(it) {
+    const q = document.getElementById("searchInput").value.trim().toLowerCase();
+    if (!q) return true;
+    return (it.name || "").toLowerCase().indexOf(q) !== -1 ||
+      (it.payer || "").toLowerCase().indexOf(q) !== -1;
+  }
+
+  function formatDate(iso) {
+    if (!iso) return "";
+    const p = iso.split("-");
+    return p[2] + "/" + p[1] + "/" + p[0];
+  }
+
+  function render() {
+    const t = totals();
+    document.getElementById("totalWait").textContent = formatMoney(t.wait);
+    document.getElementById("totalOverdue").textContent = formatMoney(t.overdue);
+    document.getElementById("totalMonth").textContent = formatMoney(t.month);
+
+    ["wait", "overdue", "collected"].forEach(function (f) {
+      const btn = document.querySelector('[data-filter="' + f + '"]');
+      btn.classList.toggle("active", filter === f);
+    });
+
+    const list = document.getElementById("itemList");
+    const shown = items.filter(function (it) { return matchesFilter(it) && matchesSearch(it); });
+    if (!items.length) {
+      list.innerHTML = '<p class="empty">Chưa có khoản nào.</p>';
+      return;
+    }
+    if (!shown.length) {
+      list.innerHTML = '<p class="empty">Không có khoản khớp.</p>';
+      return;
+    }
+    list.innerHTML = shown.map(function (it) {
+      const od = isOverdue(it);
+      const cls = "item" + (od ? " overdue" : "") + (it.collected ? " collected" : "");
+      let meta = it.payer + " · dự kiến " + formatDate(it.dueDate);
+      if (it.note) meta += " · " + escapeHtml(it.note);
+      if (it.collected) {
+        meta += " · thực thu " + formatMoney(it.actualAmount) + " · ngày thu " + formatDate(it.collectedDate);
+        if (it.mismatchReason) meta += " · lý do: " + escapeHtml(it.mismatchReason);
+      }
+      return (
+        '<div class="' + cls + '" data-id="' + it.id + '">' +
+          '<div class="item-top"><div class="item-name">' + escapeHtml(it.name) +
+            (od ? '<span class="badge">Quá hạn</span>' : "") +
+            (it.collected ? '<span class="badge" style="background:#0f766e;">Đã thu</span>' : "") +
+          '</div><div class="item-amt">' + formatMoney(it.amount) + "</div></div>" +
+          '<div class="item-meta">' + meta + "</div>" +
+          '<label class="tick"><input type="checkbox" data-tick="' + it.id + '"' +
+            (it.collected ? " checked" : "") + "> Đã thu</label>" +
+        "</div>"
+      );
+    }).join("");
+  }
+
+  function escapeHtml(s) {
+    return String(s || "").replace(/[&<>"']/g, function (c) {
+      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+    });
+  }
+
+  function show(id) { document.getElementById(id).classList.remove("hidden"); }
+  function hide(id) { document.getElementById(id).classList.add("hidden"); }
+  function setPageMsg(t) { document.getElementById("pageMsg").textContent = t || ""; }
+
+  function openForm(it) {
+    editingId = it ? it.id : null;
+    originalDue = it ? it.dueDate : "";
+    document.getElementById("formTitle").textContent = it ? "Sửa khoản" : "Thêm khoản";
+    document.getElementById("fldName").value = it ? it.name : "";
+    document.getElementById("fldPayer").value = it ? it.payer : "";
+    document.getElementById("fldAmount").value = it ? formatMoney(it.amount) : "";
+    document.getElementById("fldDue").value = it ? it.dueDate : todayISO();
+    document.getElementById("fldNote").value = it ? (it.note || "") : "";
+    document.getElementById("fldReason").value = "";
+    document.getElementById("reasonWrap").classList.add("hidden");
+    document.getElementById("formErr").textContent = "";
+    document.getElementById("btnDelete").classList.toggle("hidden", !it);
+    const hist = document.getElementById("histList");
+    const logs = (it && it.postponements) || [];
+    hist.innerHTML = logs.map(function (p) {
+      return "<li>" + formatDate(p.oldDate) + " → " + formatDate(p.newDate) +
+        " · " + escapeHtml(p.reason) + " · " + escapeHtml(p.at) + "</li>";
+    }).join("");
+    show("formOverlay");
+  }
+
+  function onDueChange() {
+    const due = document.getElementById("fldDue").value;
+    const changed = editingId && originalDue && due !== originalDue;
+    document.getElementById("reasonWrap").classList.toggle("hidden", !changed);
+  }
+
+  function saveForm() {
+    const name = document.getElementById("fldName").value.trim();
+    const payer = document.getElementById("fldPayer").value.trim();
+    const amountRaw = document.getElementById("fldAmount").value.trim();
+    const due = document.getElementById("fldDue").value;
+    const note = document.getElementById("fldNote").value.trim();
+    const err = document.getElementById("formErr");
+    err.textContent = "";
+    if (!name) { err.textContent = "Thiếu tên khoản."; return; }
+    if (!payer) { err.textContent = "Thiếu người hoặc đơn vị phải trả."; return; }
+    if (!amountRaw) { err.textContent = "Thiếu số tiền."; return; }
+    const amount = parseDueAmount(amountRaw);
+    if (amount == null) { err.textContent = "Số tiền không hợp lệ."; return; }
+    if (!due) { err.textContent = "Thiếu ngày dự kiến thu."; return; }
+
+    if (editingId) {
+      const it = items.find(function (x) { return x.id === editingId; });
+      if (!it) return;
+      if (due !== it.dueDate) {
+        const reason = document.getElementById("fldReason").value.trim();
+        if (!reason) { err.textContent = "Cần lý do dời ngày."; return; }
+        it.postponements = it.postponements || [];
+        it.postponements.push({
+          oldDate: it.dueDate, newDate: due, reason: reason,
+          at: new Date().toISOString()
+        });
+        it.dueDate = due;
+      }
+      it.name = name; it.payer = payer; it.amount = amount; it.note = note;
+    } else {
+      items.push({
+        id: newId(), name: name, payer: payer, amount: amount, dueDate: due, note: note,
+        collected: false, collectedDate: null, actualAmount: null, mismatchReason: "",
+        parentId: null, postponements: []
+      });
+    }
+    saveItems();
+    hide("formOverlay");
+    render();
+  }
+
+  function childrenOf(id) {
+    return items.filter(function (x) { return x.parentId === id; });
+  }
+
+  function openCollect(it) {
+    collectId = it.id;
+    document.getElementById("collectNeed").textContent = "Số cần thu: " + formatMoney(it.amount);
+    document.getElementById("fldActual").value = formatMoney(it.amount);
+    document.getElementById("fldMismatch").value = "";
+    document.getElementById("fldMismatchPreset").value = "";
+    document.getElementById("mismatchWrap").classList.add("hidden");
+    document.getElementById("collectErr").textContent = "";
+    show("collectOverlay");
+  }
+
+  function currentReason() {
+    const typed = document.getElementById("fldMismatch").value.trim();
+    if (typed) return typed;
+    return document.getElementById("fldMismatchPreset").value.trim();
+  }
+
+  function onActualInput() {
+    const it = items.find(function (x) { return x.id === collectId; });
+    if (!it) return;
+    const actual = parseActualAmount(document.getElementById("fldActual").value);
+    const differ = actual != null && actual !== it.amount;
+    document.getElementById("mismatchWrap").classList.toggle("hidden", !differ);
+  }
+
+  function saveCollect() {
+    const it = items.find(function (x) { return x.id === collectId; });
+    const err = document.getElementById("collectErr");
+    err.textContent = "";
+    if (!it) return;
+    const actual = parseActualAmount(document.getElementById("fldActual").value);
+    if (actual == null) { err.textContent = "Số thực thu không hợp lệ."; return; }
+    if (actual > it.amount) {
+      err.textContent = "Số thực thu không được lớn hơn số cần thu.";
+      return;
+    }
+    let reason = "";
+    if (actual !== it.amount) {
+      reason = currentReason();
+      if (!reason) { err.textContent = "Cần lý do lệch số tiền."; return; }
+    }
+    it.collected = true;
+    it.collectedDate = todayISO();
+    it.actualAmount = actual;
+    it.mismatchReason = reason;
+    saveItems();
+    hide("collectOverlay");
+    render();
+    if (reason === "thu thiếu" && actual < it.amount) {
+      pendingFollow = { parentId: it.id, remain: it.amount - actual, payer: it.payer, name: it.name };
+      document.getElementById("followText").textContent =
+        "Còn thiếu " + formatMoney(pendingFollow.remain) + ". Tạo khoản chờ thu phụ?";
+      document.getElementById("followDateWrap").classList.add("hidden");
+      document.getElementById("btnFollowYes").classList.remove("hidden");
+      document.getElementById("btnFollowNo").classList.remove("hidden");
+      document.getElementById("btnFollowSave").classList.add("hidden");
+      document.getElementById("followErr").textContent = "";
+      document.getElementById("fldFollowDue").value = todayISO();
+      show("followOverlay");
+    }
+  }
+
+  function createFollowUp() {
+    const due = document.getElementById("fldFollowDue").value;
+    if (!due) {
+      document.getElementById("followErr").textContent = "Thiếu ngày dự kiến thu.";
+      return;
+    }
+    items.push({
+      id: newId(),
+      name: pendingFollow.name + " (còn thiếu)",
+      payer: pendingFollow.payer,
+      amount: pendingFollow.remain,
+      dueDate: due,
+      note: "Khoản gốc: " + pendingFollow.parentId,
+      collected: false, collectedDate: null, actualAmount: null, mismatchReason: "",
+      parentId: pendingFollow.parentId, postponements: []
+    });
+    pendingFollow = null;
+    saveItems();
+    hide("followOverlay");
+    render();
+  }
+
+  function askConfirm(title, text, onOk) {
+    confirmAction = onOk;
+    document.getElementById("confirmTitle").textContent = title;
+    document.getElementById("confirmText").textContent = text;
+    show("confirmOverlay");
+  }
+
+  function uncollect(it) {
+    const kids = childrenOf(it.id);
+    const collectedKid = kids.find(function (k) { return k.collected; });
+    if (collectedKid) {
+      setPageMsg("Không bỏ tick được vì khoản phụ đã thu.");
+      render();
+      return;
+    }
+    const openKids = kids.filter(function (k) { return !k.collected; });
+    function finish() {
+      items = items.filter(function (x) { return x.parentId !== it.id; });
+      it.collected = false;
+      it.collectedDate = null;
+      it.actualAmount = null;
+      it.mismatchReason = "";
+      saveItems();
+      setPageMsg("");
+      render();
+    }
+    if (openKids.length) {
+      askConfirm("Bỏ tick đã thu", "Khoản phụ chưa thu sẽ bị xóa. Tiếp tục?", finish);
+      render();
+      return;
+    }
+    finish();
+  }
+
+  function exportJson() {
+    const blob = new Blob([JSON.stringify({ app: APP_ID, version: 1, items: items }, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "cho-thu-backup.json";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  function validBackup(data) {
+    if (!data || data.app !== APP_ID || !Array.isArray(data.items)) return false;
+    return data.items.every(function (it) {
+      return it && it.id && typeof it.name === "string" && typeof it.payer === "string" &&
+        Number.isInteger(it.amount) && it.amount > 0 && typeof it.dueDate === "string";
+    });
+  }
+
+  function importJsonFile(file) {
+    const reader = new FileReader();
+    reader.onload = function () {
+      let data;
+      try { data = JSON.parse(String(reader.result)); }
+      catch (e) {
+        setPageMsg("File không dùng được.");
+        return;
+      }
+      if (!validBackup(data)) {
+        setPageMsg("File không dùng được.");
+        return;
+      }
+      askConfirm("Nhập JSON", "Thay toàn bộ dữ liệu hiện tại bằng file này?", function () {
+        items = data.items.map(function (it) {
+          return {
+            id: it.id, name: it.name, payer: it.payer, amount: it.amount, dueDate: it.dueDate,
+            note: it.note || "", collected: !!it.collected, collectedDate: it.collectedDate || null,
+            actualAmount: it.actualAmount == null ? null : it.actualAmount,
+            mismatchReason: it.mismatchReason || "", parentId: it.parentId || null,
+            postponements: Array.isArray(it.postponements) ? it.postponements : []
+          };
+        });
+        saveItems();
+        setPageMsg("");
+        render();
+      });
+    };
+    reader.readAsText(file);
+  }
+
+  items = loadItems();
+  bindMoneyInput(document.getElementById("fldAmount"));
+  bindMoneyInput(document.getElementById("fldActual"));
+  render();
+
+  document.getElementById("btnAdd").addEventListener("click", function () { openForm(null); });
+  document.getElementById("btnSave").addEventListener("click", saveForm);
+  document.getElementById("btnCancelForm").addEventListener("click", function () { hide("formOverlay"); });
+  document.getElementById("fldDue").addEventListener("change", onDueChange);
+  document.getElementById("btnDelete").addEventListener("click", function () {
+    askConfirm("Xóa khoản", "Xóa khoản này?", function () {
+      items = items.filter(function (x) { return x.id !== editingId; });
+      saveItems();
+      hide("formOverlay");
+      render();
+    });
+  });
+
+  document.getElementById("itemList").addEventListener("click", function (e) {
+    const tick = e.target.closest("input[data-tick]");
+    if (tick) {
+      e.stopPropagation();
+      const it = items.find(function (x) { return x.id === tick.getAttribute("data-tick"); });
+      if (!it) return;
+      if (!it.collected && tick.checked) {
+        tick.checked = false;
+        openCollect(it);
+      } else if (it.collected && !tick.checked) {
+        tick.checked = true;
+        uncollect(it);
+      }
+      return;
+    }
+    const card = e.target.closest(".item");
+    if (!card) return;
+    const it = items.find(function (x) { return x.id === card.getAttribute("data-id"); });
+    if (it) openForm(it);
+  });
+
+  document.querySelectorAll("[data-filter]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const f = btn.getAttribute("data-filter");
+      filter = filter === f ? "" : f;
+      render();
+    });
+  });
+  document.getElementById("searchInput").addEventListener("input", render);
+
+  document.getElementById("fldActual").addEventListener("input", onActualInput);
+  document.getElementById("fldMismatchPreset").addEventListener("change", function () {
+    if (this.value) document.getElementById("fldMismatch").value = this.value;
+  });
+  document.getElementById("btnSaveCollect").addEventListener("click", saveCollect);
+  document.getElementById("btnCancelCollect").addEventListener("click", function () { hide("collectOverlay"); render(); });
+
+  document.getElementById("btnFollowYes").addEventListener("click", function () {
+    document.getElementById("followDateWrap").classList.remove("hidden");
+    document.getElementById("btnFollowYes").classList.add("hidden");
+    document.getElementById("btnFollowNo").classList.add("hidden");
+    document.getElementById("btnFollowSave").classList.remove("hidden");
+  });
+  document.getElementById("btnFollowNo").addEventListener("click", function () {
+    pendingFollow = null;
+    hide("followOverlay");
+  });
+  document.getElementById("btnFollowSave").addEventListener("click", createFollowUp);
+
+  document.getElementById("btnConfirmOk").addEventListener("click", function () {
+    hide("confirmOverlay");
+    const fn = confirmAction; confirmAction = null;
+    if (fn) fn();
+  });
+  document.getElementById("btnConfirmCancel").addEventListener("click", function () {
+    confirmAction = null;
+    hide("confirmOverlay");
+    render();
+  });
+
+  document.getElementById("btnExport").addEventListener("click", exportJson);
+  document.getElementById("btnImport").addEventListener("click", function () {
+    document.getElementById("importFile").value = "";
+    document.getElementById("importFile").click();
+  });
+  document.getElementById("importFile").addEventListener("change", function () {
+    if (this.files && this.files[0]) importJsonFile(this.files[0]);
+  });
+
+  document.getElementById("btnHelp").addEventListener("click", function () { show("helpOverlay"); });
+  document.getElementById("btnCloseHelp").addEventListener("click", function () { hide("helpOverlay"); });
+  document.getElementById("btnRefresh").addEventListener("click", function () {
+    if (window.tkbHardRefresh) window.tkbHardRefresh();
+    else location.reload();
+  });
+  document.getElementById("btnCloseSource").addEventListener("click", function () { hide("sourceOverlay"); });
+  document.addEventListener("keydown", function (e) {
+    if (e.ctrlKey && e.altKey && (e.key === "t" || e.key === "T")) {
+      e.preventDefault();
+      const ov = document.getElementById("sourceOverlay");
+      if (ov.classList.contains("hidden")) {
+        const pre = document.getElementById("sourceView");
+        if (!pre.dataset.loaded) {
+          pre.textContent = document.documentElement.outerHTML;
+          pre.dataset.loaded = "1";
+        }
+        show("sourceOverlay");
+      } else hide("sourceOverlay");
+    }
+  });
+})();
+</script>
+</body>
+</html>

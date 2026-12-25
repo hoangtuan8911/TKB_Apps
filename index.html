@@ -3,88 +3,134 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<!-- GitHub Pages: HTTP cache-control max-age=600 cố định. Meta + cache-bust.js
-     (fetch build-info.json?_=now → ?v=09e5471) giúp bookmark nhận HTML mới sớm hơn. -->
+<!-- GitHub Pages: HTTP cache-control max-age=600. Meta + cache-bust.js giúp lấy HTML mới. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="tkb-build" content="09e5471">
+<meta name="tkb-built-at" content="25/12/2026 08:31">
 <meta name="tkb-root" content="./">
-<title>TKB Games</title>
+<title>TKB_Apps</title>
 <script src="./cache-bust.js?v=09e5471"></script>
 <style>
-  :root {
-    --bg1: #1e1b4b;
-    --bg2: #312e81;
-  }
+  :root { --bg1: #0f3d3e; --bg2: #1a6b5c; }
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; }
   body {
     min-height: 100%;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     background: linear-gradient(135deg, var(--bg1), var(--bg2));
-    color: #f1f5f9;
+    color: #f8fafc;
   }
   .wrap {
-    min-height: 100vh;
-    min-height: 100dvh;
-    display: flex;
-    justify-content: center;
+    min-height: 100vh; min-height: 100dvh;
+    display: flex; justify-content: center;
     padding: 28px 16px 40px;
   }
   .inner { width: 100%; max-width: 480px; }
-  h1 { font-size: 1.35rem; margin: 4px 0; }
-  .sub { opacity: 0.8; font-size: 0.88rem; margin: 0 0 16px; }
-  .game-list { display: flex; flex-direction: column; gap: 10px; }
-  .game-card {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    background: rgba(255,255,255,0.08);
-    border: 2px solid rgba(255,255,255,0.1);
-    border-radius: 14px;
-    padding: 16px 18px;
-    color: #fff;
-    font-size: 1.05rem;
-    font-weight: 600;
-    text-decoration: none;
-    transition: background 0.15s ease, border-color 0.15s ease;
+  h1 { font-size: 1.45rem; margin: 4px 0; }
+  .sub { opacity: 0.85; font-size: 0.92rem; margin: 0 0 16px; }
+  .app-list { display: flex; flex-direction: column; gap: 10px; }
+  .app-btn, .btn {
+    display: flex; align-items: center; justify-content: center;
+    width: 100%; border: none; border-radius: 14px;
+    padding: 16px 18px; font-size: 1.05rem; font-weight: 700;
+    cursor: pointer; text-decoration: none; color: #fff;
   }
-  .game-card:hover { background: rgba(255,255,255,0.16); border-color: #a5b4fc; }
-  .game-card-icon { font-size: 1.8rem; }
+  .app-btn { background: #0ea5e9; box-shadow: 0 2px 0 rgba(15, 23, 42, 0.2); }
+  .btn-help { background: #134e4a; margin-top: 12px; }
+  .btn-refresh { background: #b45309; margin-top: 10px; }
+  .overlay {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+    display: flex; align-items: flex-start; justify-content: center;
+    padding: 24px 12px; z-index: 20;
+  }
+  .overlay.hidden { display: none !important; }
+  .card {
+    width: min(520px, 100%); background: #fff; color: #0f172a;
+    border-radius: 14px; padding: 16px; margin-top: 8px;
+  }
+  .card h2 { margin: 0 0 10px; font-size: 1.15rem; }
+  .help-body { font-size: 0.92rem; line-height: 1.45; }
+  .help-body ul { padding-left: 1.1rem; margin: 8px 0; }
+  .source-card { max-height: 85vh; display: flex; flex-direction: column; }
+  .source-card pre {
+    flex: 1 1 auto; min-height: 0; overflow: auto;
+    background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 10px;
+    font-size: 0.68rem; line-height: 1.35; white-space: pre-wrap; word-break: break-word;
+  }
+  .btn-close { background: #0ea5e9; margin-top: 12px; }
   .build-info {
-    margin-top: 22px;
-    font-size: 0.6rem;
-    color: rgba(255,255,255,0.3);
-    user-select: none;
+    margin-top: 22px; font-size: 0.78rem; color: rgba(255,255,255,0.8); user-select: none;
   }
 </style>
 </head>
 <body>
   <div class="wrap">
     <div class="inner">
-      <h1>🎮 TKB Games</h1>
-      <p class="sub">Chọn 1 game để chơi:</p>
-      <div class="game-list">
-        <a class="game-card" href="sudoku/?v=09e5471">
-          <span class="game-card-icon">🔢</span>
-          <span>Sudoku luyện trí não</span>
-        </a>
-        <a class="game-card" href="nonogram/?v=09e5471">
-          <span class="game-card-icon">▦</span>
-          <span>Nonogram luyện trí não</span>
-        </a>
-        <a class="game-card" href="minesweeper/?v=09e5471">
-          <span class="game-card-icon">💣</span>
-          <span>Minesweeper</span>
-        </a>
-        <a class="game-card" href="crossword/?v=09e5471">
-          <span class="game-card-icon">🔤</span>
-          <span>Ô chữ luyện não</span>
-        </a>
+      <h1>TKB_Apps</h1>
+      <p class="sub">Chọn một app để mở.</p>
+      <div class="app-list">
+        <a class="app-btn" id="btnChoThu" href="cho-thu/?v=09e5471">Các khoản chờ thu</a>
       </div>
-      <div id="buildInfo" class="build-info" aria-hidden="true">Cập nhật lần cuối: 06-Dec-2026; 11:14:29 · 09e5471</div>
+      <button id="btnHelp" class="btn btn-help" type="button">Hướng dẫn</button>
+      <button id="btnRefresh" class="btn btn-refresh" type="button">Làm mới</button>
+      <div id="buildInfo" class="build-info">Cập nhật lúc 25/12/2026 08:31</div>
     </div>
   </div>
+
+  <div id="helpOverlay" class="overlay hidden">
+    <div class="card">
+      <h2>Hướng dẫn menu</h2>
+      <div class="help-body">
+        <ul>
+          <li>Bấm <strong>Các khoản chờ thu</strong> để mở app theo dõi tiền chờ thu.</li>
+          <li><strong>Làm mới</strong> tải lại bản mới từ mạng. Dữ liệu khoản trên máy vẫn còn.</li>
+          <li>Dòng <strong>Cập nhật lúc</strong> là ngày giờ của bản đang mở.</li>
+          <li><strong>Ctrl+Alt+T</strong>: xem mã nguồn trong popup.</li>
+        </ul>
+      </div>
+      <button id="btnCloseHelp" class="btn btn-close" type="button">Đóng</button>
+    </div>
+  </div>
+
+  <div id="sourceOverlay" class="overlay hidden">
+    <div class="card source-card">
+      <h2>Mã nguồn menu</h2>
+      <pre id="sourceView"></pre>
+      <button id="btnCloseSource" class="btn btn-close" type="button">Đóng</button>
+    </div>
+  </div>
+
+<script>
+(function () {
+  function openHelp() { document.getElementById("helpOverlay").classList.remove("hidden"); }
+  function closeHelp() { document.getElementById("helpOverlay").classList.add("hidden"); }
+  function openSource() {
+    const pre = document.getElementById("sourceView");
+    if (!pre.dataset.loaded) {
+      pre.textContent = document.documentElement.outerHTML;
+      pre.dataset.loaded = "1";
+    }
+    document.getElementById("sourceOverlay").classList.remove("hidden");
+  }
+  function closeSource() { document.getElementById("sourceOverlay").classList.add("hidden"); }
+
+  document.getElementById("btnHelp").addEventListener("click", openHelp);
+  document.getElementById("btnCloseHelp").addEventListener("click", closeHelp);
+  document.getElementById("btnCloseSource").addEventListener("click", closeSource);
+  document.getElementById("btnRefresh").addEventListener("click", function () {
+    if (window.tkbHardRefresh) window.tkbHardRefresh();
+    else location.reload();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.ctrlKey && e.altKey && (e.key === "t" || e.key === "T")) {
+      e.preventDefault();
+      if (document.getElementById("sourceOverlay").classList.contains("hidden")) openSource();
+      else closeSource();
+    }
+  });
+})();
+</script>
 </body>
 </html>

@@ -1,13 +1,7 @@
 name: Update build-info line
 
-# Giữ dòng "Cập nhật lần cuối" + meta/query cache-bust khớp commit mới nhất.
-# Chạy sau mỗi push main: ghi SHA + ngày vào:
-#   - #buildInfo trên hub + sudoku/nonogram/minesweeper/crossword
-#   - meta[name=tkb-build], cache-bust.js?v=, hub/game links ?v=
-#   - build-info.json (cache-bust.js fetch kèm ?_=Date.now())
-# App vẫn mở được bằng file:// (fetch fail → bỏ qua).
-#
-# Commit tự động dùng "[skip ci]" để không kích hoạt lại workflow (tránh loop).
+# Giữ dòng "Cập nhật lúc" + cache-bust khớp commit mới nhất.
+# Chạy sau mỗi push main. Commit tự động dùng "[skip ci]" để tránh loop.
 on:
   push:
     branches: [main]
@@ -22,42 +16,33 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Ghi commit + ngày giờ + version query vào build-info
+      - name: Ghi commit + ngày giờ + version query
         run: |
           SHORT_SHA=$(git rev-parse --short HEAD)
-          # Định dạng đã chốt: dd-mmm-yyyy; HH:mm:ss (ví dụ 04-Dec-2026; 20:15:30),
-          # giờ Việt Nam (UTC+7). Cộng +7 hours thay vì TZ=Asia/Saigon (một số
-          # bản tzdata chỉ còn Asia/Ho_Chi_Minh).
-          BUILD_DATE=$(LC_TIME=C date -u -d '+7 hours' +"%d-%b-%Y; %H:%M:%S")
-          NEW_TEXT="Cập nhật lần cuối: ${BUILD_DATE} · ${SHORT_SHA}"
+          # Giờ Việt Nam (UTC+7). Dạng 25/12/2026 08:30
+          BUILD_DATE=$(date -u -d '+7 hours' +"%d/%m/%Y %H:%M")
+          NEW_TEXT="Cập nhật lúc ${BUILD_DATE}"
 
           stamp_html() {
             local f="$1"
             [ -f "$f" ] || return 0
-            # Dòng build-info hiển thị
             sed -i -E "s|(<div id=\"buildInfo\"[^>]*>)[^<]*(</div>)|\1${NEW_TEXT}\2|" "$f"
-            # Meta SHA nhúng trong HTML
             sed -i -E "s|(<meta name=\"tkb-build\" content=\")[^\"]*(\")|\1${SHORT_SHA}\2|" "$f"
-            # Query trên script cache-bust.js
+            sed -i -E "s|(<meta name=\"tkb-built-at\" content=\")[^\"]*(\")|\1${BUILD_DATE}\2|" "$f"
             sed -i -E "s|(cache-bust\\.js\\?v=)[A-Za-z0-9]+|\1${SHORT_SHA}|g" "$f"
-            # Mọi link nội bộ dạng ?v=OLDSHA (hub cards, link-back, …)
             sed -i -E "s|(\\?v=)[A-Za-z0-9]+|\1${SHORT_SHA}|g" "$f"
           }
 
           stamp_html index.html
-          stamp_html sudoku/index.html
-          stamp_html nonogram/index.html
-          stamp_html minesweeper/index.html
-          stamp_html crossword/index.html
+          stamp_html cho-thu/index.html
 
-          # JSON mà cache-bust.js fetch (cache-bust bằng ?_=Date.now() phía client)
           printf '{\n  "sha": "%s",\n  "builtAt": "%s"\n}\n' "$SHORT_SHA" "$BUILD_DATE" > build-info.json
 
       - name: Commit nếu có thay đổi
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          FILES=(index.html sudoku/index.html nonogram/index.html minesweeper/index.html crossword/index.html build-info.json)
+          FILES=(index.html cho-thu/index.html build-info.json)
           if ! git diff --quiet -- "${FILES[@]}" 2>/dev/null; then
             git add "${FILES[@]}"
             git commit -m "chore: update build-info line [skip ci]"
