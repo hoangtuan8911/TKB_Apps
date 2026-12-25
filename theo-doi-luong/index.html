@@ -157,6 +157,30 @@
   .pdf-table tr.ok td { background: #dcfce7; }
   .pdf-table tr.bad td { background: #fecaca; color: #7f1d1d; font-weight: 800; }
   .pdf-warn { background: #fef3c7; border: 1px solid #f59e0b; border-radius: 10px; padding: 8px 10px; margin-top: 10px; font-size: 0.88rem; }
+  .set-h { margin: 14px 0 4px; font-size: 1rem; color: #1e3a8a; }
+  .btn-outline { width: 100%; min-height: 44px; background: #fff; color: #1d4ed8; border: 2px solid #1d4ed8; margin: 4px 0 6px; }
+  .btn-danger { background: #b91c1c; }
+  .rule-card { border: 2px solid #cbd5e1; background: #f8fafc; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+  .rule-card.active { border-color: #1d4ed8; background: #eff6ff; }
+  .rule-card .rc-head { display: flex; align-items: center; gap: 8px; }
+  .rule-card .rc-head b { flex: 1; color: #1e3a8a; font-size: 1.02rem; }
+  .rule-card .badge-on { background: #dcfce7; color: #166534; border-radius: 999px; padding: 2px 8px; font-size: 0.75rem; font-weight: 800; }
+  .rule-card .btn { padding: 6px 12px; }
+  .rc-line { display: flex; justify-content: space-between; gap: 8px; font-size: 0.86rem; margin-top: 4px; }
+  .rc-line span:last-child { font-weight: 800; }
+  .rc-rate { color: #1d4ed8; }
+  .rule-field { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .rule-field label { font-size: 0.86rem; font-weight: 800; }
+  .rule-field input, .rule-field select, .br-row input {
+    width: 100%; height: 44px; border: 1px solid #94a3b8; border-radius: 8px; padding: 0 8px; font-size: 1rem; text-align: right; background: #fff;
+  }
+  .month-pick { display: flex; gap: 6px; }
+  .br-row { display: grid; grid-template-columns: minmax(0, 1fr) 80px 40px; gap: 6px; align-items: center; margin-bottom: 6px; }
+  .br-row .rest { font-size: 0.9rem; color: #334155; padding-left: 6px; }
+  .br-row .btn-x { height: 40px; padding: 0; background: #fecaca; color: #b91c1c; }
+  .br-head { display: grid; grid-template-columns: minmax(0, 1fr) 80px 40px; gap: 6px; font-size: 0.78rem; color: #64748b; margin: 6px 0 4px; }
+  .radio-line { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: 0.92rem; }
+  .radio-line input { width: 20px; height: 20px; }
   .guide-card ol { margin: 0; padding-left: 20px; }
   .guide-card li { margin-bottom: 6px; }
   .edit-confirm { margin-top: 10px; padding-top: 8px; border-top: 2px solid #cbd5e1; }
@@ -232,6 +256,7 @@
       <label for="yearSelect">Năm lương</label>
       <select id="yearSelect" class="year-select"></select>
       <button id="btnGuide" class="btn btn-ok" type="button">Hướng dẫn</button>
+      <button id="btnSettings" class="btn" type="button">⚙ Cài đặt</button>
       <button id="btnPdf" class="btn btn-primary" type="button">Nhập từ PDF</button>
       <input id="pdfFile" type="file" accept="application/pdf,.pdf" class="hidden">
       <button id="btnNewYear" class="btn btn-primary" type="button">Tạo năm sau</button>
@@ -323,6 +348,38 @@
     </div>
   </div>
 
+  <div id="settingsOverlay" class="overlay hidden">
+    <div class="card">
+      <div class="edit-head">
+        <h2>Cài đặt thuế TNCN</h2>
+        <button id="btnCloseSettings" class="btn btn-primary" type="button">Đóng</button>
+      </div>
+      <h3 class="set-h">Công thức tháng (tạm tính)</h3>
+      <p class="hint">Mỗi tháng dùng công thức có tháng áp dụng gần nhất, không sau tháng đó.</p>
+      <div id="monthRuleList"></div>
+      <button id="btnAddMonthRule" class="btn btn-outline" type="button">+ Thêm công thức tháng</button>
+      <h3 class="set-h">Công thức năm (quyết toán, Refund)</h3>
+      <p class="hint">Áp cho cả năm 1/1–31/12, từ năm áp dụng đến khi có công thức năm mới. Giảm trừ bản thân cả năm = mức tháng × số tháng có Lương.</p>
+      <div id="yearRuleList"></div>
+      <button id="btnAddYearRule" class="btn btn-outline" type="button">+ Thêm công thức năm</button>
+    </div>
+  </div>
+
+  <div id="ruleOverlay" class="overlay hidden">
+    <div class="card">
+      <div class="edit-head">
+        <h2 id="ruleTitle">Công thức</h2>
+        <button id="btnSaveRule" class="btn btn-primary" type="button">Lưu</button>
+      </div>
+      <div id="ruleBody"></div>
+      <p id="ruleErr" class="msg"></p>
+      <div class="row-btns">
+        <button id="btnCancelRule" class="btn" type="button">Hủy</button>
+        <button id="btnDeleteRule" class="btn btn-danger" type="button">Xóa công thức này</button>
+      </div>
+    </div>
+  </div>
+
   <div id="guideOverlay" class="overlay hidden">
     <div class="card guide-card">
       <h2>Hướng dẫn</h2>
@@ -331,7 +388,8 @@
         <li>Phiếu hiện đủ các dòng theo thứ tự như bảng. Dòng hay dùng và dòng có số ở tháng này hoặc tháng trước có ô nhập sẵn. Dòng trống thu thành vạch mảnh màu xám, chạm vào để mở ô nhập.</li>
         <li>Gõ số, bấm <b>Tiếp</b> (trên phiếu hoặc trên bàn phím) để sang ô dưới. Số tự lưu khi gõ, tự có dấu phẩy phần nghìn.</li>
         <li><b>±</b> đổi số âm/dương (cho dòng điều chỉnh). <b>000</b> thêm ba số 0.</li>
-        <li><b>Chép tháng trước</b> điền Lương, Phụ cấp xe, Giảm trừ gia cảnh, Người phụ thuộc từ tháng trước vào ô còn trống.</li>
+        <li><b>Chép tháng trước</b> điền Lương, Phụ cấp xe, Người phụ thuộc từ tháng trước vào ô còn trống.</li>
+        <li><b>Cài đặt</b>: công thức tháng (tạm tính) có tháng áp dụng: giảm trừ bản thân, mỗi người phụ thuộc, tỷ lệ bảo hiểm, biểu thuế tháng. Công thức năm (quyết toán) có năm áp dụng, tính cả năm 1/1–31/12; biểu năm tự tính = biểu tháng × 12 hoặc nhập riêng. Refund = tổng thuế tạm tính 12 tháng − thuế năm. Giảm trừ bản thân tính cho tháng có Lương.</li>
         <li><b>↓ Các tháng sau</b> chép số ở ô đang chọn sang mọi tháng sau.</li>
         <li>Cuối phiếu tháng là thu nhập sau thuế tính được. Đúng thì chạm <b>Xác nhận nhanh</b>. Tháng đã xác nhận có số tháng màu xanh lá; số lệch màu đỏ.</li>
         <li><b>Nhập từ PDF</b>: chọn file phiếu lương PDF, gõ mật khẩu file (app hỏi mỗi lần, không lưu). App đọc chữ ngay trên máy, hiện bảng xem trước và phần so với tổng trên phiếu. Chạm <b>Điền vào app</b> thì số trên phiếu thay số đang có của tháng đó. Dòng nào trên phiếu chưa khớp dòng trong app thì app liệt kê ra, không điền.</li>
@@ -355,9 +413,18 @@
   const STORE_KEY = "tkb_theo_doi_luong_v1";
   const START_YEAR = 2026;
   const DEFAULT_USD_RATE = 26000;
-  const DEPENDENT_UNIT = 6200000;
-  const FILL_FORWARD = ["luong", "phuCapXe", "giamTruGiaCanh", "nguoiPhuThuoc"];
-  const TOP_INPUTS = ["nguoiPhuThuoc", "giamTruGiaCanh"];
+  const FILL_FORWARD = ["luong", "phuCapXe", "nguoiPhuThuoc"];
+  const TOP_INPUTS = ["nguoiPhuThuoc"];
+  // Công thức mặc định từ 01/2026: biểu 5 bậc (Điều 9 Luật Thuế TNCN 109/2025/QH15, phần tiền lương áp dụng từ kỳ tính thuế 2026),
+  // giảm trừ 15,500,000 / 6,200,000 (Nghị quyết 110/2025/UBTVQH15). Sửa trong Cài đặt khi luật đổi.
+  const DEFAULT_BRACKETS = [
+    { upTo: 10000000, rate: 5 }, { upTo: 30000000, rate: 10 }, { upTo: 60000000, rate: 20 },
+    { upTo: 100000000, rate: 30 }, { upTo: null, rate: 35 }
+  ];
+  const DEFAULT_TAX_RULES = {
+    monthly: [{ from: "2026-01", self: 15500000, dep: 6200000, bhxh: 8, bhyt: 1.5, bhtn: 1, brackets: DEFAULT_BRACKETS }],
+    yearly: [{ year: 2026, self: 15500000, dep: 6200000, auto: true, brackets: [] }]
+  };
 
   const INPUTS = [
     { key: "luong", label: "Lương", group: "taxable", groupLabel: "Thu nhập chịu thuế", kind: "money" },
@@ -383,7 +450,6 @@
     { key: "dieuChinhBaoHiem", label: "Điều chỉnh bảo hiểm", group: "deduct", kind: "money" },
     { key: "congDoan", label: "Công đoàn", group: "deduct", kind: "money" },
     { key: "dieuChinhCongDoan", label: "Điều chỉnh công đoàn", group: "deduct", kind: "money" },
-    { key: "giamTruGiaCanh", label: "Giảm trừ gia cảnh", group: "deduct", kind: "money" },
     { key: "nguoiPhuThuoc", label: "Người phụ thuộc", group: "deduct", kind: "count" },
     { key: "khauTruTraTruoc", label: "Khấu trừ khoản trả trước bởi công ty", group: "other", groupLabel: "Khấu trừ khác", kind: "money" },
     { key: "khauTruBaoHiemNguoiThan", label: "Khấu trừ bảo hiểm cho người thân", group: "other", kind: "money" },
@@ -411,6 +477,8 @@
   function emptyMonth() {
     const v = {};
     INPUTS.forEach(function (r) { v[r.key] = null; });
+    // Giảm trừ bản thân nay lấy từ Cài đặt. Giữ khóa này (luôn trống) để file sao lưu vẫn cùng dạng với Bảng lương.
+    v.giamTruGiaCanh = null;
     return { v: v, actual: null, confirmed: false };
   }
   function emptyYear() {
@@ -421,7 +489,7 @@
   function emptyStore() {
     const years = {};
     years[String(START_YEAR)] = emptyYear();
-    return { app: APP_ID, version: 1, currentYear: START_YEAR, usdRate: DEFAULT_USD_RATE, years: years };
+    return { app: APP_ID, version: 1, currentYear: START_YEAR, usdRate: DEFAULT_USD_RATE, years: years, taxRules: clone(DEFAULT_TAX_RULES) };
   }
   function currentUsdRate() {
     const rate = store && store.usdRate;
@@ -455,12 +523,43 @@
   function validYear(y) {
     return !!(y && Array.isArray(y.months) && y.months.length === 12 && y.months.every(validMonth));
   }
+  function clone(x) { return JSON.parse(JSON.stringify(x)); }
+  function isNum(x) { return typeof x === "number" && Number.isFinite(x); }
+  function validBrackets(b) {
+    if (!Array.isArray(b) || !b.length || b[b.length - 1].upTo !== null) return false;
+    let prev = 0;
+    return b.every(function (x, i) {
+      if (!x || !isNum(x.rate) || x.rate < 0 || x.rate > 100) return false;
+      if (i === b.length - 1) return true;
+      if (!isNum(x.upTo) || x.upTo <= prev) return false;
+      prev = x.upTo;
+      return true;
+    });
+  }
+  function validTaxRules(t) {
+    if (!t || !Array.isArray(t.monthly) || !t.monthly.length || !Array.isArray(t.yearly) || !t.yearly.length) return false;
+    const okMonth = t.monthly.every(function (r) {
+      return r && /^\d{4}-(0[1-9]|1[0-2])$/.test(r.from) && [r.self, r.dep, r.bhxh, r.bhyt, r.bhtn].every(function (x) { return isNum(x) && x >= 0; }) &&
+        validBrackets(r.brackets);
+    });
+    const okYear = t.yearly.every(function (r) {
+      return r && Number.isInteger(r.year) && isNum(r.self) && r.self >= 0 && isNum(r.dep) && r.dep >= 0 &&
+        typeof r.auto === "boolean" && (r.auto || validBrackets(r.brackets));
+    });
+    return okMonth && okYear;
+  }
+  function ensureTaxRules(data) {
+    if (data && !data.taxRules) data.taxRules = clone(DEFAULT_TAX_RULES);
+    return data;
+  }
+
   function validStore(data) {
     if (!data || data.app !== APP_ID || typeof data.years !== "object" || !data.years) return false;
     const keys = Object.keys(data.years);
     if (!keys.length) return false;
     if (!Number.isInteger(data.currentYear) || !data.years[String(data.currentYear)]) return false;
     if (data.usdRate != null && !(typeof data.usdRate === "number" && Number.isFinite(data.usdRate) && data.usdRate > 0)) return false;
+    if (data.taxRules != null && !validTaxRules(data.taxRules)) return false;
     return keys.every(function (k) { return /^\d{4}$/.test(k) && validYear(data.years[k]); });
   }
 
@@ -469,7 +568,7 @@
       const raw = localStorage.getItem(STORE_KEY);
       if (!raw) return emptyStore();
       const data = JSON.parse(raw);
-      if (validStore(data)) return ensureUsdRate(data);
+      if (validStore(data)) return ensureTaxRules(ensureUsdRate(data));
     } catch (e) { /* dữ liệu hỏng thì bắt đầu năm trống */ }
     return emptyStore();
   }
@@ -480,21 +579,38 @@
   function n(x) { return x == null ? 0 : Number(x); }
   function roundDong(x) { return Math.round(x); }
 
-  function monthTax(base) {
-    if (base <= 0) return 0;
-    if (base <= 10000000) return roundDong(0.05 * base);
-    if (base <= 30000000) return roundDong(0.10 * base - 500000);
-    if (base <= 60000000) return roundDong(0.20 * base - 3500000);
-    if (base <= 100000000) return roundDong(0.30 * base - 15500000);
-    return roundDong(0.35 * base - 45500000);
+  function monthKey(year, monthIndex) { return year + "-" + pad(monthIndex + 1); }
+  // Công thức tháng: bộ có "từ tháng" gần nhất, không sau tháng đó. Tháng trước mọi bộ thì dùng bộ sớm nhất.
+  function monthRule(year, monthIndex) {
+    const key = monthKey(year, monthIndex);
+    const list = store.taxRules.monthly.slice().sort(function (a, b) { return a.from < b.from ? -1 : 1; });
+    let pick = list[0];
+    list.forEach(function (r) { if (r.from <= key) pick = r; });
+    return pick;
   }
-  function yearTax(base) {
-    if (base <= 0) return 0;
-    if (base <= 120000000) return roundDong(0.05 * base);
-    if (base <= 360000000) return roundDong(0.10 * base - 6000000);
-    if (base <= 720000000) return roundDong(0.20 * base - 42000000);
-    if (base <= 1200000000) return roundDong(0.30 * base - 186000000);
-    return roundDong(0.35 * base - 546000000);
+  // Công thức năm: bộ có "từ năm" gần nhất, áp cho cả năm 1/1–31/12.
+  function yearRule(year) {
+    const list = store.taxRules.yearly.slice().sort(function (a, b) { return a.year - b.year; });
+    let pick = list[0];
+    list.forEach(function (r) { if (r.year <= Number(year)) pick = r; });
+    return pick;
+  }
+  // Biểu năm tự tính = biểu tháng (bộ áp dụng tháng 12 năm đó) × 12.
+  function yearBrackets(year) {
+    const yr = yearRule(year);
+    if (!yr.auto) return yr.brackets;
+    return monthRule(year, 11).brackets.map(function (b) { return { upTo: b.upTo === null ? null : b.upTo * 12, rate: b.rate }; });
+  }
+  // Thuế lũy tiến từng phần.
+  function progressiveTax(base, brackets) {
+    let tax = 0;
+    let low = 0;
+    brackets.forEach(function (b) {
+      const high = b.upTo === null ? Infinity : b.upTo;
+      if (base > low) tax += (Math.min(base, high) - low) * b.rate / 100;
+      low = high;
+    });
+    return roundDong(tax);
   }
 
   function sumKeys(v, keys) {
@@ -503,44 +619,60 @@
     return s;
   }
 
-  function calcFromValues(v, taxFn) {
+  // Một tháng: bảo hiểm, giảm trừ, biểu thuế theo công thức tháng. Giảm trừ bản thân chỉ tính tháng có Lương.
+  function calcMonth(v, rule) {
     const taxable = sumKeys(v, TAXABLE_KEYS);
     const nontax = sumKeys(v, NONTAX_KEYS);
     const pretax = taxable + nontax;
     const luong = n(v.luong);
-    const bhxh = roundDong(luong * 0.08);
-    const bhyt = roundDong(luong * 0.015);
-    const bhtn = roundDong(luong * 0.01);
+    const bhxh = roundDong(luong * rule.bhxh / 100);
+    const bhyt = roundDong(luong * rule.bhyt / 100);
+    const bhtn = roundDong(luong * rule.bhtn / 100);
     const insAdj = n(v.dieuChinhBaoHiem);
-    const family = n(v.giamTruGiaCanh);
-    const deps = n(v.nguoiPhuThuoc);
-    const taxBase = taxable - bhxh - bhyt - bhtn - insAdj - family - deps * DEPENDENT_UNIT;
-    const tax = taxFn(taxBase);
+    const family = v.luong != null ? rule.self : 0;
+    const taxBase = taxable - bhxh - bhyt - bhtn - insAdj - family - n(v.nguoiPhuThuoc) * rule.dep;
+    const tax = progressiveTax(taxBase, rule.brackets);
     const other = n(v.khauTruTraTruoc) + n(v.khauTruBaoHiemNguoiThan) + n(v.khauTruKhac);
     const net = pretax - tax - bhxh - bhyt - bhtn - insAdj - n(v.congDoan) - n(v.dieuChinhCongDoan) - other;
     return {
       taxable: taxable, nontax: nontax, pretax: pretax,
-      bhxh: bhxh, bhyt: bhyt, bhtn: bhtn,
+      bhxh: bhxh, bhyt: bhyt, bhtn: bhtn, family: family,
       taxBase: taxBase, tax: tax, net: net
     };
+  }
+  function monthCalcsOf(year, yearData) {
+    return yearData.months.map(function (m, i) { return calcMonth(m.v, monthRule(year, i)); });
   }
 
   function currentYearData() { return store.years[String(store.currentYear)]; }
 
-  function yearTotals(yearData) {
+  // Quyết toán năm: tổng thu nhập cả năm, công thức năm (giảm trừ × số tháng có Lương, người phụ thuộc theo từng tháng, biểu năm).
+  // Refund = tổng thuế tạm tính 12 tháng − thuế năm.
+  function yearTotals(year, yearData) {
     const sumV = {};
     INPUTS.forEach(function (r) { sumV[r.key] = 0; });
     let taxSum = 0;
     let netSum = 0;
     let monthsWithPay = 0;
-    yearData.months.forEach(function (m) {
+    const ins = { bhxh: 0, bhyt: 0, bhtn: 0, family: 0 };
+    monthCalcsOf(year, yearData).forEach(function (c, i) {
+      const m = yearData.months[i];
       INPUTS.forEach(function (r) { sumV[r.key] += n(m.v[r.key]); });
-      const c = calcFromValues(m.v, monthTax);
       taxSum += c.tax;
       netSum += c.net;
+      ins.bhxh += c.bhxh; ins.bhyt += c.bhyt; ins.bhtn += c.bhtn; ins.family += c.family;
       if (m.v.luong != null) monthsWithPay += 1;
     });
-    const yearCalc = calcFromValues(sumV, yearTax);
+    const yr = yearRule(year);
+    const taxable = sumKeys(sumV, TAXABLE_KEYS);
+    const nontax = sumKeys(sumV, NONTAX_KEYS);
+    const yearFamily = yr.self * monthsWithPay;
+    const taxBase = taxable - ins.bhxh - ins.bhyt - ins.bhtn - sumV.dieuChinhBaoHiem - yearFamily - sumV.nguoiPhuThuoc * yr.dep;
+    const yearCalc = {
+      taxable: taxable, nontax: nontax, pretax: taxable + nontax,
+      bhxh: ins.bhxh, bhyt: ins.bhyt, bhtn: ins.bhtn, family: yearFamily, monthFamily: ins.family,
+      taxBase: taxBase, tax: progressiveTax(taxBase, yearBrackets(year))
+    };
     // Cột năm dùng thuế năm, không dùng tổng thuế tháng.
     const yearNet = yearCalc.pretax - yearCalc.tax - yearCalc.bhxh - yearCalc.bhyt - yearCalc.bhtn
       - n(sumV.dieuChinhBaoHiem) - n(sumV.congDoan) - n(sumV.dieuChinhCongDoan)
@@ -680,8 +812,8 @@
 
   function renderTable() {
     const yearData = currentYearData();
-    const totals = yearTotals(yearData);
-    const monthCalcs = yearData.months.map(function (m) { return calcFromValues(m.v, monthTax); });
+    const totals = yearTotals(store.currentYear, yearData);
+    const monthCalcs = monthCalcsOf(store.currentYear, yearData);
     let html = "<thead><tr><th class='sticky-a'></th><th class='sticky-b'>Tháng</th>";
     for (let i = 0; i < 12; i++) {
       html += "<th class='num " + monthHeadClass(yearData.months[i], monthCalcs[i]) + "'>" + (i + 1) + "</th>";
@@ -763,13 +895,16 @@
     const otherRows = INPUTS.filter(function (r) { return r.group === "other"; });
     TOP_INPUTS.forEach(function (key, i) {
       const row = INPUTS.find(function (r) { return r.key === key; });
-      html += inputRow(Object.assign({}, row, { group: "deduct" }), i === 0 ? groupTitleCell("Giảm trừ", TOP_INPUTS.length) : "");
+      html += inputRow(Object.assign({}, row, { group: "deduct" }), i === 0 ? groupTitleCell("Giảm trừ", TOP_INPUTS.length + 1) : "");
     });
+    html += "<tr class='data-row calc grp-deduct'><td class='sticky-b'>Giảm trừ bản thân (Cài đặt)</td>" +
+      extraCells("", monthCalcs.map(function (c) { return formatMoney(c.family || ""); }),
+        formatMoney(totals.yearCalc.monthFamily), formatMoney(totals.yearCalc.family), "", "", "") + "</tr>";
     taxableRows.forEach(function (r, i) { html += inputRow(r, i === 0 ? groupTitleCell("Thu nhập chịu thuế", taxableRows.length) : ""); });
     nontaxRows.forEach(function (r, i) { html += inputRow(r, i === 0 ? groupTitleCell("Thu nhập không chịu thuế", nontaxRows.length) : ""); });
-    html += calcInsRow("Bảo hiểm xã hội (8%)", "bhxh", groupTitleCell("Khấu trừ cá nhân", 3 + deductRows.length));
-    html += calcInsRow("Bảo hiểm y tế (1.5%)", "bhyt");
-    html += calcInsRow("Bảo hiểm thất nghiệp (1%)", "bhtn");
+    html += calcInsRow("Bảo hiểm xã hội", "bhxh", groupTitleCell("Khấu trừ cá nhân", 3 + deductRows.length));
+    html += calcInsRow("Bảo hiểm y tế", "bhyt");
+    html += calcInsRow("Bảo hiểm thất nghiệp", "bhtn");
     deductRows.forEach(function (r) { html += inputRow(r, ""); });
     otherRows.forEach(function (r, i) { html += inputRow(r, i === 0 ? groupTitleCell("Khấu trừ khác", otherRows.length) : ""); });
     html += "</tbody>";
@@ -836,7 +971,7 @@
         return;
       }
       askConfirm("Khôi phục", "Thay toàn bộ dữ liệu theo dõi lương hiện tại bằng file này?", function () {
-        store = ensureUsdRate(data);
+        store = ensureTaxRules(ensureUsdRate(data));
         saveStore();
         selectedMonth = 0;
         setPageMsg("");
@@ -904,8 +1039,8 @@
   }
 
   function buildSheetXml(year, yearData) {
-    const totals = yearTotals(yearData);
-    const monthCalcs = yearData.months.map(function (m) { return calcFromValues(m.v, monthTax); });
+    const totals = yearTotals(year, yearData);
+    const monthCalcs = monthCalcsOf(year, yearData);
     const rows = [];
     function cellStr(ref, text) { return '<c r="' + ref + '" t="inlineStr"><is><t>' + xmlEsc(text) + "</t></is></c>"; }
     function cellNum(ref, val) { return '<c r="' + ref + '"><v>' + val + "</v></c>"; }
@@ -945,22 +1080,33 @@
       function (c) { return "SUM(" + c + "8:" + c + "21)"; },
       function (i) { return monthCalcs[i].taxable; },
       "SUM(O8:O21)", totals.yearCalc.taxable, "O3", totals.yearCalc.taxable);
+    const rules = yearData.months.map(function (m, i) { return monthRule(year, i); });
+    const yr = yearRule(year);
+    function colIndex(c) { return c.charCodeAt(0) - 67; }
+    // Thuế lũy tiến từng phần trong Excel: Σ thuế suất × phần thu nhập trong mỗi bậc.
+    function taxFormula(ref, brackets) {
+      let low = 0;
+      const parts = brackets.map(function (b) {
+        const part = b.upTo === null ? "MAX(0," + ref + "-" + low + ")" : "MAX(0,MIN(" + ref + "," + b.upTo + ")-" + low + ")";
+        low = b.upTo;
+        return b.rate + "%*" + part;
+      });
+      return "ROUND(" + parts.join("+") + ",0)";
+    }
     summaryRow(4, "Thu nhập phải đóng thuế",
-      function (c) { return c + "3-" + c + "28-" + c + "29-" + c + "30-" + c + "31-" + c + "34-" + c + "35*6200000"; },
+      function (c) { return c + "3-" + c + "28-" + c + "29-" + c + "30-" + c + "31-" + c + "34-" + c + "35*" + rules[colIndex(c)].dep; },
       function (i) { return monthCalcs[i].taxBase; },
-      "O3-O28-O29-O30-O31-O34-O35*6200000", totals.yearCalc.taxBase,
-      "P3-P28-P29-P30-P31-P34-P35*6200000", totals.yearCalc.taxBase);
+      "P4", totals.yearCalc.taxBase,
+      "P3-P28-P29-P30-P31-P34-P35*" + yr.dep, totals.yearCalc.taxBase);
     summaryRow(5, "Tổng thu nhập không chịu thuế",
       function (c) { return "SUM(" + c + "22:" + c + "27)"; },
       function (i) { return monthCalcs[i].nontax; },
       "SUM(O22:O27)", totals.yearCalc.nontax, "O5", totals.yearCalc.nontax);
     summaryRow(6, "Thuế TNCN",
-      function (c) {
-        return "IF(" + c + "4<=0,0,IF(" + c + "4<=10000000,5%*" + c + "4,IF(" + c + "4<=30000000,10%*" + c + "4-500000,IF(" + c + "4<=60000000,20%*" + c + "4-3500000,IF(" + c + "4<=100000000,30%*" + c + "4-15500000,35%*" + c + "4-45500000)))))";
-      },
+      function (c) { return taxFormula(c + "4", rules[colIndex(c)].brackets); },
       function (i) { return monthCalcs[i].tax; },
       "SUM(C6:N6)", totals.taxSum,
-      "IF(P4<=0,0,IF(P4<=120000000,5%*P4,IF(P4<=360000000,10%*P4-6000000,IF(P4<=720000000,20%*P4-42000000,IF(P4<=1200000000,30%*P4-186000000,35%*P4-546000000)))))",
+      taxFormula("P4", yearBrackets(year)),
       totals.yearCalc.tax, "O6-P6", totals.refund);
     summaryRow(7, "Tổng thu nhập sau thuế",
       function (c) { return c + "2-" + c + "6-" + c + "28-" + c + "29-" + c + "30-" + c + "31-" + c + "32-" + c + "33-" + c + "36-" + c + "37-" + c + "38"; },
@@ -992,13 +1138,13 @@
       { r: 25, label: "Điện thoại", key: "dienThoai" },
       { r: 26, label: "Thưởng lễ/Tết", key: "thuongLeTet" },
       { r: 27, label: "Điều chỉnh điện thoại", key: "dieuChinhDienThoai" },
-      { r: 28, group: "Khấu trừ cá nhân", label: "Bảo hiểm xã hội (8%)", calc: "bhxh", formula: function (c) { return c + "8*8%"; } },
-      { r: 29, label: "Bảo hiểm y tế (1.5%)", calc: "bhyt", formula: function (c) { return c + "8*1.5%"; } },
-      { r: 30, label: "Bảo hiểm thất nghiệp (1%)", calc: "bhtn", formula: function (c) { return c + "8*1%"; } },
+      { r: 28, group: "Khấu trừ cá nhân", label: "Bảo hiểm xã hội", calc: "bhxh", formula: function (c) { return "ROUND(" + c + "8*" + rules[colIndex(c)].bhxh + "%,0)"; } },
+      { r: 29, label: "Bảo hiểm y tế", calc: "bhyt", formula: function (c) { return "ROUND(" + c + "8*" + rules[colIndex(c)].bhyt + "%,0)"; } },
+      { r: 30, label: "Bảo hiểm thất nghiệp", calc: "bhtn", formula: function (c) { return "ROUND(" + c + "8*" + rules[colIndex(c)].bhtn + "%,0)"; } },
       { r: 31, label: "Điều chỉnh bảo hiểm", key: "dieuChinhBaoHiem" },
       { r: 32, label: "Công đoàn", key: "congDoan" },
       { r: 33, label: "Điều chỉnh công đoàn", key: "dieuChinhCongDoan" },
-      { r: 34, label: "Giảm trừ gia cảnh", key: "giamTruGiaCanh" },
+      { r: 34, label: "Giảm trừ bản thân", family: true },
       { r: 35, label: "Người phụ thuộc", key: "nguoiPhuThuoc" },
       { r: 36, group: "Khấu trừ khac", label: "Khấu trừ khoản trả trước bởi công ty", key: "khauTruTraTruoc" },
       { r: 37, label: "Khấu trừ bảo hiểm cho người thân", key: "khauTruBaoHiemNguoiThan" },
@@ -1009,7 +1155,12 @@
       let xml = "";
       if (er.group) xml += cellStr("A" + er.r, er.group);
       xml += cellStr("B" + er.r, er.label);
-      if (er.calc) {
+      if (er.family) {
+        // Số theo Cài đặt từng tháng; cột năm theo công thức năm.
+        xml += monthCols(function (col, i) { return monthCalcs[i].family ? cellNum(col + er.r, monthCalcs[i].family) : ""; });
+        xml += cellF("O" + er.r, "SUM(C" + er.r + ":N" + er.r + ")", totals.yearCalc.monthFamily);
+        xml += cellNum("P" + er.r, totals.yearCalc.family);
+      } else if (er.calc) {
         xml += monthCols(function (col, i) { return cellF(col + er.r, er.formula(col), monthCalcs[i][er.calc]); });
         xml += cellF("O" + er.r, "SUM(C" + er.r + ":N" + er.r + ")", totals.yearCalc[er.calc]);
         xml += cellF("P" + er.r, "O" + er.r, totals.yearCalc[er.calc]);
@@ -1055,7 +1206,7 @@
   }
 
   // Dòng luôn hiện trong phiếu tháng, kể cả khi trống.
-  const COMMON_KEYS = ["luong", "nguoiPhuThuoc", "giamTruGiaCanh"];
+  const COMMON_KEYS = ["luong", "nguoiPhuThuoc"];
   let lastInput = null;
 
   function openMonthEdit(monthIndex, focusKey) {
@@ -1170,9 +1321,9 @@
   // Nhãn dùng để so với số app tính, không điền.
   const PDF_CHECKS = [
     { key: "total taxable", calc: "taxable", label: "Tổng thu nhập chịu thuế" },
-    { key: "social insurance 8%", calc: "bhxh", label: "Bảo hiểm xã hội (8%)" },
-    { key: "medical insurance 1.5%", calc: "bhyt", label: "Bảo hiểm y tế (1.5%)" },
-    { key: "unemployment insurance 1%", calc: "bhtn", label: "Bảo hiểm thất nghiệp (1%)" },
+    { key: "social insurance 8%", calc: "bhxh", label: "Bảo hiểm xã hội" },
+    { key: "medical insurance 1.5%", calc: "bhyt", label: "Bảo hiểm y tế" },
+    { key: "unemployment insurance 1%", calc: "bhtn", label: "Bảo hiểm thất nghiệp" },
     { key: "total personal income tax", calc: "tax", label: "Thuế TNCN" },
     { key: "paid to employee account", calc: "net", label: "Thực nhận" }
   ];
@@ -1313,7 +1464,7 @@
     const yearData = store.years[String(res.year)];
     const current = yearData ? yearData.months[res.month].v : emptyMonth().v;
     const merged = Object.assign({}, current, res.values);
-    const calc = calcFromValues(merged, monthTax);
+    const calc = calcMonth(merged, monthRule(res.year, res.month));
     const filled = INPUTS.filter(function (r) { return res.values[r.key] != null; });
     const blank = Object.keys(res.values).length - filled.length;
     document.getElementById("pdfTitle").textContent = "Phiếu lương tháng " + (res.month + 1) + "/" + res.year;
@@ -1330,9 +1481,6 @@
         return "<tr class='" + (slip === calc[c.calc] ? "ok" : "bad") + "'><td>" + c.label + "</td><td class='num'>" +
           formatMoney(slip) + "</td><td class='num'>" + formatMoney(calc[c.calc]) + "</td></tr>";
       }).join("") + "</table>";
-    if (merged.giamTruGiaCanh == null) {
-      html += "<div class='pdf-warn'>Phiếu không có Giảm trừ gia cảnh và tháng này chưa có số, nên thuế app tính có thể lệch. Nhập Giảm trừ gia cảnh trong phiếu tháng sau khi điền.</div>";
-    }
     if (res.unmatched.length) {
       html += "<div class='pdf-warn'><b>Chưa khớp dòng nào trong app, chưa điền:</b><table class='pdf-table'>" +
         res.unmatched.map(function (u) {
@@ -1362,6 +1510,176 @@
     clearPdf();
     setPageMsg("");
     render();
+  }
+
+  // --- Cài đặt thuế: công thức tháng (tạm tính) và công thức năm (quyết toán) ---
+  let ruleEdit = null;
+
+  function fmtMonthKey(k) { return k.slice(5) + "/" + k.slice(0, 4); }
+  function fmtRate(x) { return String(x).replace(/\.0+$/, "") + "%"; }
+  function bracketLines(brackets) {
+    return brackets.map(function (b) {
+      return "<div class='rc-line'><span>" + (b.upTo === null ? "Phần còn lại" : "Đến " + formatMoney(b.upTo)) + "</span><span class='rc-rate'>" + fmtRate(b.rate) + "</span></div>";
+    }).join("");
+  }
+  // Công thức đang dùng = công thức của tháng hiện tại / năm hiện tại trên máy.
+  function renderSettings() {
+    const now = new Date();
+    const activeMonth = monthRule(now.getFullYear(), now.getMonth());
+    const activeYear = yearRule(now.getFullYear());
+    const months = store.taxRules.monthly.slice().sort(function (a, b) { return a.from < b.from ? 1 : -1; });
+    document.getElementById("monthRuleList").innerHTML = months.map(function (r) {
+      const idx = store.taxRules.monthly.indexOf(r);
+      return "<div class='rule-card" + (r === activeMonth ? " active" : "") + "'><div class='rc-head'><b>Từ " + fmtMonthKey(r.from) + "</b>" +
+        (r === activeMonth ? "<span class='badge-on'>Đang dùng</span>" : "") +
+        "<button type='button' class='btn' data-edit-month='" + idx + "'>Sửa</button></div>" +
+        "<div class='rc-line'><span>Giảm trừ bản thân</span><span>" + formatMoney(r.self) + "</span></div>" +
+        "<div class='rc-line'><span>Mỗi người phụ thuộc</span><span>" + formatMoney(r.dep) + "</span></div>" +
+        "<div class='rc-line'><span>BHXH / BHYT / BHTN</span><span>" + fmtRate(r.bhxh) + " / " + fmtRate(r.bhyt) + " / " + fmtRate(r.bhtn) + "</span></div>" +
+        "<div class='rc-line'><span><b>Biểu thuế tháng</b></span><span></span></div>" + bracketLines(r.brackets) + "</div>";
+    }).join("");
+    const years = store.taxRules.yearly.slice().sort(function (a, b) { return b.year - a.year; });
+    document.getElementById("yearRuleList").innerHTML = years.map(function (r) {
+      const idx = store.taxRules.yearly.indexOf(r);
+      return "<div class='rule-card" + (r === activeYear ? " active" : "") + "'><div class='rc-head'><b>Từ năm " + r.year + "</b>" +
+        (r === activeYear ? "<span class='badge-on'>Đang dùng</span>" : "") +
+        "<button type='button' class='btn' data-edit-year='" + idx + "'>Sửa</button></div>" +
+        "<div class='rc-line'><span>Giảm trừ bản thân / tháng</span><span>" + formatMoney(r.self) + "</span></div>" +
+        "<div class='rc-line'><span>Mỗi người phụ thuộc / tháng</span><span>" + formatMoney(r.dep) + "</span></div>" +
+        (r.auto ? "<div class='rc-line'><span><b>Biểu năm</b></span><span>= biểu tháng × 12</span></div>"
+          : "<div class='rc-line'><span><b>Biểu năm (nhập riêng)</b></span><span></span></div>" + bracketLines(r.brackets)) + "</div>";
+    }).join("");
+  }
+
+  function moneyField(id, label, val) {
+    return "<div class='rule-field'><label for='" + id + "'>" + label + "</label><input id='" + id + "' class='money-in' inputmode='numeric' value='" + formatMoney(val) + "'></div>";
+  }
+  function rateField(id, label, val) {
+    return "<div class='rule-field'><label for='" + id + "'>" + label + "</label><input id='" + id + "' inputmode='decimal' value='" + val + "'></div>";
+  }
+  function bracketEditor(brackets) {
+    return "<div class='br-head'><span>Thu nhập tính thuế đến</span><span>Thuế suất %</span><span></span></div>" +
+      brackets.map(function (b, i) {
+        return "<div class='br-row'>" +
+          (b.upTo === null ? "<span class='rest'>Phần còn lại</span>" : "<input class='br-up money-in' data-i='" + i + "' inputmode='numeric' value='" + formatMoney(b.upTo) + "'>") +
+          "<input class='br-rate' data-i='" + i + "' inputmode='decimal' value='" + b.rate + "'>" +
+          (brackets.length > 1 && b.upTo !== null ? "<button type='button' class='btn btn-x' data-del-br='" + i + "'>✕</button>" : "<span></span>") +
+          "</div>";
+      }).join("") +
+      "<button type='button' class='btn btn-outline' data-add-br='1'>+ Thêm bậc</button>";
+  }
+  function renderRuleForm() {
+    const d = ruleEdit.draft;
+    let html = "";
+    if (ruleEdit.kind === "month") {
+      const mm = Number(d.from.slice(5));
+      html += "<div class='rule-field'><label>Áp dụng từ tháng</label><div class='month-pick'><select id='fldRuleMonth'>" +
+        [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (m) { return "<option value='" + m + "'" + (m === mm ? " selected" : "") + ">" + m + "</option>"; }).join("") +
+        "</select><input id='fldRuleYear' inputmode='numeric' value='" + d.from.slice(0, 4) + "'></div></div>";
+      html += moneyField("fldRuleSelf", "Giảm trừ bản thân / tháng", d.self) + moneyField("fldRuleDep", "Mỗi người phụ thuộc / tháng", d.dep);
+      html += rateField("fldRuleBhxh", "BHXH % (trên Lương)", d.bhxh) + rateField("fldRuleBhyt", "BHYT %", d.bhyt) + rateField("fldRuleBhtn", "BHTN %", d.bhtn);
+      html += "<h3 class='set-h'>Biểu thuế theo tháng (tạm tính)</h3>" + bracketEditor(d.brackets);
+    } else {
+      html += "<div class='rule-field'><label for='fldRuleYear'>Áp dụng từ năm</label><input id='fldRuleYear' inputmode='numeric' value='" + d.year + "'></div>";
+      html += moneyField("fldRuleSelf", "Giảm trừ bản thân / tháng", d.self) + moneyField("fldRuleDep", "Mỗi người phụ thuộc / tháng", d.dep);
+      html += "<h3 class='set-h'>Biểu thuế cả năm</h3>" +
+        "<label class='radio-line'><input type='radio' name='yearMode' value='auto'" + (d.auto ? " checked" : "") + "> Tự tính = biểu tháng × 12</label>" +
+        "<label class='radio-line'><input type='radio' name='yearMode' value='custom'" + (d.auto ? "" : " checked") + "> Nhập riêng biểu năm</label>" +
+        (d.auto ? "" : bracketEditor(d.brackets));
+    }
+    const body = document.getElementById("ruleBody");
+    body.innerHTML = html;
+    body.querySelectorAll(".money-in").forEach(bindLiveMoney);
+    document.getElementById("btnDeleteRule").classList.toggle("hidden", ruleEdit.index < 0);
+  }
+  function parseRateIn(v) {
+    const t = String(v || "").trim();
+    if (!/^\d+(\.\d+)?$/.test(t)) return undefined;
+    return Number(t);
+  }
+  // Đọc ô nhập vào bản nháp. Số sai thì giữ undefined để báo lỗi lúc Lưu.
+  function syncRuleDraft() {
+    const d = ruleEdit.draft;
+    const val = function (id) { const el = document.getElementById(id); return el ? el.value : ""; };
+    if (ruleEdit.kind === "month") {
+      d.from = String(val("fldRuleYear")).trim() + "-" + pad(Number(val("fldRuleMonth")));
+      d.bhxh = parseRateIn(val("fldRuleBhxh"));
+      d.bhyt = parseRateIn(val("fldRuleBhyt"));
+      d.bhtn = parseRateIn(val("fldRuleBhtn"));
+    } else {
+      d.year = /^\d{4}$/.test(String(val("fldRuleYear")).trim()) ? Number(val("fldRuleYear")) : undefined;
+      const mode = document.querySelector("input[name='yearMode']:checked");
+      d.auto = !mode || mode.value === "auto";
+    }
+    d.self = parseMoney(val("fldRuleSelf"));
+    d.dep = parseMoney(val("fldRuleDep"));
+    document.querySelectorAll("#ruleBody .br-up").forEach(function (el) { d.brackets[Number(el.dataset.i)].upTo = parseMoney(el.value); });
+    document.querySelectorAll("#ruleBody .br-rate").forEach(function (el) { d.brackets[Number(el.dataset.i)].rate = parseRateIn(el.value); });
+  }
+  function openRuleEdit(kind, index) {
+    const list = kind === "month" ? store.taxRules.monthly : store.taxRules.yearly;
+    let draft;
+    if (index >= 0) draft = clone(list[index]);
+    else if (kind === "month") draft = Object.assign(clone(monthRule(new Date().getFullYear(), new Date().getMonth())), { from: monthKey(new Date().getFullYear(), new Date().getMonth()) });
+    else draft = Object.assign(clone(yearRule(new Date().getFullYear())), { year: new Date().getFullYear() + 1 });
+    if (!draft.brackets) draft.brackets = [];
+    ruleEdit = { kind: kind, index: index, draft: draft };
+    document.getElementById("ruleTitle").textContent = (index >= 0 ? "Sửa" : "Thêm") + (kind === "month" ? " công thức tháng" : " công thức năm");
+    document.getElementById("ruleErr").textContent = "";
+    renderRuleForm();
+    show("ruleOverlay");
+  }
+  function ruleError(d) {
+    const isBad = function (x) { return !(typeof x === "number" && Number.isFinite(x) && x >= 0); };
+    if (ruleEdit.kind === "month") {
+      if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(d.from)) return "Tháng áp dụng không hợp lệ.";
+      if ([d.bhxh, d.bhyt, d.bhtn].some(function (x) { return isBad(x) || x > 100; })) return "Tỷ lệ bảo hiểm không hợp lệ.";
+    } else if (!Number.isInteger(d.year)) return "Năm áp dụng không hợp lệ.";
+    if (isBad(d.self) || isBad(d.dep)) return "Mức giảm trừ không hợp lệ.";
+    if ((ruleEdit.kind === "month" || !d.auto) && !validBrackets(d.brackets)) return "Biểu thuế không hợp lệ: mức sau phải lớn hơn mức trước, thuế suất từ 0 đến 100.";
+    const list = ruleEdit.kind === "month" ? store.taxRules.monthly : store.taxRules.yearly;
+    const dup = list.some(function (r, i) { return i !== ruleEdit.index && (ruleEdit.kind === "month" ? r.from === d.from : r.year === d.year); });
+    if (dup) return "Đã có công thức cho " + (ruleEdit.kind === "month" ? "tháng" : "năm") + " này.";
+    return "";
+  }
+  // Đổi công thức làm đổi số tính ra: tháng đã xác nhận mà nay lệch thì bỏ xác nhận (số thực nhận đã lưu vẫn giữ để thấy lệch).
+  function recheckConfirmed() {
+    Object.keys(store.years).forEach(function (y) {
+      store.years[y].months.forEach(function (m, i) {
+        if (m.confirmed && m.actual !== calcMonth(m.v, monthRule(Number(y), i)).net) m.confirmed = false;
+      });
+    });
+  }
+  function saveRule() {
+    syncRuleDraft();
+    const d = ruleEdit.draft;
+    if (ruleEdit.kind === "year" && d.auto) d.brackets = [];
+    const err = ruleError(d);
+    if (err) { document.getElementById("ruleErr").textContent = err; return; }
+    const list = ruleEdit.kind === "month" ? store.taxRules.monthly : store.taxRules.yearly;
+    if (ruleEdit.index >= 0) list[ruleEdit.index] = d;
+    else list.push(d);
+    recheckConfirmed();
+    saveStore();
+    hide("ruleOverlay");
+    ruleEdit = null;
+    renderSettings();
+    render();
+  }
+  function deleteRule() {
+    const list = ruleEdit.kind === "month" ? store.taxRules.monthly : store.taxRules.yearly;
+    if (list.length <= 1) { document.getElementById("ruleErr").textContent = "Cần giữ ít nhất một công thức."; return; }
+    const kind = ruleEdit.kind;
+    const index = ruleEdit.index;
+    askConfirm("Xóa công thức", "Xóa công thức này? Các tháng dùng nó sẽ chuyển sang công thức gần nhất còn lại.", function () {
+      (kind === "month" ? store.taxRules.monthly : store.taxRules.yearly).splice(index, 1);
+      recheckConfirmed();
+      saveStore();
+      hide("ruleOverlay");
+      ruleEdit = null;
+      renderSettings();
+      render();
+    });
   }
 
   function editInputs() { return Array.prototype.slice.call(document.querySelectorAll("#editBody .edit-input")); }
@@ -1423,7 +1741,7 @@
 
   function updateEditActual() {
     const m = currentYearData().months[selectedMonth];
-    const calc = calcFromValues(m.v, monthTax);
+    const calc = calcMonth(m.v, monthRule(store.currentYear, selectedMonth));
     const diffEl = document.getElementById("editDiff");
     const statusEl = document.getElementById("editStatus");
     const btn = document.getElementById("btnEditConfirm");
@@ -1477,7 +1795,7 @@
 
   function tryConfirmMonth() {
     const month = currentYearData().months[selectedMonth];
-    const calc = calcFromValues(month.v, monthTax);
+    const calc = calcMonth(month.v, monthRule(store.currentYear, selectedMonth));
     if (month.actual != null && month.actual !== calc.net) {
       setPageMsg("Số thực nhận đã lưu chưa khớp. Sửa dòng sai rồi xác nhận lại.");
       if (editMode) updateEditActual();
@@ -1492,6 +1810,7 @@
   }
 
   store = loadStore();
+  recheckConfirmed();
   saveStore();
   render();
 
@@ -1586,6 +1905,44 @@
   document.getElementById("btnPdfPwCancel").addEventListener("click", function () { hide("pdfPwOverlay"); clearPdf(); });
   document.getElementById("btnPdfApply").addEventListener("click", applyPdf);
   document.getElementById("btnPdfCancel").addEventListener("click", function () { hide("pdfOverlay"); clearPdf(); });
+  document.getElementById("btnSettings").addEventListener("click", function () { renderSettings(); show("settingsOverlay"); });
+  document.getElementById("btnCloseSettings").addEventListener("click", function () { hide("settingsOverlay"); });
+  document.getElementById("settingsOverlay").addEventListener("click", function (e) {
+    const m = e.target.closest("[data-edit-month]");
+    const y = e.target.closest("[data-edit-year]");
+    if (m) openRuleEdit("month", Number(m.getAttribute("data-edit-month")));
+    if (y) openRuleEdit("year", Number(y.getAttribute("data-edit-year")));
+  });
+  document.getElementById("btnAddMonthRule").addEventListener("click", function () { openRuleEdit("month", -1); });
+  document.getElementById("btnAddYearRule").addEventListener("click", function () { openRuleEdit("year", -1); });
+  document.getElementById("ruleBody").addEventListener("click", function (e) {
+    const add = e.target.closest("[data-add-br]");
+    const del = e.target.closest("[data-del-br]");
+    if (!add && !del) return;
+    syncRuleDraft();
+    const b = ruleEdit.draft.brackets;
+    if (add) {
+      // Bậc mới chèn trước "Phần còn lại", mặc định gấp đôi mức trước.
+      const prev = b.length > 1 ? b[b.length - 2].upTo || 0 : 0;
+      b.splice(b.length - 1, 0, { upTo: prev ? prev * 2 : 10000000, rate: b[b.length - 1].rate });
+    } else {
+      b.splice(Number(del.getAttribute("data-del-br")), 1);
+    }
+    renderRuleForm();
+  });
+  document.getElementById("ruleBody").addEventListener("change", function (e) {
+    if (e.target.name !== "yearMode") return;
+    syncRuleDraft();
+    const d = ruleEdit.draft;
+    // Chuyển sang nhập riêng: điền sẵn biểu tháng × 12 để sửa.
+    if (!d.auto && !d.brackets.length) {
+      d.brackets = monthRule(d.year || new Date().getFullYear(), 11).brackets.map(function (x) { return { upTo: x.upTo === null ? null : x.upTo * 12, rate: x.rate }; });
+    }
+    renderRuleForm();
+  });
+  document.getElementById("btnSaveRule").addEventListener("click", saveRule);
+  document.getElementById("btnCancelRule").addEventListener("click", function () { hide("ruleOverlay"); ruleEdit = null; });
+  document.getElementById("btnDeleteRule").addEventListener("click", deleteRule);
   document.getElementById("btnGuide").addEventListener("click", function () { show("guideOverlay"); });
   document.getElementById("btnCloseGuide").addEventListener("click", function () { hide("guideOverlay"); });
   document.getElementById("btnCloseEdit").addEventListener("click", closeEdit);

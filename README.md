@@ -113,6 +113,15 @@ Khác Bảng lương ở cửa sổ nhập:
 - Thanh nút trên cùng cửa sổ: **±** đổi dấu (bàn phím số iPhone không có dấu trừ), **000**, **↓ Các tháng sau** (chép số ô đang chọn sang mọi tháng sau, `applyLaterMonths`), **Tiếp**, **Chép tháng trước** (chép `FILL_FORWARD` vào ô trống, `copyPrevMonth`). Thanh này chặn `pointerdown` để bàn phím không đóng.
 - Bỏ nút Áp dụng / Bỏ qua tháng sau trên từng ô. Nút **Xong** đóng cửa sổ.
 
+**Cài đặt thuế** (nút ⚙ Cài đặt, Claude thêm 25/12/2026): lưu trong `taxRules` của dữ liệu app, đi cùng Backup.
+
+- `taxRules.monthly`: công thức tháng (tạm tính), mỗi bộ `{ from: "YYYY-MM", self, dep, bhxh, bhyt, bhtn, brackets }`. Tháng dùng bộ có `from` gần nhất không sau tháng đó (`monthRule`). `brackets` là `[{ upTo, rate }]`, bậc cuối `upTo: null`.
+- `taxRules.yearly`: công thức năm (quyết toán), mỗi bộ `{ year, self, dep, auto, brackets }`, áp cả năm 1/1–31/12 từ `year` đến bộ sau (`yearRule`). `auto: true` thì biểu năm = biểu tháng của tháng 12 × 12 (`yearBrackets`).
+- Mặc định từ 01/2026: biểu 5 bậc (Điều 9 Luật Thuế TNCN 109/2025/QH15, phần tiền lương áp dụng từ kỳ tính thuế 2026), giảm trừ 15,500,000 / 6,200,000 (Nghị quyết 110/2025/UBTVQH15), BH 8 / 1.5 / 1%.
+- `calcMonth(v, rule)` tính một tháng; giảm trừ bản thân chỉ tính tháng có Lương. `yearTotals(year, yearData)`: thuế năm trên tổng thu nhập cả năm, giảm trừ bản thân năm = mức năm × số tháng có Lương, người phụ thuộc = tổng số theo tháng × mức năm, bảo hiểm = tổng bảo hiểm các tháng. Refund = tổng thuế tạm tính 12 tháng − thuế năm. `progressiveTax` tính lũy tiến từng phần.
+- Bỏ dòng nhập Giảm trừ gia cảnh. Khóa `giamTruGiaCanh` vẫn có trong mỗi tháng (luôn trống ở dữ liệu mới) để file sao lưu cùng dạng với Bảng lương; số cũ trong khóa này không còn được dùng. Mở app hoặc đổi công thức: tháng đã xác nhận mà số tính ra nay khác số thực nhận đã lưu thì bỏ xác nhận (`recheckConfirmed`).
+- Xuất Excel: công thức bảo hiểm, người phụ thuộc, thuế mỗi cột tháng lấy theo công thức tháng đó; cột năm theo công thức năm; dòng 34 là Giảm trừ bản thân.
+
 **Nhập từ PDF**: chọn file phiếu lương PDF. File có mật khẩu thì app hỏi mật khẩu mỗi lần, không lưu ở đâu. App đọc chữ ngay trên máy bằng pdf.js 3.11.174 bản legacy, để sẵn trong `theo-doi-luong/pdfjs/` (Apache-2.0, chỉ tải khi bấm nút). Ghép chữ theo dòng: nửa trái là nhãn, nửa phải là số (`readPdfLines`). `parsePayslip` lấy tháng/năm từ `Payroll cycle`, `Number of dependents`, rồi các dòng từ mục `I/TAXABLE PAYMENTS` đến `Paid to Employee Account`; tên, mã nhân viên, ngân hàng không đọc vào. Nhãn → dòng app nằm ở `PDF_MAP`; nhãn có số mà không có trong `PDF_MAP` thì liệt kê là "chưa khớp", không điền. `PDF_CHECKS` so Total Taxable, BHXH/BHYT/BHTN, thuế, Paid to Employee Account với số app tính; lệch tô đỏ. Ô trống hoặc 0 trên phiếu → để trống. Bấm **Điền vào app** thì thay số các dòng có trên phiếu của tháng đó và hủy xác nhận tháng. PDF là ảnh scan (không có chữ) thì không đọc được.
 
 **Ctrl+Alt+T** mở popup xem mã nguồn.
