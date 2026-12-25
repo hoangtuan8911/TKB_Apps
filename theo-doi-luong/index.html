@@ -141,6 +141,7 @@
   .view-big.net { background: #ecfdf5; color: #047857; }
   .view-line { display: flex; justify-content: space-between; gap: 8px; padding: 6px 10px; border-radius: 6px; margin-bottom: 3px; font-size: 0.9rem; }
   .view-line b { white-space: nowrap; }
+  .choose-btn { display: block; width: 100%; min-height: 52px; font-size: 1.05rem; margin-top: 10px; }
   .view-sec { margin: 12px 0 4px; font-size: 0.95rem; color: #1e3a8a; }
   .key-bar { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
   .key-bar .btn { flex: 1 1 auto; min-height: 44px; font-size: 1rem; }
@@ -409,7 +410,7 @@
         <li><b>Cài đặt</b>: công thức tháng (tạm tính) có tháng áp dụng: giảm trừ bản thân, mỗi người phụ thuộc, tỷ lệ bảo hiểm, biểu thuế tháng. Công thức năm (quyết toán) có năm áp dụng, tính cả năm 1/1–31/12; biểu năm tự tính = biểu tháng × 12 hoặc nhập riêng. Refund = tổng thuế tạm tính 12 tháng − thuế năm. Giảm trừ bản thân tính cho tháng có Lương.</li>
         <li><b>↓ Các tháng sau</b> chép số ở ô đang chọn sang mọi tháng sau.</li>
         <li>Cuối phiếu tháng là thu nhập sau thuế tính được. Đúng thì chạm <b>Xác nhận nhanh</b>. Tháng đã xác nhận có số tháng màu xanh lá; số lệch màu đỏ.</li>
-        <li><b>Nhập từ PDF</b>: chọn file phiếu lương PDF. Lần đầu gõ mật khẩu file; tick "Nhớ mật khẩu trên máy này" thì lần sau app tự mở (mật khẩu chỉ nằm trong trình duyệt này, không có trong Backup; xóa ở Cài đặt). App đọc chữ ngay trên máy, hiện bảng xem trước và phần so với tổng trên phiếu. Chạm <b>Điền vào app</b> thì số trên phiếu thay số đang có của tháng đó. Dòng nào trên phiếu chưa khớp dòng trong app thì app liệt kê ra, không điền.</li>
+        <li><b>Nhập từ PDF</b>: chọn file phiếu lương PDF. Lần đầu gõ mật khẩu file; tick "Nhớ mật khẩu trên máy này" thì lần sau app tự mở (mật khẩu chỉ nằm trong trình duyệt này, không có trong Backup; xóa ở Cài đặt). App đọc chữ ngay trên máy, hiện bảng xem trước và phần so với tổng trên phiếu. Chạm <b>Điền vào app</b> thì số trên phiếu thay số đang có của tháng đó, và tháng chuyển trạng thái đã xác nhận (xanh lá) nếu thực nhận app tính khớp phiếu; lệch thì tháng màu đỏ. Tháng chưa có số: chạm số tháng sẽ hỏi <b>Nhập từ PDF</b> hay <b>Nhập tay</b>. Dòng nào trên phiếu chưa khớp dòng trong app thì app liệt kê ra, không điền.</li>
         <li>Dữ liệu lưu trên máy này, riêng với app Bảng lương. Backup thường xuyên để không mất.</li>
       </ol>
       <div class="row-btns"><button id="btnCloseGuide" class="btn btn-primary" type="button">Đóng</button></div>
@@ -1230,8 +1231,10 @@
 
   // Tháng đã có Lương mở chế độ xem trước (bấm Sửa để nhập). Chạm thẳng một ô trong bảng thì vào nhập luôn.
   function openMonthEdit(monthIndex, focusKey) {
-    const viewFirst = !focusKey && currentYearData().months[monthIndex].v.luong != null;
-    editMode = { type: viewFirst ? "view" : "month", month: monthIndex, extra: focusKey ? [focusKey] : [], focusKey: focusKey || null, focusMonth: monthIndex };
+    // Tháng chưa có Lương: hỏi Nhập từ PDF hay Nhập tay trước.
+    const hasPay = currentYearData().months[monthIndex].v.luong != null;
+    const firstType = focusKey ? "month" : hasPay ? "view" : "choose";
+    editMode = { type: firstType, month: monthIndex, extra: focusKey ? [focusKey] : [], focusKey: focusKey || null, focusMonth: monthIndex };
     selectedMonth = monthIndex;
     setEditMsg("");
     renderEdit();
@@ -1320,6 +1323,14 @@
       body.innerHTML = viewHtml(editMode.month);
       return;
     }
+    if (editMode.type === "choose") {
+      document.getElementById("keyBar").classList.add("hidden");
+      document.getElementById("editTitle").textContent = "Tháng " + (editMode.month + 1) + "/" + store.currentYear;
+      body.innerHTML = "<p class='hint'>Tháng này chưa có số. Anh nhập bằng cách nào?</p>" +
+        "<button id='btnChoosePdf' class='btn btn-primary choose-btn' type='button'>Nhập từ PDF</button>" +
+        "<button id='btnChooseManual' class='btn choose-btn' type='button'>Nhập tay</button>";
+      return;
+    }
     let html = "";
     if (editMode.type === "month") {
       const i = editMode.month;
@@ -1394,6 +1405,7 @@
   ];
   const MONTHS_EN = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
   let pdfBytes = null;
+  let pdfTarget = null; // tháng anh chọn khi bấm "Nhập từ PDF" trong một tháng
   let pdfResult = null;
 
   function escHtml(t) {
@@ -1561,6 +1573,10 @@
         return "<tr class='" + (slip === calc[c.calc] ? "ok" : "bad") + "'><td>" + c.label + "</td><td class='num'>" +
           formatMoney(slip) + "</td><td class='num'>" + formatMoney(calc[c.calc]) + "</td></tr>";
       }).join("") + "</table>";
+    if (pdfTarget && (pdfTarget.year !== res.year || pdfTarget.month !== res.month)) {
+      html += "<div class='pdf-warn'>Phiếu là tháng " + (res.month + 1) + "/" + res.year + ", khác tháng anh chọn (" + (pdfTarget.month + 1) + "/" + pdfTarget.year +
+        "). Bấm Điền sẽ điền vào tháng " + (res.month + 1) + "/" + res.year + " theo phiếu.</div>";
+    }
     if (res.unmatched.length) {
       html += "<div class='pdf-warn'><b>Chưa khớp dòng nào trong app, chưa điền:</b><table class='pdf-table'>" +
         res.unmatched.map(function (u) {
@@ -1584,7 +1600,11 @@
         clearSkipFrom(yearData, key, res.month);
       }
     });
-    clearConfirmIfNeeded(month);
+    // Điền từ phiếu là đã nhập xong: lấy "Paid to Employee Account" làm số thực nhận.
+    // Khớp số app tính thì xác nhận (xanh lá); lệch thì để đỏ cho anh thấy.
+    const net = calcMonth(month.v, monthRule(res.year, res.month)).net;
+    month.actual = res.checks.net != null ? res.checks.net : net;
+    month.confirmed = month.actual === net;
     saveStore();
     hide("pdfOverlay");
     clearPdf();
@@ -1924,6 +1944,18 @@
     }
   });
   editBody.addEventListener("click", function (e) {
+    if (e.target.id === "btnChoosePdf") {
+      pdfTarget = { year: store.currentYear, month: editMode.month };
+      closeEdit();
+      document.getElementById("pdfFile").value = "";
+      document.getElementById("pdfFile").click();
+      return;
+    }
+    if (e.target.id === "btnChooseManual") {
+      editMode.type = "month";
+      renderEdit();
+      return;
+    }
     const thin = e.target.closest("button.thin-row");
     if (thin) {
       commitOpenEdits();
@@ -1960,6 +1992,7 @@
     }
   });
   document.getElementById("btnPdf").addEventListener("click", function () {
+    pdfTarget = null;
     document.getElementById("pdfFile").value = "";
     document.getElementById("pdfFile").click();
   });
