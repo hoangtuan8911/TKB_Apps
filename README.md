@@ -19,7 +19,7 @@ Mọi trang có thanh trên cùng: nút ngôi nhà **⌂** về menu, tiêu đ�
 
 ### Menu (`index.html`)
 
-Thanh trên cùng có nút ngôi nhà, tiêu đề **TKB_Apps**, và nút **↻**. Bên dưới là nút **Các khoản chờ thu**, nút **Lưu mật khẩu**, nút **Bảng lương**, hai nút **Backup** và **Khôi phục**, rồi dòng **Cập nhật lúc**. Bấm nút app thì mở thư mục app đó.
+Thanh trên cùng có nút ngôi nhà, tiêu đề **TKB_Apps**, và nút **↻**. Bên dưới là nút **Các khoản chờ thu**, nút **Lưu mật khẩu**, nút **Bảng lương**, hai nút **Backup** và **Khôi phục**, rồi dòng **Cập nhật lúc**. Bấm nút app thì mở thư mục app đó. Nền trang sáng, thanh trên xanh than. Mỗi nút app có nền nhạt, dải bên trái và chữ cùng màu thanh trên của app đó (Chờ thu xanh ngọc `#115e59`, Lưu mật khẩu chàm `#3730a3`, Bảng lương cam đất `#9a3412`); màu đặt bằng `--app` và `--tint` theo `id` nút. Thêm app mới thì thêm một dòng `#btnTen { --app: ...; --tint: ...; }`. Backup và Khôi phục là nút trắng có viền.
 
 **Backup** trên menu tải file `TKB_Apps_backup_DDMMYYYY.json` (ngày trên máy, ví dụ `25122026`). File chứa dữ liệu mọi app đang có trong danh sách `APPS` ở cuối `index.html`. App chờ thu được ghi dạng đọc được như trước. App lưu mật khẩu chỉ được ghi khối đã mã hóa (salt, iv, ciphertext), không có mật khẩu chữ thường. App bảng lương được ghi các năm, các tháng đã nhập, và tỷ giá USD trên máy này. App chưa có dữ liệu thì vẫn được ghi chỗ trống.
 

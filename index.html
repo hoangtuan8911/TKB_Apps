@@ -13,20 +13,20 @@
 <title>TKB_Apps</title>
 <script src="./cache-bust.js?v=aa2c4ab"></script>
 <style>
-  :root { --bg1: #0f3d3e; --bg2: #1a6b5c; }
+  :root { --bg: #f8fafc; --ink: #0f172a; --muted: #475569; --line: #cbd5e1; }
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; }
   body {
     min-height: 100%;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background: linear-gradient(135deg, var(--bg1), var(--bg2));
-    color: #f8fafc;
+    background: var(--bg);
+    color: var(--ink);
   }
   .topbar {
     position: sticky; top: 0; z-index: 12;
     display: flex; align-items: center; gap: 8px;
     padding: 8px 10px;
-    background: rgba(15, 23, 42, 0.28);
+    background: #1e293b; color: #fff;
   }
   .topbar h1 {
     flex: 1; margin: 0; font-size: 1.05rem; font-weight: 800;
@@ -38,15 +38,15 @@
     color: #fff; font-size: 1.15rem; font-weight: 700; cursor: pointer;
     text-decoration: none; flex: 0 0 36px;
   }
-  .btn-home { background: #0f766e; }
-  .btn-refresh { background: #b45309; }
+  .btn-home { background: #334155; }
+  .btn-refresh { background: #475569; }
   .wrap {
     min-height: calc(100vh - 52px); min-height: calc(100dvh - 52px);
     display: flex; justify-content: center;
     padding: 28px 16px 40px;
   }
   .inner { width: 100%; max-width: 480px; }
-  .sub { opacity: 0.85; font-size: 0.92rem; margin: 0 0 16px; }
+  .sub { color: var(--muted); font-size: 0.92rem; margin: 0 0 16px; }
   .app-list { display: flex; flex-direction: column; gap: 10px; }
   .app-btn, .btn {
     display: flex; align-items: center; justify-content: center;
@@ -54,13 +54,20 @@
     padding: 16px 18px; font-size: 1.05rem; font-weight: 700;
     cursor: pointer; text-decoration: none; color: #fff;
   }
-  .app-btn { background: #0ea5e9; box-shadow: 0 2px 0 rgba(15, 23, 42, 0.2); }
+  /* Mỗi nút mang màu thanh trên của app đó: nền nhạt, dải và chữ màu đậm. */
+  .app-btn {
+    justify-content: flex-start; background: var(--tint); color: var(--app);
+    border-left: 8px solid var(--app); box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+  }
+  #btnChoThu { --app: #115e59; --tint: #ccfbf1; }
+  #btnLuuMatKhau { --app: #3730a3; --tint: #e0e7ff; }
+  #btnBangLuong { --app: #9a3412; --tint: #ffedd5; }
   .backup-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
-  .backup-row .btn { flex: 1 1 140px; padding: 14px 16px; font-size: 1rem; }
+  .backup-row .btn { flex: 1 1 140px; padding: 14px 16px; font-size: 1rem; background: #fff; color: #334155; border: 2px solid var(--line); }
   .btn { background: #64748b; }
   .btn-backup { background: #0f766e; }
   .btn-restore { background: #b45309; }
-  .msg { min-height: 1.2em; color: #fecaca; font-weight: 700; margin: 12px 0 0; }
+  .msg { min-height: 1.2em; color: #b91c1c; font-weight: 700; margin: 12px 0 0; }
   .row-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   .row-btns .btn { width: auto; flex: 1 1 120px; padding: 10px 12px; border-radius: 10px; font-size: 1rem; }
   .btn-danger { background: #b91c1c; }
@@ -91,7 +98,7 @@
   .err { color: #b91c1c; font-weight: 700; min-height: 1.2em; margin: 8px 0 0; }
   .btn-primary { background: #0ea5e9; }
   .build-info {
-    margin-top: 22px; font-size: 0.78rem; color: rgba(255,255,255,0.8); user-select: none;
+    margin-top: 22px; font-size: 0.78rem; color: #64748b; user-select: none;
   }
 </style>
 </head>
