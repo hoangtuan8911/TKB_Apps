@@ -80,6 +80,36 @@
   input, textarea, select {
     width: 100%; border: 1px solid var(--line); border-radius: 10px;
     padding: 10px; font-size: 1rem; font-family: inherit;
+    background: #fff; color: var(--ink);
+  }
+  /* Cùng chiều cao với ô chữ. iPhone hay kéo cao input date. */
+  input[type="text"], input[type="search"], input[type="date"], select {
+    height: 44px;
+    min-height: 44px;
+    max-height: 44px;
+    padding: 0 10px;
+    line-height: 42px;
+  }
+  input[type="date"] {
+    display: block;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  input[type="date"]::-webkit-datetime-edit,
+  input[type="date"]::-webkit-datetime-edit-fields-wrapper {
+    padding: 0;
+    line-height: 42px;
+  }
+  input[type="date"]::-webkit-date-and-time-value {
+    text-align: left;
+    margin: 0;
+    min-height: 0;
+    line-height: 42px;
+  }
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    margin: 0;
+    padding: 0;
+    opacity: 1;
   }
   textarea { min-height: 70px; resize: vertical; }
   .row-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
