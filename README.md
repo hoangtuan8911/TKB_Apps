@@ -21,7 +21,7 @@ Mọi trang có thanh trên cùng: nút ngôi nhà **⌂** về menu, tiêu đ�
 
 Thanh trên cùng có nút ngôi nhà, tiêu đề **TKB_Apps**, và nút **↻**. Bên dưới là nút **Các khoản chờ thu**, nút **Lưu mật khẩu**, nút **Bảng lương**, hai nút **Backup** và **Khôi phục**, rồi dòng **Cập nhật lúc**. Bấm nút app thì mở thư mục app đó.
 
-**Backup** trên menu tải file `TKB_Apps_backup_DDMMYYYY.json` (ngày trên máy, ví dụ `25122026`). File chứa dữ liệu mọi app đang có trong danh sách `APPS` ở cuối `index.html`. App chờ thu được ghi dạng đọc được như trước. App lưu mật khẩu chỉ được ghi khối đã mã hóa (salt, iv, ciphertext), không có mật khẩu chữ thường. App bảng lương được ghi các năm và các tháng đã nhập trên máy này. App chưa có dữ liệu thì vẫn được ghi chỗ trống.
+**Backup** trên menu tải file `TKB_Apps_backup_DDMMYYYY.json` (ngày trên máy, ví dụ `25122026`). File chứa dữ liệu mọi app đang có trong danh sách `APPS` ở cuối `index.html`. App chờ thu được ghi dạng đọc được như trước. App lưu mật khẩu chỉ được ghi khối đã mã hóa (salt, iv, ciphertext), không có mật khẩu chữ thường. App bảng lương được ghi các năm, các tháng đã nhập, và tỷ giá USD trên máy này. App chưa có dữ liệu thì vẫn được ghi chỗ trống.
 
 **Khôi phục** trên menu chỉ nhận file sao lưu cả hub. Chọn file xong, app hỏi xác nhận rồi ghi đè dữ liệu Các khoản chờ thu và Bảng lương nếu file có app đó. File cũ chỉ có chờ thu, hoặc chờ thu kèm kho mật khẩu, vẫn khôi phục được như trước. Nếu file có kho mật khẩu đã mã hóa, menu hỏi mật khẩu chủ; đúng thì ghi đè khóa kho, sai hoặc bỏ qua thì kho trên máy giữ nguyên. File của riêng một app, hoặc file sai, thì báo lỗi và giữ nguyên dữ liệu.
 
@@ -85,7 +85,7 @@ Mục quá số ngày đổi bị tô nổi trên danh sách. Đổi giá trị 
 
 Ghi bảng lương theo năm lương, trên một máy. Lần đầu mở: năm **2026** trống, chưa có số. Người dùng tự nhập lại. Có thể tạo năm lương sau; năm mới cũng trống.
 
-Bảng có 12 tháng, cột **Tổng**, **Tổng cả năm**, **Refund**, **Trung bình tháng**, **USD**. Cột USD lấy số VNĐ chia 26,000. Nhóm dòng giống sheet lương và mỗi nhóm một màu: thu nhập chịu thuế xanh dương, thu nhập không chịu thuế xanh lá, khấu trừ cá nhân vàng, khấu trừ khác hồng. Cùng màu đó dùng trên bảng và cửa sổ nhập.
+Bảng có 12 tháng, cột **Tổng**, **Tổng cả năm**, **Refund**, **Trung bình tháng**, **USD**. Thẻ tổng hiện cả trung bình tháng trước thuế và trung bình tháng sau thuế. Cả hai chia cho số tháng đã có **Lương**. Cột USD lấy số VNĐ chia tỷ giá đã lưu. Tỷ giá mặc định 26,000 cho đến khi người dùng đổi. Ô **Tỷ giá USD** lưu trên máy này và đi cùng file backup của app. Nhóm dòng giống sheet lương và mỗi nhóm một màu: thu nhập chịu thuế xanh dương, thu nhập không chịu thuế xanh lá, khấu trừ cá nhân vàng, khấu trừ khác hồng. Cùng màu đó dùng trên bảng và cửa sổ nhập.
 
 Bảo hiểm tháng = 8% / 1.5% / 1% của **Lương**. Thu nhập phải đóng thuế = tổng chịu thuế − BHXH − BHYT − BHTN − điều chỉnh bảo hiểm − giảm trừ gia cảnh − số người phụ thuộc × 6,200,000. Cột tổng và cột năm cũng dùng 6,200,000. Thuế tháng và thuế năm theo bậc lũy tiến; căn cứ ≤ 0 thì thuế = 0. **Refund** = tổng thuế 12 tháng − thuế năm.
 
@@ -129,7 +129,7 @@ Mỗi khoản gồm: `id`, `name`, `type`, `claimSub`, `claimSubOther`, `otherTy
 
 App lưu mật khẩu dùng khóa `tkb_luu_mat_khau_v1`. Giá trị trong khóa này là JSON `{ app, version, kdf, hash, iterations, salt, iv, ciphertext }`. Không lưu mật khẩu chủ, mật khẩu thứ hai, hay giá trị mục ở dạng đọc được.
 
-App bảng lương dùng khóa `tkb_bang_luong_v1`. JSON `{ app, version, currentYear, years }`. Mỗi năm có 12 tháng; mỗi tháng có các ô nhập, số thực nhận, và cờ đã xác nhận. Ô trống lưu `null`.
+App bảng lương dùng khóa `tkb_bang_luong_v1`. JSON `{ app, version, currentYear, usdRate, years }`. `usdRate` là tỷ giá USD, mặc định 26000. Mỗi năm có 12 tháng; mỗi tháng có các ô nhập, số thực nhận, và cờ đã xác nhận. Ô trống lưu `null`.
 
 Sao lưu từng app: trong từng app, nút **Backup** tải JSON, nút **Khôi phục** đọc lại file đó. Sao lưu cả hub: trên menu, **Backup** đọc mọi khóa trong `APPS` và ghi vào một file; **Khôi phục** ghi đè từng khóa có trong file, riêng kho mật khẩu thì hỏi mật khẩu chủ. Khôi phục luôn thay hết, không gộp với dữ liệu đang có. File từng app và file cả hub không dùng lẫn chỗ. File chờ thu chỉ khôi phục trong app chờ thu. File bảng lương chỉ khôi phục trong app bảng lương.
 

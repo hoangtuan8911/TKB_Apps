@@ -56,6 +56,15 @@
     height: 40px; border: 1px solid var(--line); border-radius: 10px;
     padding: 0 10px; font-size: 1rem; background: #fff; color: var(--ink);
   }
+  .rate-box {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    margin: 0 0 10px; padding: 8px 10px; background: #fff; border: 1px solid var(--line); border-radius: 12px;
+  }
+  .rate-box label { font-weight: 800; }
+  .rate-box input {
+    width: 120px; height: 40px; border: 1px solid var(--line); border-radius: 10px;
+    padding: 0 10px; font-size: 1rem; text-align: right;
+  }
   .hint { font-size: 0.85rem; color: var(--muted); margin: 0 0 8px; }
   .msg { min-height: 1.2em; color: var(--bad); font-weight: 700; margin: 0 0 8px; }
   .summary {
@@ -204,6 +213,11 @@
       <button id="btnRestore" class="btn btn-restore" type="button">Khôi phục</button>
       <input id="importFile" type="file" accept="application/json,.json" class="hidden">
     </div>
+    <div class="rate-box">
+      <label for="fldRate">Tỷ giá USD</label>
+      <input id="fldRate" type="text" inputmode="decimal" autocomplete="off">
+      <button id="btnSaveRate" class="btn btn-primary" type="button">Lưu tỷ giá</button>
+    </div>
     <p class="hint" id="sheetHint"></p>
     <p id="pageMsg" class="msg" role="status"></p>
     <div class="summary">
@@ -211,8 +225,9 @@
       <div class="sum-card tax"><div class="lbl">Thuế TNCN theo năm</div><div class="val" id="sumTax">0</div></div>
       <div class="sum-card net"><div class="lbl">Tổng thu nhập sau thuế cả năm</div><div class="val" id="sumNet">0</div></div>
       <div class="sum-card refund"><div class="lbl">Refund thuế</div><div class="val" id="sumRefund">0</div></div>
+      <div class="sum-card"><div class="lbl">Trung bình tháng trước thuế (VNĐ)</div><div class="val" id="sumAvgPretax">0</div></div>
       <div class="sum-card"><div class="lbl">Trung bình tháng sau thuế (VNĐ)</div><div class="val" id="sumAvg">0</div></div>
-      <div class="sum-card"><div class="lbl">USD (trung bình tháng / 26000)</div><div class="val" id="sumUsd">0</div></div>
+      <div class="sum-card"><div class="lbl" id="sumUsdLabel">USD (trung bình tháng sau thuế / 26000)</div><div class="val" id="sumUsd">0</div></div>
     </div>
     <p class="hint">Chạm tháng để mở bảng nhập. Ô đang đóng; chạm ô để nhập. Lưu xong ô đóng lại. Mục cuối là xác nhận thu nhập sau thuế tính được.</p>
     <div class="legend">
@@ -262,7 +277,7 @@
   const APP_ID = "bang-luong";
   const STORE_KEY = "tkb_bang_luong_v1";
   const START_YEAR = 2026;
-  const USD_RATE = 26000;
+  const DEFAULT_USD_RATE = 26000;
   const DEPENDENT_UNIT = 6200000;
   const FILL_FORWARD = ["luong", "phuCapXe", "giamTruGiaCanh", "nguoiPhuThuoc"];
   const TOP_INPUTS = ["nguoiPhuThuoc", "giamTruGiaCanh"];
@@ -328,7 +343,26 @@
   function emptyStore() {
     const years = {};
     years[String(START_YEAR)] = emptyYear();
-    return { app: APP_ID, version: 1, currentYear: START_YEAR, years: years };
+    return { app: APP_ID, version: 1, currentYear: START_YEAR, usdRate: DEFAULT_USD_RATE, years: years };
+  }
+  function currentUsdRate() {
+    const rate = store && store.usdRate;
+    return (typeof rate === "number" && Number.isFinite(rate) && rate > 0) ? rate : DEFAULT_USD_RATE;
+  }
+  function ensureUsdRate(data) {
+    if (!data) return data;
+    if (!(typeof data.usdRate === "number" && Number.isFinite(data.usdRate) && data.usdRate > 0)) {
+      data.usdRate = DEFAULT_USD_RATE;
+    }
+    return data;
+  }
+  function parseRate(raw) {
+    const t = String(raw || "").trim().replace(/,/g, "");
+    if (!t) return undefined;
+    if (!/^\d+(\.\d+)?$/.test(t)) return undefined;
+    const num = Number(t);
+    if (!Number.isFinite(num) || num <= 0) return undefined;
+    return num;
   }
 
   function isNumOrNull(x) { return x === null || (typeof x === "number" && Number.isFinite(x)); }
@@ -348,6 +382,7 @@
     const keys = Object.keys(data.years);
     if (!keys.length) return false;
     if (!Number.isInteger(data.currentYear) || !data.years[String(data.currentYear)]) return false;
+    if (data.usdRate != null && !(typeof data.usdRate === "number" && Number.isFinite(data.usdRate) && data.usdRate > 0)) return false;
     return keys.every(function (k) { return /^\d{4}$/.test(k) && validYear(data.years[k]); });
   }
 
@@ -356,7 +391,7 @@
       const raw = localStorage.getItem(STORE_KEY);
       if (!raw) return emptyStore();
       const data = JSON.parse(raw);
-      if (validStore(data)) return data;
+      if (validStore(data)) return ensureUsdRate(data);
     } catch (e) { /* dữ liệu hỏng thì bắt đầu năm trống */ }
     return emptyStore();
   }
@@ -617,12 +652,12 @@
         yearVal = formatMoney(totals.yearNet);
         refundVal = formatMoney(totals.yearNet - totals.netSum);
         avgVal = formatMoney(Math.round(totals.avgNet));
-        usdVal = formatUsd(totals.avgNet / USD_RATE);
+        usdVal = formatUsd(totals.avgNet / currentUsdRate());
       } else if (key === "pretax") {
         totalVal = formatMoney(totals.yearCalc.pretax);
         yearVal = formatMoney(totals.yearCalc.pretax);
         avgVal = formatMoney(Math.round(totals.avgPretax));
-        usdVal = formatUsd(totals.avgPretax / USD_RATE);
+        usdVal = formatUsd(totals.avgPretax / currentUsdRate());
       } else if (key === "taxBase") {
         const monthBaseSum = monthCalcs.reduce(function (s, c) { return s + c.taxBase; }, 0);
         totalVal = formatMoney(totals.yearCalc.taxBase);
@@ -679,8 +714,17 @@
     document.getElementById("sumTax").textContent = formatMoney(totals.yearCalc.tax);
     document.getElementById("sumNet").textContent = formatMoney(totals.yearNet);
     document.getElementById("sumRefund").textContent = formatMoney(totals.refund);
+    document.getElementById("sumAvgPretax").textContent = formatMoney(Math.round(totals.avgPretax));
     document.getElementById("sumAvg").textContent = formatMoney(Math.round(totals.avgNet));
-    document.getElementById("sumUsd").textContent = formatUsd(totals.avgNet / USD_RATE);
+    const shownRate = currentUsdRate();
+    document.getElementById("sumUsdLabel").textContent = "USD (trung bình tháng sau thuế / " +
+      (Number.isInteger(shownRate) ? formatMoney(shownRate) : String(shownRate)) + ")";
+    document.getElementById("sumUsd").textContent = formatUsd(totals.avgNet / currentUsdRate());
+    const rateInput = document.getElementById("fldRate");
+    if (document.activeElement !== rateInput) {
+      const rate = currentUsdRate();
+      rateInput.value = Number.isInteger(rate) ? formatMoney(rate) : String(rate);
+    }
 
     const strip = document.getElementById("monthStrip");
     strip.innerHTML = yearData.months.map(function (m, i) {
@@ -729,7 +773,7 @@
         return;
       }
       askConfirm("Khôi phục", "Thay toàn bộ dữ liệu bảng lương hiện tại bằng file này?", function () {
-        store = data;
+        store = ensureUsdRate(data);
         saveStore();
         selectedMonth = 0;
         setPageMsg("");
@@ -833,7 +877,7 @@
       function (i) { return monthCalcs[i].pretax; },
       "SUM(O8:O27)", totals.yearCalc.pretax, "O2", totals.yearCalc.pretax,
       null, null, "IF(COUNTA(C8:N8)=0,0,P2/COUNTA(C8:N8))", Math.round(totals.avgPretax),
-      "R2/26000", Number((totals.avgPretax / USD_RATE).toFixed(2)));
+      "R2/" + currentUsdRate(), Number((totals.avgPretax / currentUsdRate()).toFixed(2)));
     summaryRow(3, "Tổng thu nhập chịu thuế",
       function (c) { return "SUM(" + c + "8:" + c + "21)"; },
       function (i) { return monthCalcs[i].taxable; },
@@ -862,7 +906,7 @@
       "P2-P6-P28-P29-P30-P31-P32-P33-P36-P37-P38", totals.yearNet,
       "P7-O7", totals.yearNet - totals.netSum,
       "IF(COUNTA(C8:N8)=0,0,P7/COUNTA(C8:N8))", Math.round(totals.avgNet),
-      "R7/26000", Number((totals.avgNet / USD_RATE).toFixed(2)));
+      "R7/" + currentUsdRate(), Number((totals.avgNet / currentUsdRate()).toFixed(2)));
 
     const excelRows = [
       { r: 8, group: "Thu nhập chịu thuế", label: "Lương", key: "luong" },
@@ -1211,6 +1255,18 @@
       selectedMonth = 0;
       render();
     });
+  });
+  document.getElementById("btnSaveRate").addEventListener("click", function () {
+    const parsed = parseRate(document.getElementById("fldRate").value);
+    if (parsed === undefined) {
+      setPageMsg("Tỷ giá không hợp lệ.");
+      document.getElementById("fldRate").value = formatMoney(currentUsdRate());
+      return;
+    }
+    store.usdRate = parsed;
+    saveStore();
+    setPageMsg("");
+    render();
   });
   document.getElementById("btnExcel").addEventListener("click", exportExcel);
   document.getElementById("btnBackup").addEventListener("click", backupApp);

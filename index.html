@@ -214,12 +214,13 @@
       keys.forEach(function (k) { v[k] = null; });
       months.push({ v: v, actual: null, confirmed: false });
     }
-    return { app: "bang-luong", version: 1, currentYear: 2026, years: { "2026": { months: months } } };
+    return { app: "bang-luong", version: 1, currentYear: 2026, usdRate: 26000, years: { "2026": { months: months } } };
   }
 
   function validBangLuong(data) {
     if (!data || data.app !== "bang-luong" || !data.years || typeof data.years !== "object") return false;
     if (!Number.isInteger(data.currentYear) || !data.years[String(data.currentYear)]) return false;
+    if (data.usdRate != null && !(typeof data.usdRate === "number" && Number.isFinite(data.usdRate) && data.usdRate > 0)) return false;
     const keys = Object.keys(emptyBangLuong().years["2026"].months[0].v);
     function numOrNull(x) { return x === null || (typeof x === "number" && Number.isFinite(x)); }
     return Object.keys(data.years).every(function (yk) {
