@@ -28,19 +28,39 @@
   .topbar {
     position: sticky; top: 0; z-index: 12;
     display: flex; align-items: center; gap: 8px;
-    padding: 8px 10px;
+    padding: 12px 10px;
     background: #1d4ed8; color: #fff;
   }
+  .topbar .titles { flex: 1; min-width: 0; }
   .topbar h1 {
-    flex: 1; margin: 0; font-size: 1.05rem; font-weight: 800;
+    margin: 0; font-size: 1.25rem; font-weight: 800;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .btn-home, .btn-refresh {
-    width: 36px; height: 36px; padding: 0; border: none; border-radius: 10px;
+  .topbar .ver { font-size: 0.72rem; color: #dbeafe; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .btn-home, .btn-refresh, .btn-menu {
+    width: 42px; height: 42px; padding: 0; border: none; border-radius: 11px;
     display: inline-flex; align-items: center; justify-content: center;
-    color: #fff; font-size: 1.15rem; font-weight: 700; cursor: pointer;
-    text-decoration: none; flex: 0 0 36px;
+    color: #fff; font-size: 1.3rem; font-weight: 700; cursor: pointer;
+    text-decoration: none; flex: 0 0 42px;
   }
+  .btn-menu { background: #1e3a8a; }
+  .btn-menu[aria-expanded="true"] { background: #f59e0b; }
+  .app-menu {
+    position: absolute; top: calc(100% - 4px); right: 10px; width: 220px; z-index: 20;
+    background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 6px 10px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.25);
+  }
+  .app-menu .btn {
+    display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+    background: transparent; color: var(--ink); border-radius: 0; padding: 12px 2px; font-size: 1rem;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .app-menu .btn:last-child { border-bottom: none; }
+  .app-menu .btn::before { content: ""; flex: 0 0 20px; height: 20px; border-radius: 6px; background: var(--dot, #64748b); }
+  .app-menu .btn-primary { --dot: var(--accent); }
+  .app-menu .btn-ok { --dot: var(--ok); }
+  .app-menu .btn-backup { --dot: #0f766e; }
+  .app-menu .btn-restore { --dot: #b45309; }
   .btn-home { background: #0f766e; }
   .btn-refresh { background: #b45309; }
   .wrap { max-width: 1200px; margin: 0 auto; padding: 12px 10px 40px; }
@@ -119,6 +139,7 @@
     text-align: left; padding: 0; cursor: pointer; width: 100%;
   }
   .month-strip { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+  #monthStrip { display: contents; }
   .month-chip {
     min-width: 40px; height: 40px; border: none; border-radius: 10px;
     background: #93c5fd; color: #1e3a8a; font-weight: 800; cursor: pointer;
@@ -127,7 +148,7 @@
   .month-chip.mismatch { background: #fca5a5; color: #7f1d1d; }
   .edit-card { width: min(560px, 100%); max-height: 88vh; display: flex; flex-direction: column; }
   .edit-scroll { overflow: auto; flex: 1 1 auto; min-height: 0; padding-right: 2px; }
-  .topbar .logo { width: 32px; height: 32px; border-radius: 8px; background: #fff; flex: 0 0 32px; }
+  .topbar .logo { width: 42px; height: 42px; border-radius: 10px; background: #fff; flex: 0 0 42px; }
   .edit-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .edit-head h2 { margin: 0; flex: 1; }
   .view-badge { display: inline-block; border-radius: 999px; padding: 3px 10px; font-size: 0.8rem; font-weight: 800; margin: 8px 0 4px; }
@@ -261,22 +282,27 @@
   <header class="topbar">
     <a id="btnHome" class="btn-home" href="../?v=f08a48d" aria-label="Trang chủ" title="Trang chủ">⌂</a>
     <img class="logo" src="logo.png" alt="TaKebong">
-    <h1>Theo dõi lương</h1>
+    <div class="titles">
+      <h1>Theo dõi lương</h1>
+      <div class="ver" id="appVer"></div>
+    </div>
+    <button id="btnMenu" class="btn-menu" type="button" aria-label="Menu" title="Menu" aria-expanded="false" aria-controls="appMenu">☰</button>
     <button id="btnRefresh" class="btn-refresh" type="button" aria-label="Làm mới" title="Làm mới">↻</button>
+    <div id="appMenu" class="app-menu hidden">
+      <button id="btnGuide" class="btn btn-ok" type="button">Hướng dẫn</button>
+      <button id="btnSettings" class="btn" type="button">⚙ Cài đặt</button>
+      <button id="btnShare" class="btn btn-ok" type="button">Chia sẻ</button>
+      <button id="btnNewYear" class="btn btn-primary" type="button">Tạo năm sau</button>
+      <button id="btnExcel" class="btn" type="button">Xuất Excel</button>
+      <button id="btnBackup" class="btn btn-backup" type="button">Backup</button>
+      <button id="btnRestore" class="btn btn-restore" type="button">Khôi phục</button>
+    </div>
   </header>
   <div class="wrap">
     <div class="toolbar">
       <label for="yearSelect">Năm lương</label>
       <select id="yearSelect" class="year-select"></select>
-      <button id="btnGuide" class="btn btn-ok" type="button">Hướng dẫn</button>
-      <button id="btnSettings" class="btn" type="button">⚙ Cài đặt</button>
-      <button id="btnShare" class="btn btn-ok" type="button">Chia sẻ</button>
-      <button id="btnPdf" class="btn btn-primary" type="button">Nhập từ PDF</button>
       <input id="pdfFile" type="file" accept="application/pdf,.pdf" multiple class="hidden">
-      <button id="btnNewYear" class="btn btn-primary" type="button">Tạo năm sau</button>
-      <button id="btnExcel" class="btn" type="button">Xuất Excel</button>
-      <button id="btnBackup" class="btn btn-backup" type="button">Backup</button>
-      <button id="btnRestore" class="btn btn-restore" type="button">Khôi phục</button>
       <input id="importFile" type="file" accept="application/json,.json" class="hidden">
     </div>
     <div class="rate-box">
@@ -302,7 +328,7 @@
       <span class="grp-deduct">Khấu trừ cá nhân</span>
       <span class="grp-other">Khấu trừ khác</span>
     </div>
-    <div class="month-strip" id="monthStrip"></div>
+    <div class="month-strip"><div id="monthStrip"></div><button id="btnPdf" class="btn btn-primary" type="button">Nhập từ PDF</button></div>
     <div class="table-wrap">
       <table class="pay" id="payTable"></table>
     </div>
@@ -411,7 +437,8 @@
         <li><b>Cài đặt</b>: công thức tháng (tạm tính) có tháng áp dụng: giảm trừ bản thân, mỗi người phụ thuộc, tỷ lệ bảo hiểm, biểu thuế tháng. Công thức năm (quyết toán) có năm áp dụng, tính cả năm 1/1–31/12; biểu năm tự tính = biểu tháng × 12 hoặc nhập riêng. Refund = tổng thuế tạm tính 12 tháng − thuế năm. Giảm trừ bản thân tính cho tháng có Lương.</li>
         <li><b>↓ Các tháng sau</b> chép số ở ô đang chọn sang mọi tháng sau.</li>
         <li>Cuối phiếu tháng là thu nhập sau thuế tính được. Đúng thì chạm <b>Xác nhận nhanh</b>. Tháng đã xác nhận có số tháng màu xanh lá; số lệch màu đỏ.</li>
-        <li><b>Nhập từ PDF</b>: chọn một hoặc nhiều file phiếu lương PDF (chọn nhiều file trong ứng dụng Tệp). Nhiều file thì app hiện một bảng chung, mỗi tháng một dòng, bấm <b>Điền tất cả</b> một lần; hai file cùng tháng thì lấy file chọn sau. Lần đầu gõ mật khẩu file; tick "Nhớ mật khẩu trên máy này" thì lần sau app tự mở (mật khẩu chỉ nằm trong trình duyệt này, không có trong Backup; xóa ở Cài đặt). App đọc chữ ngay trên máy, hiện bảng xem trước và phần so với tổng trên phiếu. Chạm <b>Điền vào app</b> thì số trên phiếu thay số đang có của tháng đó, và tháng chuyển trạng thái đã xác nhận (xanh lá) nếu thực nhận app tính khớp phiếu; lệch thì tháng màu đỏ. Tháng chưa có số: chạm số tháng sẽ hỏi <b>Nhập từ PDF</b> hay <b>Nhập tay</b>. Dòng nào trên phiếu chưa khớp dòng trong app thì app liệt kê ra, không điền.</li>
+        <li>Nút <b>☰</b> trên cùng mở menu: Hướng dẫn, Cài đặt, Chia sẻ, Tạo năm sau, Xuất Excel, Backup, Khôi phục. Dòng nhỏ dưới tên app là số phiên bản và giờ cập nhật.</li>
+        <li><b>Nhập từ PDF</b> (nút ngay sau ô tháng 12): chọn một hoặc nhiều file phiếu lương PDF (chọn nhiều file trong ứng dụng Tệp). Nhiều file thì app hiện một bảng chung, mỗi tháng một dòng, bấm <b>Điền tất cả</b> một lần; hai file cùng tháng thì lấy file chọn sau. Lần đầu gõ mật khẩu file; tick "Nhớ mật khẩu trên máy này" thì lần sau app tự mở (mật khẩu chỉ nằm trong trình duyệt này, không có trong Backup; xóa ở Cài đặt). App đọc chữ ngay trên máy, hiện bảng xem trước và phần so với tổng trên phiếu. Chạm <b>Điền vào app</b> thì số trên phiếu thay số đang có của tháng đó, và tháng chuyển trạng thái đã xác nhận (xanh lá) nếu thực nhận app tính khớp phiếu; lệch thì tháng màu đỏ. Tháng chưa có số: chạm số tháng sẽ hỏi <b>Nhập từ PDF</b> hay <b>Nhập tay</b>. Dòng nào trên phiếu chưa khớp dòng trong app thì app liệt kê ra, không điền.</li>
         <li><b>Chia sẻ</b> gửi link app này (không kèm số liệu). Người nhận mở link sẽ có app trống của riêng họ.</li>
         <li>Dữ liệu lưu trên máy này, riêng với app Bảng lương. Backup thường xuyên để không mất.</li>
       </ol>
@@ -430,6 +457,7 @@
 <script>
 (function () {
   const APP_ID = "theo-doi-luong";
+  const APP_VERSION = "1.8.0"; // sửa nhỏ tăng số cuối, sửa lớn tăng số giữa
   const STORE_KEY = "tkb_theo_doi_luong_v1";
   const START_YEAR = 2026;
   const DEFAULT_USD_RATE = 26000;
@@ -2251,6 +2279,19 @@
     if (window.tkbHardRefresh) window.tkbHardRefresh();
     else location.reload();
   });
+  // Header: phiên bản + giờ cập nhật (lấy từ dòng buildInfo do GitHub Actions ghi).
+  document.getElementById("appVer").textContent = "v" + APP_VERSION + " · " +
+    document.getElementById("buildInfo").textContent.replace("Cập nhật lúc", "cập nhật").trim();
+  // Menu ☰: bấm nút mở/đóng, chọn mục hoặc chạm ra ngoài thì đóng.
+  const appMenu = document.getElementById("appMenu");
+  const btnMenu = document.getElementById("btnMenu");
+  function setMenu(open) {
+    appMenu.classList.toggle("hidden", !open);
+    btnMenu.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+  btnMenu.addEventListener("click", function (e) { e.stopPropagation(); setMenu(appMenu.classList.contains("hidden")); });
+  appMenu.addEventListener("click", function (e) { if (e.target.closest("button")) setMenu(false); });
+  document.addEventListener("click", function (e) { if (!appMenu.contains(e.target)) setMenu(false); });
   document.getElementById("btnCloseSource").addEventListener("click", function () { hide("sourceOverlay"); });
   document.addEventListener("keydown", function (e) {
     if (e.ctrlKey && e.altKey && (e.key === "t" || e.key === "T")) {

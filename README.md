@@ -129,6 +129,23 @@ Nút **Chia sẻ** gửi link `theo-doi-luong/` (không kèm dữ liệu, bỏ `
 
 **Ctrl+Alt+T** mở popup xem mã nguồn.
 
+**Giao diện trên cùng**: header có nút ⌂, logo, tên app, dòng nhỏ `v<APP_VERSION> · cập nhật <giờ>` (giờ lấy từ dòng `buildInfo` do GitHub Actions ghi), nút **☰** và ↻. Nút ☰ mở menu thả xuống (`appMenu`) gồm Hướng dẫn, Cài đặt, Chia sẻ, Tạo năm sau, Xuất Excel, Backup, Khôi phục; chọn mục hoặc chạm ra ngoài thì đóng. Nút **Nhập từ PDF** nằm ngay sau ô tháng 12 trong hàng tháng (`#monthStrip` dùng `display: contents` nên nút nằm cùng hàng).
+
+**Phiên bản** (`APP_VERSION` trong `index.html`): sửa nhỏ tăng số cuối, tính năng lớn tăng số giữa (Nick chốt 25/12/2026, đếm lại từ bản đầu).
+
+- 1.0.0 (dc2b2a6): app mới, phiếu nhập dễ dùng trên điện thoại
+- 1.0.1 (a926afe): dòng trống thu thành vạch mảnh
+- 1.1.0 (759e0fb): Nhập từ PDF
+- 1.2.0 (3fae320): Cài đặt thuế TNCN
+- 1.2.1 (8c4140c): thẻ công thức năm hiện đủ bậc
+- 1.3.0 (b2d7826): chế độ xem tháng, nút Sửa
+- 1.4.0 (71080b5): nhớ mật khẩu PDF trên máy
+- 1.5.0 (5278921): Nhập từ PDF / Nhập tay, điền PDF tự xác nhận
+- 1.6.0 (6f2b4f4): nút Chia sẻ
+- 1.7.0 (eb52f7b): nhập nhiều file PDF
+- 1.7.1 (b622cce): ô Tỷ giá chèn dấu phẩy khi gõ
+- 1.8.0: menu ☰, header cao hơn có phiên bản và giờ cập nhật, Nhập từ PDF sau tháng 12
+
 > Bàn giao cho Cursor: thư mục `theo-doi-luong/` do Claude viết, tách khỏi `bang-luong/`. Không sửa `bang-luong/` cho app này. Trong `index.html`, `emptyBangLuong(appId)` và `validBangLuong(data, appId)` nhận thêm `appId` (mặc định `bang-luong`) để dùng chung cho hai app.
 
 > Việc cho Cursor (Nick giao, 25/12/2026): ô **Tỷ giá USD** trong `bang-luong/` (`fldRate`) chỉ hiện dấu phẩy phần nghìn khi rời ô. Nick muốn mọi ô số chèn dấu ngay khi gõ (kiểu 1,234,567.5). Cách đã làm trong `theo-doi-luong/index.html`: `formatDecimalTyping` + `bindLiveDecimal`.
