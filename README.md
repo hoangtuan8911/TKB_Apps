@@ -112,6 +112,7 @@ Khác Bảng lương ở cửa sổ nhập:
 - Phiếu tháng hiện đủ các dòng theo thứ tự của bảng. Người phụ thuộc, Giảm trừ gia cảnh, Lương, và dòng có số ở tháng này hoặc tháng trước có ô nhập sẵn (`isRowShown`, `COMMON_KEYS`). Dòng khác thu thành vạch mảnh `.thin-row`, chạm vào thì mở ô nhập.
 - Thanh nút trên cùng cửa sổ: **±** đổi dấu (bàn phím số iPhone không có dấu trừ), **000**, **↓ Các tháng sau** (chép số ô đang chọn sang mọi tháng sau, `applyLaterMonths`), **Tiếp**, **Chép tháng trước** (chép `FILL_FORWARD` vào ô trống, `copyPrevMonth`). Thanh này chặn `pointerdown` để bàn phím không đóng.
 - Bỏ nút Áp dụng / Bỏ qua tháng sau trên từng ô. Nút **Xong** đóng cửa sổ.
+- Tháng đã có Lương: chạm số tháng mở **chế độ xem** (`viewHtml`): tổng trước thuế, thuế TNCN, thực nhận ở trên cùng, rồi các dòng có số theo nhóm; nút **Sửa** về phiếu nhập. Chạm thẳng một ô trong bảng thì vào phiếu nhập luôn.
 
 **Cài đặt thuế** (nút ⚙ Cài đặt, Claude thêm 25/12/2026): lưu trong `taxRules` của dữ liệu app, đi cùng Backup.
 
