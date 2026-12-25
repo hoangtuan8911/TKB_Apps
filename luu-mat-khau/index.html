@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="tkb-build" content="14f3200">
+<meta name="tkb-built-at" content="25/12/2026 10:07">
+<meta name="tkb-root" content="../">
+<title>Lưu mật khẩu</title>
+<script src="../cache-bust.js?v=14f3200"></script>
+<style>
+  :root {
+    --bg: #eef2ff; --ink: #0f172a; --muted: #475569;
+    --card: #fff; --line: #cbd5e1; --accent: #4338ca;
+    --overdue: #b91c1c; --overdue-bg: #fee2e2;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg); color: var(--ink);
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 12;
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 10px;
+    background: #312e81; color: #fff;
+  }
+  .topbar h1 {
+    flex: 1; margin: 0; font-size: 1.05rem; font-weight: 800;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .btn-home, .btn-refresh {
+    width: 36px; height: 36px; padding: 0; border: none; border-radius: 10px;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 1.15rem; font-weight: 700; cursor: pointer;
+    text-decoration: none; flex: 0 0 36px;
+  }
+  .btn-home { background: #0f766e; }
+  .btn-refresh { background: #b45309; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 14px 12px 40px; }
+  .panel {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 16px; margin-bottom: 12px;
+  }
+  .panel h2 { margin: 0 0 10px; font-size: 1.15rem; }
+  .warn {
+    background: #fff7ed; border: 1px solid #fdba74; color: #9a3412;
+    border-radius: 10px; padding: 10px 12px; font-weight: 700; margin: 0 0 12px;
+  }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .btn {
+    border: none; border-radius: 10px; padding: 10px 12px; font-weight: 700;
+    cursor: pointer; color: #fff; background: #64748b;
+  }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: var(--accent); }
+  .btn-add { background: #c2410c; }
+  .btn-danger { background: #b91c1c; }
+  .btn-backup { background: #0f766e; }
+  .btn-restore { background: #b45309; }
+  .msg { min-height: 1.2em; color: var(--overdue); font-weight: 700; margin: 0 0 8px; }
+  .empty { color: var(--muted); padding: 16px 4px; }
+  .item {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 10px 12px; margin-bottom: 8px; cursor: pointer;
+  }
+  .item.overdue { background: var(--overdue-bg); border-color: #fca5a5; }
+  .item-top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+  .item-name { font-weight: 800; }
+  .item-type { font-size: 0.78rem; font-weight: 800; color: #4338ca; white-space: nowrap; }
+  .item-meta { font-size: 0.88rem; color: var(--muted); margin-top: 4px; }
+  .secret-mask { letter-spacing: 0.12em; font-weight: 800; }
+  .badge {
+    display: inline-block; background: var(--overdue); color: #fff;
+    font-size: 0.72rem; font-weight: 800; border-radius: 999px; padding: 2px 8px; margin-left: 6px;
+  }
+  .overlay {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+    display: flex; align-items: flex-start; justify-content: center;
+    padding: 16px 10px; z-index: 20; overflow: auto;
+  }
+  .overlay.hidden { display: none !important; }
+  .card {
+    width: min(520px, 100%); background: #fff; color: var(--ink);
+    border-radius: 14px; padding: 16px; margin-top: 8px;
+  }
+  .card h2 { margin: 0 0 10px; font-size: 1.1rem; }
+  label { display: block; font-size: 0.85rem; font-weight: 700; margin: 8px 0 4px; }
+  input, textarea, select {
+    width: 100%; border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px; font-size: 1rem; font-family: inherit;
+    background: #fff; color: var(--ink);
+  }
+  input[type="text"], input[type="password"], input[type="number"], select {
+    height: 44px; min-height: 44px; max-height: 44px; padding: 0 10px; line-height: 42px;
+  }
+  textarea { min-height: 70px; resize: vertical; }
+  .row-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .err { color: var(--overdue); font-weight: 700; min-height: 1.2em; margin: 8px 0 0; }
+  .secret-box {
+    background: #eef2ff; border-radius: 10px; padding: 10px 12px; margin-top: 8px;
+    font-weight: 800; word-break: break-all;
+  }
+  .source-card { max-height: 85vh; display: flex; flex-direction: column; }
+  .source-card pre {
+    flex: 1 1 auto; min-height: 0; overflow: auto; background: #0f172a; color: #e2e8f0;
+    border-radius: 10px; padding: 10px; font-size: 0.68rem; white-space: pre-wrap; word-break: break-word;
+  }
+  .build-info { margin-top: 16px; font-size: 0.78rem; color: var(--muted); }
+  .hidden { display: none !important; }
+  .hint { font-size: 0.85rem; color: var(--muted); margin: 6px 0 0; }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <a id="btnHome" class="btn-home" href="../?v=14f3200" aria-label="Trang chủ" title="Trang chủ">⌂</a>
+    <h1>Lưu mật khẩu</h1>
+    <button id="btnRefresh" class="btn-refresh" type="button" aria-label="Làm mới" title="Làm mới">↻</button>
+  </header>
+  <div class="wrap">
+    <div id="setupView" class="panel hidden">
+      <h2>Tạo kho mật khẩu</h2>
+      <p class="warn">Quên mật khẩu chủ thì không lấy lại được. Không có cách khôi phục.</p>
+      <label for="setupMaster">Mật khẩu chủ (ít nhất 8 ký tự)</label>
+      <input id="setupMaster" type="password" autocomplete="new-password">
+      <label for="setupSecond">Mật khẩu thứ hai (ít nhất 8 ký tự, khác mật khẩu chủ)</label>
+      <input id="setupSecond" type="password" autocomplete="new-password">
+      <p id="setupErr" class="err"></p>
+      <div class="row-btns">
+        <button id="btnCreateVault" class="btn btn-primary" type="button">Tạo kho</button>
+        <button id="btnRestoreLocked" class="btn btn-restore" type="button">Khôi phục</button>
+      </div>
+    </div>
+
+    <div id="lockView" class="panel hidden">
+      <h2>Mở kho</h2>
+      <label for="unlockMaster">Mật khẩu chủ</label>
+      <input id="unlockMaster" type="password" autocomplete="current-password">
+      <p id="unlockErr" class="err"></p>
+      <div class="row-btns">
+        <button id="btnUnlock" class="btn btn-primary" type="button">Mở kho</button>
+        <button id="btnRestoreUnlock" class="btn btn-restore" type="button">Khôi phục</button>
+      </div>
+    </div>
+
+    <div id="listView" class="hidden">
+      <div class="toolbar">
+        <button id="btnAdd" class="btn btn-add" type="button">+ Thêm</button>
+        <button id="btnBackup" class="btn btn-backup" type="button">Backup</button>
+        <button id="btnRestore" class="btn btn-restore" type="button">Khôi phục</button>
+        <button id="btnLock" class="btn" type="button">Khóa kho</button>
+      </div>
+      <p id="pageMsg" class="msg" role="status"></p>
+      <div id="itemList"></div>
+    </div>
+
+    <input id="importFile" type="file" accept="application/json,.json" class="hidden">
+    <div id="buildInfo" class="build-info">Cập nhật lúc 25/12/2026 10:07</div>
+  </div>
+
+  <div id="formOverlay" class="overlay hidden">
+    <div class="card">
+      <h2 id="formTitle">Thêm mục</h2>
+      <label for="fldName">Tên</label>
+      <input id="fldName" type="text">
+      <label for="fldLogin">Tên đăng nhập</label>
+      <input id="fldLogin" type="text">
+      <label for="fldType">Loại</label>
+      <select id="fldType">
+        <option value="password">Password</option>
+        <option value="passcode">Passcode</option>
+      </select>
+      <label for="fldValue">Giá trị</label>
+      <input id="fldValue" type="password" autocomplete="off">
+      <div id="secretShown" class="secret-box hidden"></div>
+      <label for="fldLen">Độ dài gợi ý</label>
+      <input id="fldLen" type="number" min="8" max="64" value="16">
+      <p id="lenHint" class="hint">Password: 8 đến 64. Passcode: chỉ chữ số.</p>
+      <label for="fldNote">Ghi chú</label>
+      <textarea id="fldNote"></textarea>
+      <label for="fldDays">Số ngày đổi</label>
+      <input id="fldDays" type="number" min="1" value="90">
+      <p id="formErr" class="err"></p>
+      <div class="row-btns">
+        <button id="btnSuggest" class="btn" type="button">Gợi ý</button>
+        <button id="btnReveal" class="btn btn-primary" type="button">Xem mật khẩu thật</button>
+        <button id="btnCopy" class="btn" type="button" disabled>Copy</button>
+        <button id="btnSave" class="btn btn-primary" type="button">Lưu</button>
+        <button id="btnDelete" class="btn btn-danger hidden" type="button">Xóa</button>
+        <button id="btnCancelForm" class="btn" type="button">Hủy</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="secondOverlay" class="overlay hidden">
+    <div class="card">
+      <h2>Mật khẩu thứ hai</h2>
+      <label for="fldSecond">Nhập mật khẩu thứ hai để xem giá trị thật</label>
+      <input id="fldSecond" type="password" autocomplete="off">
+      <p id="secondErr" class="err"></p>
+      <div class="row-btns">
+        <button id="btnSecondOk" class="btn btn-primary" type="button">Xem</button>
+        <button id="btnSecondCancel" class="btn" type="button">Hủy</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="restorePwOverlay" class="overlay hidden">
+    <div class="card">
+      <h2>Khôi phục kho</h2>
+      <p>Nhập mật khẩu chủ của file backup. Sai thì dữ liệu giữ nguyên.</p>
+      <label for="fldRestoreMaster">Mật khẩu chủ</label>
+      <input id="fldRestoreMaster" type="password" autocomplete="off">
+      <p id="restorePwErr" class="err"></p>
+      <div class="row-btns">
+        <button id="btnRestorePwOk" class="btn btn-primary" type="button">Tiếp tục</button>
+        <button id="btnRestorePwCancel" class="btn" type="button">Hủy</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="confirmOverlay" class="overlay hidden">
+    <div class="card">
+      <h2 id="confirmTitle">Xác nhận</h2>
+      <p id="confirmText"></p>
+      <div class="row-btns">
+        <button id="btnConfirmOk" class="btn btn-danger" type="button">Đồng ý</button>
+        <button id="btnConfirmCancel" class="btn" type="button">Hủy</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="sourceOverlay" class="overlay hidden">
+    <div class="card source-card">
+      <h2>Mã nguồn Lưu mật khẩu</h2>
+      <pre id="sourceView"></pre>
+      <button id="btnCloseSource" class="btn btn-primary" type="button">Đóng</button>
+    </div>
+  </div>
+
+<script>
+(function () {
+  const STORE_KEY = "tkb_luu_mat_khau_v1";
+  const APP_ID = "luu-mat-khau";
+  const KDF_ITER = 210000;
+  const CHECK_TEXT = "tkb-vault-ok";
+  const HIDE_MS = 30000;
+
+  let masterKey = null;
+  let vaultSalt = null;
+  let vaultData = null;
+  let editingId = null;
+  let revealed = false;
+  let hideTimer = null;
+  let confirmAction = null;
+  let pendingRestore = null;
+
+  function todayISO() {
+    const d = new Date();
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  }
+  function pad(n) { return n < 10 ? "0" + n : String(n); }
+  function backupDate() {
+    const d = new Date();
+    return pad(d.getDate()) + pad(d.getMonth() + 1) + d.getFullYear();
+  }
+  function addDays(iso, n) {
+    const p = String(iso || "").split("-");
+    if (p.length !== 3) return "";
+    const d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]) + n);
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  }
+  function daysSince(iso) {
+    const p = String(iso || "").split("-");
+    if (p.length !== 3) return 0;
+    const a = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    const b = new Date();
+    const start = new Date(b.getFullYear(), b.getMonth(), b.getDate());
+    return Math.round((start - a) / 86400000);
+  }
+  function isOverdue(it) {
+    const days = Number(it.changeDays) || 90;
+    return daysSince(it.lastChanged) >= days;
+  }
+
+  function show(id) { document.getElementById(id).classList.remove("hidden"); }
+  function hide(id) { document.getElementById(id).classList.add("hidden"); }
+  function setPageMsg(t) {
+    const el = document.getElementById("pageMsg");
+    if (el) el.textContent = t || "";
+  }
+  function escapeHtml(s) {
+    return String(s || "").replace(/[&<>"']/g, function (c) {
+      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+    });
+  }
+
+  function bytesToB64(buf) {
+    const u8 = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+    let s = "";
+    for (let i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]);
+    return btoa(s);
+  }
+  function b64ToBytes(s) {
+    const bin = atob(s);
+    const u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    return u8;
+  }
+  function randomBytes(n) {
+    const u8 = new Uint8Array(n);
+    crypto.getRandomValues(u8);
+    return u8;
+  }
+
+  async function deriveKey(password, saltBytes, iterations) {
+    const base = await crypto.subtle.importKey(
+      "raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]
+    );
+    return crypto.subtle.deriveKey(
+      { name: "PBKDF2", salt: saltBytes, iterations: iterations || KDF_ITER, hash: "SHA-256" },
+      base,
+      { name: "AES-GCM", length: 256 },
+      false,
+      ["encrypt", "decrypt"]
+    );
+  }
+  async function encryptText(key, text) {
+    const iv = randomBytes(12);
+    const ct = await crypto.subtle.encrypt(
+      { name: "AES-GCM", iv: iv }, key, new TextEncoder().encode(text)
+    );
+    return { iv: bytesToB64(iv), ciphertext: bytesToB64(ct) };
+  }
+  async function decryptText(key, ivB64, ctB64) {
+    const pt = await crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: b64ToBytes(ivB64) }, key, b64ToBytes(ctB64)
+    );
+    return new TextDecoder().decode(pt);
+  }
+
+  function storedBlob() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return null;
+      const data = JSON.parse(raw);
+      return validVaultBlob(data) ? data : null;
+    } catch (e) { return null; }
+  }
+  function validVaultBlob(data) {
+    return !!(data && data.app === APP_ID && typeof data.salt === "string" &&
+      typeof data.iv === "string" && typeof data.ciphertext === "string" &&
+      !Array.isArray(data.entries));
+  }
+  function vaultExists() { return !!storedBlob(); }
+
+  async function persistVault() {
+    const packed = await encryptText(masterKey, JSON.stringify(vaultData));
+    const blob = {
+      app: APP_ID, version: 1, kdf: "PBKDF2", hash: "SHA-256",
+      iterations: KDF_ITER, salt: vaultSalt, iv: packed.iv, ciphertext: packed.ciphertext
+    };
+    localStorage.setItem(STORE_KEY, JSON.stringify(blob));
+    return blob;
+  }
+
+  async function openWithMaster(password, blob) {
+    const key = await deriveKey(password, b64ToBytes(blob.salt), blob.iterations || KDF_ITER);
+    const text = await decryptText(key, blob.iv, blob.ciphertext);
+    const data = JSON.parse(text);
+    if (!data || !Array.isArray(data.entries)) throw new Error("bad");
+    return { key: key, data: data };
+  }
+
+  async function checkSecond(password) {
+    const key = await deriveKey(password, b64ToBytes(vaultData.secondSalt), KDF_ITER);
+    const text = await decryptText(key, vaultData.secondIv, vaultData.secondCheck);
+    return text === CHECK_TEXT;
+  }
+
+  function showSetup() {
+    hide("lockView"); hide("listView"); show("setupView");
+    document.getElementById("setupErr").textContent = "";
+  }
+  function showLock() {
+    hide("setupView"); hide("listView"); show("lockView");
+    document.getElementById("unlockMaster").value = "";
+    document.getElementById("unlockErr").textContent = "";
+  }
+  function showList() {
+    hide("setupView"); hide("lockView"); show("listView");
+    render();
+  }
+
+  function lockVault() {
+    hideSecret();
+    hide("formOverlay"); hide("secondOverlay");
+    masterKey = null;
+    vaultData = null;
+    vaultSalt = null;
+    if (vaultExists()) showLock();
+    else showSetup();
+  }
+
+  function render() {
+    const list = document.getElementById("itemList");
+    const items = (vaultData && vaultData.entries) || [];
+    if (!items.length) {
+      list.innerHTML = '<p class="empty">Chưa có mục nào.</p>';
+      return;
+    }
+    list.innerHTML = items.map(function (it) {
+      const od = isOverdue(it);
+      const typeLabel = it.type === "passcode" ? "Passcode" : "Password";
+      return (
+        '<div class="item' + (od ? " overdue" : "") + '" data-id="' + it.id + '">' +
+          '<div class="item-top"><div class="item-name">' + escapeHtml(it.name) +
+            (od ? '<span class="badge">Quá hạn đổi</span>' : "") +
+          '</div><div class="item-type">' + typeLabel + "</div></div>" +
+          '<div class="item-meta">' + escapeHtml(it.login || "") +
+            ' · <span class="secret-mask">••••••</span>' +
+            (it.note ? " · " + escapeHtml(it.note) : "") +
+          "</div>" +
+        "</div>"
+      );
+    }).join("");
+  }
+
+  function newId() {
+    return "m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+
+  function syncLenBounds(resetDefault) {
+    const type = document.getElementById("fldType").value;
+    const el = document.getElementById("fldLen");
+    if (type === "passcode") {
+      el.min = "4"; el.max = "32";
+      const n = Number(el.value);
+      if (resetDefault || !el.value || !Number.isInteger(n) || n < 4 || n > 32) el.value = "6";
+      document.getElementById("lenHint").textContent = "Passcode: chỉ chữ số, độ dài chọn được, mặc định 6.";
+    } else {
+      el.min = "8"; el.max = "64";
+      const n = Number(el.value);
+      if (resetDefault || !el.value || !Number.isInteger(n) || n < 8 || n > 64) el.value = "16";
+      document.getElementById("lenHint").textContent = "Password: 8 đến 64, mặc định 16. Có chữ hoa, chữ thường, số và ký tự đặc biệt.";
+    }
+  }
+
+  function randIndex(max) {
+    const u8 = new Uint32Array(1);
+    crypto.getRandomValues(u8);
+    return u8[0] % max;
+  }
+  function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = randIndex(i + 1);
+      const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+  function suggestPassword(len) {
+    const upper = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+    const lower = "abcdefghijkmnopqrstuvwxyz";
+    const digits = "23456789";
+    const special = "!@#$%&*+-?";
+    const all = upper + lower + digits + special;
+    const chars = [
+      upper[randIndex(upper.length)],
+      lower[randIndex(lower.length)],
+      digits[randIndex(digits.length)],
+      special[randIndex(special.length)]
+    ];
+    while (chars.length < len) chars.push(all[randIndex(all.length)]);
+    return shuffle(chars).join("");
+  }
+  function suggestPasscode(len) {
+    let s = "";
+    for (let i = 0; i < len; i++) s += String(randIndex(10));
+    return s;
+  }
+
+  function hideSecret() {
+    revealed = false;
+    if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+    const shown = document.getElementById("secretShown");
+    shown.textContent = "";
+    shown.classList.add("hidden");
+    document.getElementById("fldValue").type = "password";
+    document.getElementById("btnCopy").disabled = true;
+  }
+
+  function revealSecret() {
+    const it = vaultData.entries.find(function (x) { return x.id === editingId; });
+    if (!it) return;
+    revealed = true;
+    document.getElementById("fldValue").type = "text";
+    document.getElementById("fldValue").value = it.value;
+    const shown = document.getElementById("secretShown");
+    shown.textContent = it.value;
+    shown.classList.remove("hidden");
+    document.getElementById("btnCopy").disabled = false;
+    if (hideTimer) clearTimeout(hideTimer);
+    hideTimer = setTimeout(hideSecret, HIDE_MS);
+  }
+
+  function openForm(it) {
+    hideSecret();
+    editingId = it ? it.id : null;
+    document.getElementById("formTitle").textContent = it ? "Sửa mục" : "Thêm mục";
+    document.getElementById("fldName").value = it ? (it.name || "") : "";
+    document.getElementById("fldLogin").value = it ? (it.login || "") : "";
+    document.getElementById("fldType").value = it && it.type === "passcode" ? "passcode" : "password";
+    document.getElementById("fldValue").value = it ? (it.value || "") : "";
+    document.getElementById("fldValue").type = "password";
+    document.getElementById("fldNote").value = it ? (it.note || "") : "";
+    document.getElementById("fldDays").value = it ? String(it.changeDays || 90) : "90";
+    document.getElementById("fldLen").value = document.getElementById("fldType").value === "passcode" ? "6" : "16";
+    document.getElementById("formErr").textContent = "";
+    document.getElementById("btnDelete").classList.toggle("hidden", !it);
+    document.getElementById("btnReveal").classList.toggle("hidden", !it);
+    document.getElementById("btnCopy").disabled = true;
+    syncLenBounds();
+    show("formOverlay");
+  }
+
+  function closeForm() {
+    hideSecret();
+    hide("formOverlay");
+    hide("secondOverlay");
+    editingId = null;
+  }
+
+  async function saveForm() {
+    const err = document.getElementById("formErr");
+    err.textContent = "";
+    const name = document.getElementById("fldName").value.trim();
+    const login = document.getElementById("fldLogin").value.trim();
+    const type = document.getElementById("fldType").value;
+    const value = document.getElementById("fldValue").value;
+    const note = document.getElementById("fldNote").value.trim();
+    const days = Number(document.getElementById("fldDays").value);
+    if (!name) { err.textContent = "Thiếu tên."; return; }
+    if (!value) { err.textContent = "Thiếu giá trị."; return; }
+    if (type === "passcode" && !/^\d+$/.test(value)) {
+      err.textContent = "Passcode chỉ gồm chữ số."; return;
+    }
+    if (!Number.isInteger(days) || days < 1) { err.textContent = "Số ngày đổi không hợp lệ."; return; }
+
+    if (editingId) {
+      const it = vaultData.entries.find(function (x) { return x.id === editingId; });
+      if (!it) return;
+      const changed = it.value !== value;
+      it.name = name;
+      it.login = login;
+      it.type = type;
+      it.note = note;
+      it.changeDays = days;
+      if (changed) {
+        it.value = value;
+        it.lastChanged = todayISO();
+      }
+    } else {
+      vaultData.entries.push({
+        id: newId(), name: name, login: login, type: type, value: value,
+        note: note, changeDays: days, lastChanged: todayISO()
+      });
+    }
+    await persistVault();
+    closeForm();
+    render();
+  }
+
+  function askConfirm(title, text, onOk) {
+    confirmAction = onOk;
+    document.getElementById("confirmTitle").textContent = title;
+    document.getElementById("confirmText").textContent = text;
+    show("confirmOverlay");
+  }
+
+  function downloadJson(filename, data) {
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  function backupVault() {
+    const blob = storedBlob();
+    if (!blob) { setPageMsg("Chưa có kho để sao lưu."); return; }
+    downloadJson("luu-mat-khau_backup_" + backupDate() + ".json", blob);
+    setPageMsg("");
+  }
+
+  function startRestore() {
+    document.getElementById("importFile").value = "";
+    document.getElementById("importFile").click();
+  }
+
+  function importVaultFile(file) {
+    const reader = new FileReader();
+    reader.onload = function () {
+      let data;
+      try { data = JSON.parse(String(reader.result)); }
+      catch (e) {
+        restoreFail("File không dùng được.");
+        return;
+      }
+      if (data && data.app === "TKB_Apps") {
+        restoreFail("File này là bản sao lưu cả hub. Khôi phục ở trang chủ.");
+        return;
+      }
+      if (!validVaultBlob(data)) {
+        restoreFail("File không dùng được.");
+        return;
+      }
+      pendingRestore = data;
+      document.getElementById("fldRestoreMaster").value = "";
+      document.getElementById("restorePwErr").textContent = "";
+      show("restorePwOverlay");
+    };
+    reader.readAsText(file);
+  }
+
+  function restoreFail(msg) {
+    pendingRestore = null;
+    if (!document.getElementById("listView").classList.contains("hidden")) setPageMsg(msg);
+    else if (!document.getElementById("lockView").classList.contains("hidden")) {
+      document.getElementById("unlockErr").textContent = msg;
+    } else {
+      document.getElementById("setupErr").textContent = msg;
+    }
+  }
+
+  async function confirmRestorePassword() {
+    const err = document.getElementById("restorePwErr");
+    err.textContent = "";
+    const pw = document.getElementById("fldRestoreMaster").value;
+    if (!pendingRestore) return;
+    try {
+      await openWithMaster(pw, pendingRestore);
+    } catch (e) {
+      err.textContent = "Sai mật khẩu chủ hoặc file không dùng được.";
+      pendingRestore = null;
+      hide("restorePwOverlay");
+      restoreFail("Sai mật khẩu chủ hoặc file không dùng được.");
+      return;
+    }
+    hide("restorePwOverlay");
+    askConfirm("Khôi phục", "Thay toàn bộ kho hiện tại bằng file này?", async function () {
+      localStorage.setItem(STORE_KEY, JSON.stringify(pendingRestore));
+      pendingRestore = null;
+      lockVault();
+      try {
+        const opened = await openWithMaster(pw, storedBlob());
+        masterKey = opened.key;
+        vaultData = opened.data;
+        vaultSalt = storedBlob().salt;
+        showList();
+      } catch (e2) {
+        showLock();
+      }
+    });
+  }
+
+  async function createVault() {
+    const err = document.getElementById("setupErr");
+    err.textContent = "";
+    const master = document.getElementById("setupMaster").value;
+    const second = document.getElementById("setupSecond").value;
+    if (master.length < 8) { err.textContent = "Mật khẩu chủ phải có ít nhất 8 ký tự."; return; }
+    if (second.length < 8) { err.textContent = "Mật khẩu thứ hai phải có ít nhất 8 ký tự."; return; }
+    if (master === second) { err.textContent = "Hai mật khẩu phải khác nhau."; return; }
+    const salt = randomBytes(16);
+    masterKey = await deriveKey(master, salt, KDF_ITER);
+    vaultSalt = bytesToB64(salt);
+    const secondSalt = randomBytes(16);
+    const secondKey = await deriveKey(second, secondSalt, KDF_ITER);
+    const check = await encryptText(secondKey, CHECK_TEXT);
+    vaultData = {
+      secondSalt: bytesToB64(secondSalt),
+      secondIv: check.iv,
+      secondCheck: check.ciphertext,
+      entries: []
+    };
+    await persistVault();
+    document.getElementById("setupMaster").value = "";
+    document.getElementById("setupSecond").value = "";
+    showList();
+  }
+
+  async function unlockVault() {
+    const err = document.getElementById("unlockErr");
+    err.textContent = "";
+    const blob = storedBlob();
+    if (!blob) { showSetup(); return; }
+    try {
+      const opened = await openWithMaster(document.getElementById("unlockMaster").value, blob);
+      masterKey = opened.key;
+      vaultData = opened.data;
+      vaultSalt = blob.salt;
+      document.getElementById("unlockMaster").value = "";
+      showList();
+    } catch (e) {
+      masterKey = null;
+      vaultData = null;
+      err.textContent = "Sai mật khẩu chủ.";
+      hide("listView");
+    }
+  }
+
+  if (vaultExists()) showLock();
+  else showSetup();
+
+  document.getElementById("btnCreateVault").addEventListener("click", function () {
+    createVault().catch(function () {
+      document.getElementById("setupErr").textContent = "Không tạo được kho.";
+    });
+  });
+  document.getElementById("btnUnlock").addEventListener("click", function () {
+    unlockVault().catch(function () {
+      document.getElementById("unlockErr").textContent = "Sai mật khẩu chủ.";
+    });
+  });
+  document.getElementById("unlockMaster").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") document.getElementById("btnUnlock").click();
+  });
+  document.getElementById("btnAdd").addEventListener("click", function () { openForm(null); });
+  document.getElementById("btnSave").addEventListener("click", function () {
+    saveForm().catch(function () {
+      document.getElementById("formErr").textContent = "Không lưu được.";
+    });
+  });
+  document.getElementById("btnCancelForm").addEventListener("click", closeForm);
+  document.getElementById("fldType").addEventListener("change", function () { syncLenBounds(true); });
+  document.getElementById("btnSuggest").addEventListener("click", function () {
+    const type = document.getElementById("fldType").value;
+    let len = Number(document.getElementById("fldLen").value);
+    if (type === "passcode") {
+      if (!Number.isInteger(len) || len < 4 || len > 32) len = 6;
+      document.getElementById("fldValue").value = suggestPasscode(len);
+    } else {
+      if (!Number.isInteger(len) || len < 8 || len > 64) len = 16;
+      document.getElementById("fldValue").value = suggestPassword(len);
+    }
+    hideSecret();
+    document.getElementById("fldValue").type = "text";
+  });
+  document.getElementById("btnReveal").addEventListener("click", function () {
+    document.getElementById("fldSecond").value = "";
+    document.getElementById("secondErr").textContent = "";
+    show("secondOverlay");
+  });
+  document.getElementById("btnSecondOk").addEventListener("click", function () {
+    const pw = document.getElementById("fldSecond").value;
+    checkSecond(pw).then(function (ok) {
+      if (!ok) {
+        document.getElementById("secondErr").textContent = "Sai mật khẩu thứ hai.";
+        hideSecret();
+        return;
+      }
+      hide("secondOverlay");
+      revealSecret();
+    }).catch(function () {
+      document.getElementById("secondErr").textContent = "Sai mật khẩu thứ hai.";
+      hideSecret();
+    });
+  });
+  document.getElementById("btnSecondCancel").addEventListener("click", function () {
+    hide("secondOverlay");
+    hideSecret();
+  });
+  document.getElementById("btnCopy").addEventListener("click", function () {
+    if (!revealed) return;
+    const it = vaultData.entries.find(function (x) { return x.id === editingId; });
+    if (!it) return;
+    const text = it.value;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).catch(function () { fallbackCopy(text); });
+    } else fallbackCopy(text);
+  });
+  function fallbackCopy(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (e) { /* ignore */ }
+    document.body.removeChild(ta);
+  }
+  document.getElementById("btnDelete").addEventListener("click", function () {
+    askConfirm("Xóa mục", "Xóa mục này?", async function () {
+      vaultData.entries = vaultData.entries.filter(function (x) { return x.id !== editingId; });
+      await persistVault();
+      closeForm();
+      render();
+    });
+  });
+  document.getElementById("itemList").addEventListener("click", function (e) {
+    const card = e.target.closest(".item");
+    if (!card) return;
+    const it = vaultData.entries.find(function (x) { return x.id === card.getAttribute("data-id"); });
+    if (it) openForm(it);
+  });
+  document.getElementById("btnBackup").addEventListener("click", backupVault);
+  document.getElementById("btnRestore").addEventListener("click", startRestore);
+  document.getElementById("btnRestoreLocked").addEventListener("click", startRestore);
+  document.getElementById("btnRestoreUnlock").addEventListener("click", startRestore);
+  document.getElementById("importFile").addEventListener("change", function () {
+    if (this.files && this.files[0]) importVaultFile(this.files[0]);
+  });
+  document.getElementById("btnRestorePwOk").addEventListener("click", function () {
+    confirmRestorePassword();
+  });
+  document.getElementById("btnRestorePwCancel").addEventListener("click", function () {
+    pendingRestore = null;
+    hide("restorePwOverlay");
+  });
+  document.getElementById("btnLock").addEventListener("click", lockVault);
+  document.getElementById("btnConfirmOk").addEventListener("click", function () {
+    hide("confirmOverlay");
+    const fn = confirmAction; confirmAction = null;
+    if (fn) fn();
+  });
+  document.getElementById("btnConfirmCancel").addEventListener("click", function () {
+    confirmAction = null;
+    pendingRestore = null;
+    hide("confirmOverlay");
+  });
+  document.getElementById("btnRefresh").addEventListener("click", function () {
+    if (window.tkbHardRefresh) window.tkbHardRefresh();
+    else location.reload();
+  });
+  document.getElementById("btnCloseSource").addEventListener("click", function () { hide("sourceOverlay"); });
+  document.addEventListener("keydown", function (e) {
+    if (e.ctrlKey && e.altKey && (e.key === "t" || e.key === "T")) {
+      e.preventDefault();
+      const ov = document.getElementById("sourceOverlay");
+      if (ov.classList.contains("hidden")) {
+        const pre = document.getElementById("sourceView");
+        if (!pre.dataset.loaded) {
+          pre.textContent = document.documentElement.outerHTML;
+          pre.dataset.loaded = "1";
+        }
+        show("sourceOverlay");
+      } else hide("sourceOverlay");
+    }
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) hideSecret();
+  });
+})();
+</script>
+</body>
+</html>

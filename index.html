@@ -83,6 +83,13 @@
     font-size: 0.68rem; line-height: 1.35; white-space: pre-wrap; word-break: break-word;
   }
   .btn-close { background: #0ea5e9; margin-top: 12px; }
+  .card label { display: block; font-size: 0.85rem; font-weight: 700; margin: 8px 0 4px; }
+  .card input[type="password"] {
+    width: 100%; border: 1px solid #cbd5e1; border-radius: 10px;
+    height: 44px; padding: 0 10px; font-size: 1rem;
+  }
+  .err { color: #b91c1c; font-weight: 700; min-height: 1.2em; margin: 8px 0 0; }
+  .btn-primary { background: #0ea5e9; }
   .build-info {
     margin-top: 22px; font-size: 0.78rem; color: rgba(255,255,255,0.8); user-select: none;
   }
@@ -99,6 +106,7 @@
       <p class="sub">Chọn một app để mở.</p>
       <div class="app-list" id="appList">
         <a class="app-btn" id="btnChoThu" href="cho-thu/?v=14f3200">Các khoản chờ thu</a>
+        <a class="app-btn" id="btnLuuMatKhau" href="luu-mat-khau/?v=14f3200">Lưu mật khẩu</a>
       </div>
       <div class="backup-row">
         <button id="btnBackup" class="btn btn-backup" type="button">Backup</button>
@@ -117,6 +125,20 @@
       <div class="row-btns">
         <button id="btnConfirmOk" class="btn btn-danger" type="button">Đồng ý</button>
         <button id="btnConfirmCancel" class="btn" type="button">Hủy</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="vaultPwOverlay" class="overlay hidden">
+    <div class="card">
+      <h2>Mật khẩu chủ kho</h2>
+      <p>File có dữ liệu Lưu mật khẩu. Nhập mật khẩu chủ để khôi phục app này. App chờ thu đã được khôi phục nếu có trong file.</p>
+      <label for="fldVaultMaster">Mật khẩu chủ</label>
+      <input id="fldVaultMaster" type="password" autocomplete="off">
+      <p id="vaultPwErr" class="err"></p>
+      <div class="row-btns">
+        <button id="btnVaultPwOk" class="btn btn-primary" type="button">Khôi phục kho</button>
+        <button id="btnVaultPwCancel" class="btn" type="button">Bỏ qua kho</button>
       </div>
     </div>
   </div>
@@ -140,10 +162,18 @@
       storageKey: "tkb_cho_thu_v1",
       empty: { app: "cho-thu", version: 2, items: [] },
       valid: validChoThu
+    },
+    {
+      id: "luu-mat-khau",
+      name: "Lưu mật khẩu",
+      storageKey: "tkb_luu_mat_khau_v1",
+      empty: { app: "luu-mat-khau", version: 1, empty: true },
+      valid: validVault
     }
   ];
 
   let confirmAction = null;
+  let pendingVaultBlob = null;
 
   function pad(n) { return n < 10 ? "0" + n : String(n); }
   function backupDate() {
@@ -153,6 +183,13 @@
   function setPageMsg(t) { document.getElementById("pageMsg").textContent = t || ""; }
   function show(id) { document.getElementById(id).classList.remove("hidden"); }
   function hide(id) { document.getElementById(id).classList.add("hidden"); }
+
+  function validVault(data) {
+    if (!data || data.app !== "luu-mat-khau") return false;
+    if (data.empty) return true;
+    if (Array.isArray(data.entries) || data.value || data.master || data.password) return false;
+    return typeof data.salt === "string" && typeof data.iv === "string" && typeof data.ciphertext === "string";
+  }
 
   function validChoThu(data) {
     if (!data || data.app !== "cho-thu" || !Array.isArray(data.items)) return false;
@@ -231,13 +268,45 @@
         pending.push({ app: app, data: data.apps[app.id] });
       }
       askConfirm("Khôi phục", "Thay dữ liệu các app có trong file này?", function () {
+        pendingVaultBlob = null;
         pending.forEach(function (row) {
+          if (row.app.id === "luu-mat-khau") {
+            pendingVaultBlob = row.data;
+            return;
+          }
           localStorage.setItem(row.app.storageKey, JSON.stringify(row.data));
         });
         setPageMsg("");
+        if (pendingVaultBlob && !pendingVaultBlob.empty) {
+          document.getElementById("fldVaultMaster").value = "";
+          document.getElementById("vaultPwErr").textContent = "";
+          show("vaultPwOverlay");
+        } else if (pendingVaultBlob && pendingVaultBlob.empty) {
+          localStorage.removeItem("tkb_luu_mat_khau_v1");
+          pendingVaultBlob = null;
+        }
       });
     };
     reader.readAsText(file);
+  }
+
+  function b64ToBytes(s) {
+    const bin = atob(s);
+    const u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    return u8;
+  }
+  async function unlockVaultBlob(password, blob) {
+    const base = await crypto.subtle.importKey(
+      "raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]
+    );
+    const key = await crypto.subtle.deriveKey(
+      { name: "PBKDF2", salt: b64ToBytes(blob.salt), iterations: blob.iterations || 210000, hash: "SHA-256" },
+      base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]
+    );
+    await crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: b64ToBytes(blob.iv) }, key, b64ToBytes(blob.ciphertext)
+    );
   }
 
   function openSource() {
@@ -267,6 +336,24 @@
   document.getElementById("btnConfirmCancel").addEventListener("click", function () {
     confirmAction = null;
     hide("confirmOverlay");
+  });
+  document.getElementById("btnVaultPwOk").addEventListener("click", function () {
+    const blob = pendingVaultBlob;
+    const pw = document.getElementById("fldVaultMaster").value;
+    document.getElementById("vaultPwErr").textContent = "";
+    if (!blob) { hide("vaultPwOverlay"); return; }
+    unlockVaultBlob(pw, blob).then(function () {
+      localStorage.setItem("tkb_luu_mat_khau_v1", JSON.stringify(blob));
+      pendingVaultBlob = null;
+      hide("vaultPwOverlay");
+      setPageMsg("");
+    }).catch(function () {
+      document.getElementById("vaultPwErr").textContent = "Sai mật khẩu chủ. Kho mật khẩu không đổi.";
+    });
+  });
+  document.getElementById("btnVaultPwCancel").addEventListener("click", function () {
+    pendingVaultBlob = null;
+    hide("vaultPwOverlay");
   });
   document.getElementById("btnRefresh").addEventListener("click", function () {
     if (window.tkbHardRefresh) window.tkbHardRefresh();
