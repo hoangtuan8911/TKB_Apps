@@ -55,6 +55,16 @@
     cursor: pointer; text-decoration: none; color: #fff;
   }
   .app-btn { background: #0ea5e9; box-shadow: 0 2px 0 rgba(15, 23, 42, 0.2); }
+  .backup-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  .backup-row .btn { flex: 1 1 140px; padding: 14px 16px; font-size: 1rem; }
+  .btn { background: #64748b; }
+  .btn-backup { background: #0f766e; }
+  .btn-restore { background: #b45309; }
+  .msg { min-height: 1.2em; color: #fecaca; font-weight: 700; margin: 12px 0 0; }
+  .row-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .row-btns .btn { width: auto; flex: 1 1 120px; padding: 10px 12px; border-radius: 10px; font-size: 1rem; }
+  .btn-danger { background: #b91c1c; }
+  .hidden { display: none !important; }
   .overlay {
     position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
     display: flex; align-items: flex-start; justify-content: center;
@@ -87,10 +97,27 @@
   <div class="wrap">
     <div class="inner">
       <p class="sub">Chọn một app để mở.</p>
-      <div class="app-list">
+      <div class="app-list" id="appList">
         <a class="app-btn" id="btnChoThu" href="cho-thu/?v=9009fdf">Các khoản chờ thu</a>
       </div>
+      <div class="backup-row">
+        <button id="btnBackup" class="btn btn-backup" type="button">Backup</button>
+        <button id="btnRestore" class="btn btn-restore" type="button">Khôi phục</button>
+        <input id="restoreFile" type="file" accept="application/json,.json" class="hidden">
+      </div>
+      <p id="pageMsg" class="msg" role="status"></p>
       <div id="buildInfo" class="build-info">Cập nhật lúc 25/12/2026 09:36</div>
+    </div>
+  </div>
+
+  <div id="confirmOverlay" class="overlay hidden">
+    <div class="card">
+      <h2 id="confirmTitle">Xác nhận</h2>
+      <p id="confirmText"></p>
+      <div class="row-btns">
+        <button id="btnConfirmOk" class="btn btn-danger" type="button">Đồng ý</button>
+        <button id="btnConfirmCancel" class="btn" type="button">Hủy</button>
+      </div>
     </div>
   </div>
 
@@ -104,6 +131,115 @@
 
 <script>
 (function () {
+  // Thêm app lưu localStorage: thêm một dòng vào APPS, một nút trong #appList, và stamp_html trong workflow.
+  const HUB_ID = "TKB_Apps";
+  const APPS = [
+    {
+      id: "cho-thu",
+      name: "Các khoản chờ thu",
+      storageKey: "tkb_cho_thu_v1",
+      empty: { app: "cho-thu", version: 2, items: [] },
+      valid: validChoThu
+    }
+  ];
+
+  let confirmAction = null;
+
+  function pad(n) { return n < 10 ? "0" + n : String(n); }
+  function backupDate() {
+    const d = new Date();
+    return pad(d.getDate()) + pad(d.getMonth() + 1) + d.getFullYear();
+  }
+  function setPageMsg(t) { document.getElementById("pageMsg").textContent = t || ""; }
+  function show(id) { document.getElementById(id).classList.remove("hidden"); }
+  function hide(id) { document.getElementById(id).classList.add("hidden"); }
+
+  function validChoThu(data) {
+    if (!data || data.app !== "cho-thu" || !Array.isArray(data.items)) return false;
+    return data.items.every(function (it) {
+      if (!it || !it.id || typeof it.name !== "string" ||
+          !Number.isInteger(it.amount) || it.amount <= 0 || typeof it.dueDate !== "string") return false;
+      if (it.type === "loan") return typeof (it.borrower || it.payer) === "string";
+      return typeof it.payer === "string";
+    });
+  }
+
+  function readAppData(app) {
+    try {
+      const raw = localStorage.getItem(app.storageKey);
+      if (!raw) return JSON.parse(JSON.stringify(app.empty));
+      const data = JSON.parse(raw);
+      if (app.valid(data)) return data;
+    } catch (e) { /* dữ liệu hỏng thì sao lưu danh sách trống */ }
+    return JSON.parse(JSON.stringify(app.empty));
+  }
+
+  function downloadJson(filename, data) {
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  function backupHub() {
+    const apps = {};
+    APPS.forEach(function (app) { apps[app.id] = readAppData(app); });
+    downloadJson("TKB_Apps_backup_" + backupDate() + ".json", {
+      app: HUB_ID, version: 1, apps: apps
+    });
+    setPageMsg("");
+  }
+
+  function isHubFile(data) {
+    return !!(data && data.app === HUB_ID && data.apps && typeof data.apps === "object" && !Array.isArray(data.apps));
+  }
+
+  function askConfirm(title, text, onOk) {
+    confirmAction = onOk;
+    document.getElementById("confirmTitle").textContent = title;
+    document.getElementById("confirmText").textContent = text;
+    show("confirmOverlay");
+  }
+
+  function restoreHubFile(file) {
+    const reader = new FileReader();
+    reader.onload = function () {
+      let data;
+      try { data = JSON.parse(String(reader.result)); }
+      catch (e) {
+        setPageMsg("File không dùng được.");
+        return;
+      }
+      if (data && data.app && data.app !== HUB_ID) {
+        setPageMsg("File này chỉ khôi phục trong app. Mở app đó rồi chọn Khôi phục.");
+        return;
+      }
+      if (!isHubFile(data)) {
+        setPageMsg("File không dùng được.");
+        return;
+      }
+      const pending = [];
+      for (let i = 0; i < APPS.length; i++) {
+        const app = APPS[i];
+        if (!Object.prototype.hasOwnProperty.call(data.apps, app.id)) continue;
+        if (!app.valid(data.apps[app.id])) {
+          setPageMsg("File không dùng được.");
+          return;
+        }
+        pending.push({ app: app, data: data.apps[app.id] });
+      }
+      askConfirm("Khôi phục", "Thay dữ liệu các app có trong file này?", function () {
+        pending.forEach(function (row) {
+          localStorage.setItem(row.app.storageKey, JSON.stringify(row.data));
+        });
+        setPageMsg("");
+      });
+    };
+    reader.readAsText(file);
+  }
+
   function openSource() {
     const pre = document.getElementById("sourceView");
     if (!pre.dataset.loaded) {
@@ -115,6 +251,23 @@
   function closeSource() { document.getElementById("sourceOverlay").classList.add("hidden"); }
 
   document.getElementById("btnCloseSource").addEventListener("click", closeSource);
+  document.getElementById("btnBackup").addEventListener("click", backupHub);
+  document.getElementById("btnRestore").addEventListener("click", function () {
+    document.getElementById("restoreFile").value = "";
+    document.getElementById("restoreFile").click();
+  });
+  document.getElementById("restoreFile").addEventListener("change", function () {
+    if (this.files && this.files[0]) restoreHubFile(this.files[0]);
+  });
+  document.getElementById("btnConfirmOk").addEventListener("click", function () {
+    hide("confirmOverlay");
+    const fn = confirmAction; confirmAction = null;
+    if (fn) fn();
+  });
+  document.getElementById("btnConfirmCancel").addEventListener("click", function () {
+    confirmAction = null;
+    hide("confirmOverlay");
+  });
   document.getElementById("btnRefresh").addEventListener("click", function () {
     if (window.tkbHardRefresh) window.tkbHardRefresh();
     else location.reload();

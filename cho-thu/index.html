@@ -165,8 +165,8 @@
         <option value="collected">Đã thu</option>
       </select>
       <input id="searchInput" class="search" type="search" placeholder="Tìm tên khoản hoặc người trả">
-      <button id="btnExport" class="btn" type="button">Xuất</button>
-      <button id="btnImport" class="btn" type="button">Nhập</button>
+      <button id="btnExport" class="btn" type="button">Backup</button>
+      <button id="btnImport" class="btn" type="button">Khôi phục</button>
       <input id="importFile" type="file" accept="application/json,.json" class="hidden">
     </div>
     <p id="pageMsg" class="msg" role="status"></p>
@@ -812,16 +812,26 @@
     finish();
   }
 
-  function exportJson() {
-    const blob = new Blob([JSON.stringify({ app: APP_ID, version: 2, items: items }, null, 2)], { type: "application/json" });
+  function backupDate() {
+    const d = new Date();
+    return pad(d.getDate()) + pad(d.getMonth() + 1) + d.getFullYear();
+  }
+
+  function downloadJson(filename, data) {
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "cho-thu-backup.json";
+    a.download = filename;
     a.click();
     URL.revokeObjectURL(a.href);
   }
 
+  function exportJson() {
+    downloadJson("cho-thu_backup_" + backupDate() + ".json", { app: APP_ID, version: 2, items: items });
+  }
+
   function validBackup(data) {
+    // File trang chủ có app TKB_Apps, không nhận ở đây. File Xuất cũ vẫn có app cho-thu.
     if (!data || data.app !== APP_ID || !Array.isArray(data.items)) return false;
     return data.items.every(function (it) {
       if (!it || !it.id || typeof it.name !== "string" ||
@@ -856,10 +866,12 @@
         return;
       }
       if (!validBackup(data)) {
-        setPageMsg("File không dùng được.");
+        setPageMsg(data && data.app === "TKB_Apps"
+          ? "File này là bản sao lưu cả hub. Khôi phục ở trang chủ."
+          : "File không dùng được.");
         return;
       }
-      askConfirm("Nhập JSON", "Thay toàn bộ dữ liệu hiện tại bằng file này?", function () {
+      askConfirm("Khôi phục", "Thay toàn bộ dữ liệu hiện tại bằng file này?", function () {
         items = data.items.map(normalizeItem);
         saveItems();
         setPageMsg("");

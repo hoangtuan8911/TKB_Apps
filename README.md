@@ -1,6 +1,6 @@
 # TKB_Apps
 
-Hub các app dùng trên trình duyệt. Trang chủ là menu, mỗi app một nút. Hiện có một app: **Các khoản chờ thu**.
+Hub các app dùng trên trình duyệt. Trang chủ là menu, mỗi app một nút. Hiện có một app: **Các khoản chờ thu**. Dữ liệu nằm trên máy. Menu và từng app đều có **Backup** và **Khôi phục** bằng file JSON.
 
 ## Cách mở
 
@@ -17,7 +17,11 @@ Mọi trang có thanh trên cùng: nút ngôi nhà **⌂** về menu, tiêu đ�
 
 ### Menu (`index.html`)
 
-Thanh trên cùng có nút ngôi nhà, tiêu đề **TKB_Apps**, và nút **↻**. Bên dưới là nút **Các khoản chờ thu** và dòng **Cập nhật lúc**. Bấm nút app thì mở `cho-thu/`.
+Thanh trên cùng có nút ngôi nhà, tiêu đề **TKB_Apps**, và nút **↻**. Bên dưới là nút **Các khoản chờ thu**, hai nút **Backup** và **Khôi phục**, rồi dòng **Cập nhật lúc**. Bấm nút app thì mở `cho-thu/`.
+
+**Backup** trên menu tải file `TKB_Apps_backup_DDMMYYYY.json` (ngày trên máy, ví dụ `25122026`). File chứa dữ liệu mọi app đang có trong danh sách `APPS` ở cuối `index.html`. App chưa có dữ liệu thì vẫn được ghi danh sách trống.
+
+**Khôi phục** trên menu chỉ nhận file sao lưu cả hub. Chọn file xong, app hỏi xác nhận rồi ghi đè dữ liệu của từng app có trong file. File của riêng một app, hoặc file sai, thì báo lỗi và giữ nguyên dữ liệu.
 
 ### Các khoản chờ thu (`cho-thu/index.html`)
 
@@ -48,7 +52,8 @@ Ngày dự kiến thu luôn sửa tay được. Sửa khác ngày app vừa tín
 - Ba dòng tổng không có khung: **Đang chờ:**, **Quá hạn:**, **Đã thu trong tháng:**. Nhãn bên trái, số tiền bên phải, ba màu khác nhau.
 - Nút **+ Thêm** khác màu. Lọc bằng combobox Đang chờ / Quá hạn / Đã thu. Tìm theo tên khoản hoặc tên người trả / người mượn, không phân biệt hoa thường.
 - Xóa khoản: hỏi xác nhận.
-- Xuất JSON tải file sao lưu. Nhập JSON hỏi xác nhận rồi thay toàn bộ dữ liệu. File sai thì giữ dữ liệu cũ.
+- **Backup** tải file `cho-thu_backup_DDMMYYYY.json` chứa mọi khoản đang có trên máy này. Chưa có khoản thì file vẫn tải, danh sách trống.
+- **Khôi phục** chỉ nhận file của app này, kể cả file do nút **Xuất** bản trước tải về (`cho-thu-backup.json`, `app` là `cho-thu`). Hỏi xác nhận rồi thay toàn bộ dữ liệu. Hủy thì dữ liệu giữ nguyên. File sao lưu cả hub hoặc file sai thì báo lỗi và giữ dữ liệu cũ.
 - Khoản lưu từ bản cũ vẫn hiện. Mở sửa thì vào form mới, ô cũ điền sẵn, loại để trống cho đến khi chọn. Lưu lại thì phải đủ trường bắt buộc của loại đã chọn.
 - **Ctrl+Alt+T** mở popup xem mã nguồn.
 
@@ -66,7 +71,7 @@ TKB_Apps/
     └── update-build-info.yml
 ```
 
-Muốn đổi giao diện hoặc luật của app chờ thu: sửa `cho-thu/index.html`. Muốn thêm app mới: tạo thư mục mới có `index.html`, rồi thêm một nút vào `index.html` ở gốc. Nhớ gắn `cache-bust.js`, thanh trên cùng có nút ngôi nhà và nút ↻, và dòng Cập nhật lúc giống hai trang hiện có.
+Muốn đổi giao diện hoặc luật của app chờ thu: sửa `cho-thu/index.html`. Muốn thêm app mới: tạo thư mục mới có `index.html`, thêm một nút vào `#appList` trong `index.html` ở gốc, thêm một dòng vào mảng `APPS` cùng file nếu app lưu `localStorage`, và thêm file HTML đó vào `stamp_html` trong `.github/workflows/update-build-info.yml`. Nhớ gắn `cache-bust.js`, thanh trên cùng có nút ngôi nhà và nút ↻, và dòng Cập nhật lúc giống hai trang hiện có.
 
 ## Chỗ lưu dữ liệu
 
@@ -74,7 +79,9 @@ App chờ thu lưu trên trình duyệt, `localStorage`, khóa `tkb_cho_thu_v1`.
 
 Mỗi khoản gồm: `id`, `name`, `type`, `claimSub`, `claimSubOther`, `otherType`, `payer`, `borrower`, `expense`, `amount` (số cần thu), `spendDate`, `notifyDate`, `dueDate`, `note`, `collected`, `collectedDate`, `actualAmount`, `mismatchReason`, `parentId` (nếu là khoản phụ), `postponements` (lịch sử dời ngày). Khoản bản cũ có thể chưa có các trường loại.
 
-Sao lưu: nút **Xuất** tải file JSON. **Nhập** đọc lại file đó, kể cả file xuất từ bản cũ.
+Sao lưu từng app: trong Các khoản chờ thu, nút **Backup** tải JSON, nút **Khôi phục** đọc lại file đó. Sao lưu cả hub: trên menu, **Backup** đọc mọi khóa trong `APPS` và ghi vào một file; **Khôi phục** ghi đè từng khóa có trong file. Khôi phục luôn thay hết, không gộp với dữ liệu đang có. File từng app và file cả hub không dùng lẫn chỗ.
+
+Code sao lưu nằm cùng file HTML với giao diện. Trong `cho-thu/index.html`: `exportJson` đặt tên `cho-thu_backup_` cộng ngày, `validBackup` nhận file có `app` là `cho-thu` và mảng `items`, `importJsonFile` hỏi xác nhận rồi gọi `saveItems`. Trong `index.html`: mảng `APPS` giữ `id`, `storageKey`, dữ liệu trống, và hàm kiểm tra; `backupHub` đọc từng khóa; `restoreHubFile` từ chối file có `app` khác `TKB_Apps`, kiểm tra hết rồi mới hỏi xác nhận và `localStorage.setItem`.
 
 ## Lối viết code
 
