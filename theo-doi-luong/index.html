@@ -596,10 +596,12 @@
     return pick;
   }
   // Biểu năm tự tính = biểu tháng (bộ áp dụng tháng 12 năm đó) × 12.
+  function autoYearBrackets(year) {
+    return monthRule(year, 11).brackets.map(function (b) { return { upTo: b.upTo === null ? null : b.upTo * 12, rate: b.rate }; });
+  }
   function yearBrackets(year) {
     const yr = yearRule(year);
-    if (!yr.auto) return yr.brackets;
-    return monthRule(year, 11).brackets.map(function (b) { return { upTo: b.upTo === null ? null : b.upTo * 12, rate: b.rate }; });
+    return yr.auto ? autoYearBrackets(year) : yr.brackets;
   }
   // Thuế lũy tiến từng phần.
   function progressiveTax(base, brackets) {
@@ -1546,8 +1548,8 @@
         "<button type='button' class='btn' data-edit-year='" + idx + "'>Sửa</button></div>" +
         "<div class='rc-line'><span>Giảm trừ bản thân / tháng</span><span>" + formatMoney(r.self) + "</span></div>" +
         "<div class='rc-line'><span>Mỗi người phụ thuộc / tháng</span><span>" + formatMoney(r.dep) + "</span></div>" +
-        (r.auto ? "<div class='rc-line'><span><b>Biểu năm</b></span><span>= biểu tháng × 12</span></div>"
-          : "<div class='rc-line'><span><b>Biểu năm (nhập riêng)</b></span><span></span></div>" + bracketLines(r.brackets)) + "</div>";
+        "<div class='rc-line'><span><b>Biểu thuế năm</b></span><span class='hint'>" + (r.auto ? "tự tính từ biểu tháng × 12" : "nhập riêng") + "</span></div>" +
+        bracketLines(r.auto ? autoYearBrackets(r.year) : r.brackets) + "</div>";
     }).join("");
   }
 
@@ -1585,7 +1587,7 @@
       html += "<h3 class='set-h'>Biểu thuế cả năm</h3>" +
         "<label class='radio-line'><input type='radio' name='yearMode' value='auto'" + (d.auto ? " checked" : "") + "> Tự tính = biểu tháng × 12</label>" +
         "<label class='radio-line'><input type='radio' name='yearMode' value='custom'" + (d.auto ? "" : " checked") + "> Nhập riêng biểu năm</label>" +
-        (d.auto ? "" : bracketEditor(d.brackets));
+        (d.auto ? "<p class='hint'>Tự tính từ biểu tháng × 12:</p>" + bracketLines(autoYearBrackets(d.year || new Date().getFullYear())) : bracketEditor(d.brackets));
     }
     const body = document.getElementById("ruleBody");
     body.innerHTML = html;
