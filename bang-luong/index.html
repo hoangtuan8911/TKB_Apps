@@ -86,10 +86,36 @@
   table.pay .sticky-b { left: 34px; min-width: 148px; max-width: 168px; font-weight: 700; background: #fff; }
   table.pay th.sticky-a, table.pay th.sticky-b { z-index: 4; background: #ffedd5; }
   table.pay td.num, table.pay th.num { text-align: right; white-space: nowrap; min-width: 86px; }
-  table.pay input.cell {
+  table.pay button.cell {
     width: 100%; min-width: 78px; height: 32px; border: 1px solid #fdba74; border-radius: 6px;
     padding: 0 4px; font-size: 0.78rem; text-align: right; background: #fff7ed; color: var(--ink);
+    cursor: pointer;
   }
+  table.pay button.row-open {
+    border: none; background: transparent; color: inherit; font: inherit; font-weight: 700;
+    text-align: left; padding: 0; cursor: pointer; width: 100%;
+  }
+  .month-strip { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+  .month-chip {
+    min-width: 40px; height: 40px; border: none; border-radius: 10px;
+    background: #fdba74; color: #7c2d12; font-weight: 800; cursor: pointer;
+  }
+  .month-chip.confirmed { background: #86efac; color: #14532d; }
+  .month-chip.mismatch { background: #fca5a5; color: #7f1d1d; }
+  .edit-card { width: min(560px, 100%); max-height: 88vh; display: flex; flex-direction: column; }
+  .edit-scroll { overflow: auto; flex: 1 1 auto; min-height: 0; padding-right: 2px; }
+  .edit-field { border-bottom: 1px solid #e2e8f0; padding: 8px 0; }
+  .edit-field label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 4px; }
+  .edit-field input {
+    width: 100%; height: 44px; border: 1px solid var(--line); border-radius: 10px;
+    padding: 0 10px; font-size: 1rem; text-align: right;
+  }
+  .choice-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .choice-row .btn { flex: 1 1 140px; padding: 8px 10px; font-size: 0.85rem; }
+  .btn-apply { background: #0f766e; }
+  .btn-skip { background: #64748b; }
+  .calc-line { display: flex; justify-content: space-between; gap: 8px; font-size: 0.9rem; margin: 4px 0; }
+  .calc-line strong { font-weight: 800; }
   table.pay tr.calc td { background: #f8fafc; font-weight: 700; }
   table.pay tr.calc .sticky-b, table.pay tr.calc .sticky-a { background: #f8fafc; }
   table.pay tr.grp-taxable td.sticky-a { background: #dbeafe; }
@@ -168,6 +194,8 @@
       <div class="sum-card"><div class="lbl">Trung bình tháng sau thuế (VNĐ)</div><div class="val" id="sumAvg">0</div></div>
       <div class="sum-card"><div class="lbl">USD (trung bình tháng / 26000)</div><div class="val" id="sumUsd">0</div></div>
     </div>
+    <p class="hint">Chạm tháng hoặc tên dòng để mở cửa sổ nhập. Mỗi lần nhập chọn áp dụng tháng sau hoặc bỏ qua tháng sau.</p>
+    <div class="month-strip" id="monthStrip"></div>
     <div class="table-wrap">
       <table class="pay" id="payTable"></table>
     </div>
@@ -194,7 +222,7 @@
       </div>
       <p id="monthStatus" class="hint"></p>
       <div class="row-btns">
-        <button id="btnConfirmMonth" class="btn btn-ok" type="button">Xác nhận tháng</button>
+        <button id="btnConfirmMonth" class="btn btn-ok" type="button">Xác nhận nhanh</button>
       </div>
     </div>
     <div id="buildInfo" class="build-info">Cập nhật lúc 25/12/2026 20:01</div>
@@ -207,6 +235,16 @@
       <div class="row-btns">
         <button id="btnConfirmOk" class="btn btn-primary" type="button">Đồng ý</button>
         <button id="btnConfirmCancel" class="btn" type="button">Hủy</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="editOverlay" class="overlay hidden">
+    <div class="card edit-card">
+      <h2 id="editTitle">Nhập</h2>
+      <div id="editBody" class="edit-scroll"></div>
+      <div class="row-btns">
+        <button id="btnCloseEdit" class="btn btn-primary" type="button">Đóng</button>
       </div>
     </div>
   </div>
@@ -265,6 +303,7 @@
   let store = null;
   let confirmAction = null;
   let selectedMonth = 0;
+  let editMode = null;
 
   function pad(n) { return n < 10 ? "0" + n : String(n); }
   function backupDate() {
@@ -436,16 +475,74 @@
     return Number(t);
   }
 
-  function fillLaterMonths(monthIndex, key) {
-    if (FILL_FORWARD.indexOf(key) < 0) return;
+  function ensureSkipAsk(yearData) {
+    if (!yearData.skipAsk || typeof yearData.skipAsk !== "object") yearData.skipAsk = {};
+    return yearData.skipAsk;
+  }
+  function isSkipped(yearData, key, monthIndex) {
+    const skip = ensureSkipAsk(yearData)[key];
+    return !!(skip && skip[monthIndex]);
+  }
+  function markSkipLater(yearData, key, monthIndex) {
+    const skipAsk = ensureSkipAsk(yearData);
+    if (!Array.isArray(skipAsk[key])) skipAsk[key] = [];
+    for (let i = monthIndex + 1; i < 12; i++) skipAsk[key][i] = true;
+  }
+  function clearSkipFrom(yearData, key, monthIndex) {
+    const skipAsk = ensureSkipAsk(yearData);
+    if (!Array.isArray(skipAsk[key])) return;
+    for (let i = monthIndex; i < 12; i++) skipAsk[key][i] = false;
+  }
+  function applyLaterMonths(monthIndex, key) {
     const yearData = currentYearData();
     const val = yearData.months[monthIndex].v[key];
+    clearSkipFrom(yearData, key, monthIndex + 1);
     for (let i = monthIndex + 1; i < 12; i++) {
       if (yearData.months[i].v[key] !== val) {
         yearData.months[i].v[key] = val;
         clearConfirmIfNeeded(yearData.months[i]);
       }
     }
+  }
+  function skipLaterMonths(monthIndex, key) {
+    const yearData = currentYearData();
+    markSkipLater(yearData, key, monthIndex);
+    for (let i = monthIndex + 1; i < 12; i++) {
+      if (yearData.months[i].v[key] != null) {
+        yearData.months[i].v[key] = null;
+        clearConfirmIfNeeded(yearData.months[i]);
+      }
+    }
+  }
+  function formatMoneyTyping(raw) {
+    const s = String(raw || "");
+    const neg = s.trim().charAt(0) === "-";
+    let digits = s.replace(/[^\d]/g, "");
+    if (!digits) return neg ? "-" : "";
+    digits = digits.replace(/^0+(?=\d)/, "");
+    return (neg ? "-" : "") + digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+  function caretAfterDigits(formatted, digitCount) {
+    if (digitCount <= 0) return formatted.charAt(0) === "-" ? 1 : 0;
+    let seen = 0;
+    for (let i = 0; i < formatted.length; i++) {
+      if (/\d/.test(formatted.charAt(i))) {
+        seen += 1;
+        if (seen >= digitCount) return i + 1;
+      }
+    }
+    return formatted.length;
+  }
+  function bindLiveMoney(el) {
+    if (!el || el.dataset.liveBound) return;
+    el.dataset.liveBound = "1";
+    el.addEventListener("input", function () {
+      const caret = el.selectionStart || 0;
+      const digitsBefore = el.value.slice(0, caret).replace(/[^\d]/g, "").length;
+      el.value = formatMoneyTyping(el.value);
+      const pos = caretAfterDigits(el.value, digitsBefore);
+      try { el.setSelectionRange(pos, pos); } catch (e) { /* ignore */ }
+    });
   }
 
   function clearConfirmIfNeeded(month) {
@@ -546,12 +643,12 @@
 
     function inputRow(row, first) {
       const monthVals = yearData.months.map(function (m, i) {
-        return "<input class='cell' data-month='" + i + "' data-key='" + row.key + "' value='" +
-          formatInputValue(row, m.v[row.key]) + "' inputmode='numeric'>";
+        return "<button type='button' class='cell' data-month='" + i + "' data-key='" + row.key + "'>" +
+          formatInputValue(row, m.v[row.key]) + "</button>";
       });
       const total = row.kind === "count" ? String(totals.sumV[row.key]) : formatMoney(totals.sumV[row.key]);
       return "<tr class='grp-" + row.group + "'><td class='sticky-a'>" + (first ? row.groupLabel : "") +
-        "</td><td class='sticky-b'>" + row.label + "</td>" +
+        "</td><td class='sticky-b'><button type='button' class='row-open' data-key='" + row.key + "'>" + row.label + "</button></td>" +
         extraCells("", monthVals, total, total, "", "", "") + "</tr>";
     }
     function calcInsRow(label, key) {
@@ -582,6 +679,11 @@
     document.getElementById("sumRefund").textContent = formatMoney(totals.refund);
     document.getElementById("sumAvg").textContent = formatMoney(Math.round(totals.avgNet));
     document.getElementById("sumUsd").textContent = formatUsd(totals.avgNet / USD_RATE);
+
+    const strip = document.getElementById("monthStrip");
+    strip.innerHTML = yearData.months.map(function (m, i) {
+      return "<button type='button' class='month-chip " + monthHeadClass(m, monthCalcs[i]) + "' data-month='" + i + "'>" + (i + 1) + "</button>";
+    }).join("");
   }
 
   function renderMonthPanel() {
@@ -617,7 +719,7 @@
         diffEl.className = "diff-bad";
         statusEl.textContent = "Lệch " + formatMoney(diff) + ". Chưa xác nhận tháng cho đến khi số khớp hoặc sửa lại số liệu.";
         statusEl.className = "diff-bad";
-        btn.disabled = true;
+        btn.disabled = false;
         if (m.confirmed) m.confirmed = false;
       }
     }
@@ -877,41 +979,240 @@
     setPageMsg("");
   }
 
-  function onCellChange(input) {
+  function displayRows() {
+    const top = TOP_INPUTS.map(function (key) { return INPUTS.find(function (r) { return r.key === key; }); });
+    const rest = INPUTS.filter(function (r) { return TOP_INPUTS.indexOf(r.key) < 0; });
+    return top.concat(rest);
+  }
+
+  function choiceHtml(monthIndex, key) {
+    if (monthIndex >= 11) return "";
+    if (isSkipped(currentYearData(), key, monthIndex)) return "";
+    return "<div class='choice-row' data-month='" + monthIndex + "' data-key='" + key + "'>" +
+      "<button type='button' class='btn btn-apply' data-act='apply'>Áp dụng tháng sau</button>" +
+      "<button type='button' class='btn btn-skip' data-act='skip'>Bỏ qua tháng sau</button>" +
+      "</div>";
+  }
+
+  function openMonthEdit(monthIndex, focusKey) {
+    editMode = { type: "month", month: monthIndex, key: focusKey || null };
+    selectedMonth = monthIndex;
+    renderEdit();
+    show("editOverlay");
+  }
+  function openRowEdit(key) {
+    editMode = { type: "row", key: key };
+    renderEdit();
+    show("editOverlay");
+  }
+  function closeEdit() {
+    editMode = null;
+    hide("editOverlay");
+    render();
+  }
+
+  function renderEdit() {
+    if (!editMode) return;
+    const body = document.getElementById("editBody");
+    const yearData = currentYearData();
+    if (editMode.type === "month") {
+      const i = editMode.month;
+      const m = yearData.months[i];
+      const calc = calcFromValues(m.v, monthTax);
+      document.getElementById("editTitle").textContent = "Tháng " + (i + 1);
+      let html = "<div class='calc-line'><span>Thu nhập sau thuế</span><strong id='editNet'>" + formatMoney(calc.net) + "</strong></div>";
+      displayRows().forEach(function (row) {
+        html += "<div class='edit-field'><label>" + row.label + "</label>" +
+          "<input class='edit-input' data-month='" + i + "' data-key='" + row.key + "' inputmode='numeric' value='" +
+          formatInputValue(row, m.v[row.key]) + "'>" +
+          choiceHtml(i, row.key) + "</div>";
+      });
+      html += "<div class='edit-field'><label>Lương thực nhận</label>" +
+        "<input id='editActual' inputmode='numeric' value='" + (m.actual == null ? "" : formatMoney(m.actual)) + "'></div>";
+      html += "<div class='calc-line'><span>Chênh lệch</span><strong id='editDiff'>—</strong></div>";
+      html += "<p id='editStatus' class='hint'></p>";
+      html += "<button id='btnEditConfirm' class='btn btn-ok' type='button'>Xác nhận nhanh</button>";
+      body.innerHTML = html;
+      body.querySelectorAll(".edit-input").forEach(function (el) {
+        const row = INPUTS.find(function (r) { return r.key === el.getAttribute("data-key"); });
+        if (row.kind === "money") bindLiveMoney(el);
+      });
+      bindLiveMoney(document.getElementById("editActual"));
+      updateEditActual();
+      if (editMode.key) {
+        const focus = body.querySelector('.edit-input[data-key="' + editMode.key + '"]');
+        if (focus) focus.focus();
+      }
+    } else {
+      const row = INPUTS.find(function (r) { return r.key === editMode.key; });
+      document.getElementById("editTitle").textContent = row.label;
+      let html = "";
+      for (let i = 0; i < 12; i++) {
+        html += "<div class='edit-field'><label>Tháng " + (i + 1) + "</label>" +
+          "<input class='edit-input' data-month='" + i + "' data-key='" + row.key + "' inputmode='numeric' value='" +
+          formatInputValue(row, yearData.months[i].v[row.key]) + "'>" +
+          choiceHtml(i, row.key) + "</div>";
+      }
+      body.innerHTML = html;
+      body.querySelectorAll(".edit-input").forEach(function (el) {
+        if (row.kind === "money") bindLiveMoney(el);
+      });
+    }
+  }
+
+  function updateEditActual() {
+    const m = currentYearData().months[selectedMonth];
+    const calc = calcFromValues(m.v, monthTax);
+    const diffEl = document.getElementById("editDiff");
+    const statusEl = document.getElementById("editStatus");
+    const btn = document.getElementById("btnEditConfirm");
+    const netEl = document.getElementById("editNet");
+    if (netEl) netEl.textContent = formatMoney(calc.net);
+    if (!diffEl) return;
+    if (m.actual == null) {
+      diffEl.textContent = "—";
+      statusEl.textContent = "Chưa nhập lương thực nhận.";
+      btn.disabled = true;
+    } else if (m.actual === calc.net) {
+      diffEl.textContent = "0";
+      statusEl.textContent = m.confirmed ? "Tháng đã xác nhận." : "Khớp. Chạm Xác nhận nhanh.";
+      btn.disabled = m.confirmed;
+    } else {
+      const diff = m.actual - calc.net;
+      diffEl.textContent = formatMoney(diff);
+      statusEl.textContent = "Lệch " + formatMoney(diff) + ". Không xác nhận.";
+      btn.disabled = false;
+    }
+  }
+
+  function commitEditInput(input) {
     const monthIndex = Number(input.getAttribute("data-month"));
     const key = input.getAttribute("data-key");
     const row = INPUTS.find(function (r) { return r.key === key; });
     const parsed = row.kind === "count" ? parseCount(input.value) : parseMoney(input.value);
     if (parsed === undefined) {
       setPageMsg("Số không hợp lệ.");
-      render();
+      renderEdit();
       return;
     }
-    const month = currentYearData().months[monthIndex];
+    const yearData = currentYearData();
+    const month = yearData.months[monthIndex];
     if (month.v[key] !== parsed) {
       month.v[key] = parsed;
       clearConfirmIfNeeded(month);
+      clearSkipFrom(yearData, key, monthIndex);
     }
-    fillLaterMonths(monthIndex, key);
     saveStore();
     setPageMsg("");
     render();
-    const again = document.querySelector('input.cell[data-month="' + monthIndex + '"][data-key="' + key + '"]');
-    if (again) again.focus();
+    if (editMode && editMode.type === "month") updateEditActual();
+  }
+
+  function tryConfirmMonth() {
+    const month = currentYearData().months[selectedMonth];
+    const calc = calcFromValues(month.v, monthTax);
+    if (month.actual == null || month.actual !== calc.net) {
+      setPageMsg("Chưa khớp nên không xác nhận tháng.");
+      renderMonthPanel();
+      if (editMode) updateEditActual();
+      return;
+    }
+    month.confirmed = true;
+    saveStore();
+    setPageMsg("");
+    render();
+    if (editMode) renderEdit();
   }
 
   store = loadStore();
   saveStore();
   render();
 
-  document.getElementById("payTable").addEventListener("change", function (e) {
-    if (e.target && e.target.classList.contains("cell")) onCellChange(e.target);
-  });
-  document.getElementById("payTable").addEventListener("focusin", function (e) {
-    if (e.target && e.target.classList.contains("cell")) {
-      selectedMonth = Number(e.target.getAttribute("data-month"));
-      renderMonthPanel();
+  document.getElementById("payTable").addEventListener("click", function (e) {
+    const cell = e.target.closest("button.cell");
+    if (cell) {
+      openMonthEdit(Number(cell.getAttribute("data-month")), cell.getAttribute("data-key"));
+      return;
     }
+    const rowBtn = e.target.closest("button.row-open");
+    if (rowBtn) openRowEdit(rowBtn.getAttribute("data-key"));
+  });
+  document.getElementById("monthStrip").addEventListener("click", function (e) {
+    const chip = e.target.closest(".month-chip");
+    if (chip) openMonthEdit(Number(chip.getAttribute("data-month")));
+  });
+  document.getElementById("editBody").addEventListener("change", function (e) {
+    if (e.target && e.target.classList.contains("edit-input")) commitEditInput(e.target);
+    if (e.target && e.target.id === "editActual") {
+      const parsed = parseMoney(e.target.value);
+      if (parsed === undefined) {
+        setPageMsg("Số thực nhận không hợp lệ.");
+        renderEdit();
+        return;
+      }
+      const month = currentYearData().months[selectedMonth];
+      month.actual = parsed;
+      const calc = calcFromValues(month.v, monthTax);
+      if (month.confirmed && month.actual !== calc.net) month.confirmed = false;
+      saveStore();
+      setPageMsg("");
+      render();
+      renderEdit();
+    }
+  });
+  document.getElementById("editBody").addEventListener("input", function (e) {
+    if (e.target && e.target.id === "editActual") {
+      const parsed = parseMoney(e.target.value);
+      if (parsed === undefined) return;
+      currentYearData().months[selectedMonth].actual = parsed;
+      updateEditActual();
+    }
+  });
+  document.getElementById("editBody").addEventListener("pointerdown", function (e) {
+    const btn = e.target.closest("button[data-act]");
+    if (btn) e.preventDefault();
+  });
+  document.getElementById("editBody").addEventListener("click", function (e) {
+    const btn = e.target.closest("button[data-act]");
+    if (btn) {
+      const wrap = btn.closest(".choice-row");
+      const monthIndex = Number(wrap.getAttribute("data-month"));
+      const key = wrap.getAttribute("data-key");
+      const input = document.querySelector('#editBody .edit-input[data-month="' + monthIndex + '"][data-key="' + key + '"]');
+      if (input) {
+        const row = INPUTS.find(function (r) { return r.key === key; });
+        const parsed = row.kind === "count" ? parseCount(input.value) : parseMoney(input.value);
+        if (parsed === undefined) {
+          setPageMsg("Số không hợp lệ.");
+          return;
+        }
+        const month = currentYearData().months[monthIndex];
+        if (month.v[key] !== parsed) {
+          month.v[key] = parsed;
+          clearConfirmIfNeeded(month);
+        }
+      }
+      if (btn.getAttribute("data-act") === "apply") applyLaterMonths(monthIndex, key);
+      else skipLaterMonths(monthIndex, key);
+      saveStore();
+      render();
+      renderEdit();
+      return;
+    }
+    if (e.target && e.target.id === "btnEditConfirm") tryConfirmMonth();
+  });
+  document.getElementById("btnCloseEdit").addEventListener("click", closeEdit);
+  bindLiveMoney(document.getElementById("fldActual"));
+  document.getElementById("fldActual").addEventListener("input", function () {
+    const parsed = parseMoney(this.value);
+    if (parsed === undefined) return;
+    currentYearData().months[selectedMonth].actual = parsed;
+    const calc = calcFromValues(currentYearData().months[selectedMonth].v, monthTax);
+    const diffEl = document.getElementById("calcDiff");
+    if (parsed == null) return;
+    const diff = parsed - calc.net;
+    diffEl.textContent = formatMoney(diff);
+    diffEl.className = diff === 0 ? "diff-ok" : "diff-bad";
   });
   document.getElementById("yearSelect").addEventListener("change", function () {
     store.currentYear = Number(this.value);
@@ -949,19 +1250,7 @@
     setPageMsg("");
     render();
   });
-  document.getElementById("btnConfirmMonth").addEventListener("click", function () {
-    const month = currentYearData().months[selectedMonth];
-    const calc = calcFromValues(month.v, monthTax);
-    if (month.actual == null || month.actual !== calc.net) {
-      setPageMsg("Chưa khớp nên không xác nhận tháng.");
-      renderMonthPanel();
-      return;
-    }
-    month.confirmed = true;
-    saveStore();
-    setPageMsg("");
-    render();
-  });
+  document.getElementById("btnConfirmMonth").addEventListener("click", tryConfirmMonth);
   document.getElementById("btnExcel").addEventListener("click", exportExcel);
   document.getElementById("btnBackup").addEventListener("click", backupApp);
   document.getElementById("btnRestore").addEventListener("click", function () {

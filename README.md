@@ -91,9 +91,9 @@ Bảo hiểm tháng = 8% / 1.5% / 1% của **Lương**. Thu nhập phải đóng
 
 Thu nhập sau thuế = tổng thu nhập trước thuế − thuế − BHXH − BHYT − BHTN − điều chỉnh bảo hiểm − công đoàn − điều chỉnh công đoàn − ba dòng khấu trừ khác.
 
-**Người phụ thuộc** và **Giảm trừ gia cảnh** nằm trên cùng vùng nhập. **Lương**, **Phụ cấp xe**, **Giảm trừ gia cảnh** và **Người phụ thuộc** khi nhập hoặc sửa ở một tháng thì điền cùng giá trị cho mọi tháng sau đến tháng 12. Tháng trước giữ nguyên. Mọi ô đã điền vẫn sửa được. **Công đoàn** là số nhập tay, không có công thức phần trăm. Số tiền hiện dấu phẩy phần ngàn.
+**Người phụ thuộc** và **Giảm trừ gia cảnh** nằm trên cùng vùng nhập. Chạm một tháng hoặc tên dòng để mở cửa sổ nhập một tháng hoặc một dòng. Mỗi lần nhập chọn **Áp dụng tháng sau** hoặc **Bỏ qua tháng sau**. Áp dụng thì các tháng sau được điền cùng giá trị. Bỏ qua thì các tháng sau để trống và không hỏi lại giá trị đó. Tháng trước giữ nguyên. Ô đã điền vẫn sửa được bằng cách mở lại cửa sổ tháng. **Công đoàn** là số nhập tay, không có công thức phần trăm. Số tiền hiện dấu phẩy phần ngàn ngay khi đang gõ.
 
-Mỗi tháng có ô **Lương thực nhận**. Khớp với thu nhập sau thuế thì xác nhận được tháng. Lệch thì hiện chênh lệch và không xác nhận. Sửa tháng đã xác nhận thì hủy xác nhận.
+Mỗi tháng có ô **Lương thực nhận**. Nút **Xác nhận nhanh**: khớp với thu nhập sau thuế thì một lần chạm xác nhận tháng. Lệch thì hiện chênh lệch và không xác nhận. Sửa tháng đã xác nhận thì hủy xác nhận.
 
 **Xuất Excel** tải file `.xlsx`, tên sheet = năm lương + 1 (năm 2026 thì sheet `2027`). Cùng nhãn dòng, nhóm, tháng 1–12, tổng, công thức. **Backup** tải `bang-luong_backup_DDMMYYYY.json`. **Khôi phục** chỉ nhận file của app này.
 
