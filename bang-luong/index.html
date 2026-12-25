@@ -87,9 +87,12 @@
   table.pay th.sticky-a, table.pay th.sticky-b { z-index: 4; background: #ffedd5; }
   table.pay td.num, table.pay th.num { text-align: right; white-space: nowrap; min-width: 86px; }
   table.pay button.cell {
-    width: 100%; min-width: 78px; height: 32px; border: 1px solid #fdba74; border-radius: 6px;
-    padding: 0 4px; font-size: 0.78rem; text-align: right; background: #fff7ed; color: var(--ink);
+    width: 100%; min-width: 78px; height: 32px; border: 1px solid #e2e8f0; border-radius: 6px;
+    padding: 0 4px; font-size: 0.78rem; text-align: right; background: #fff; color: var(--ink);
     cursor: pointer;
+  }
+  table.pay button.cell.filled {
+    background: #bbf7d0; border-color: #16a34a; font-weight: 800; color: #14532d;
   }
   table.pay button.row-open {
     border: none; background: transparent; color: inherit; font: inherit; font-weight: 700;
@@ -108,8 +111,12 @@
   .edit-field label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 4px; }
   .edit-field input {
     width: 100%; height: 44px; border: 1px solid var(--line); border-radius: 10px;
-    padding: 0 10px; font-size: 1rem; text-align: right;
+    padding: 0 10px; font-size: 1rem; text-align: right; background: #fff;
   }
+  .edit-field input.filled {
+    background: #bbf7d0; border-color: #16a34a; font-weight: 800; color: #14532d;
+  }
+  .saved-note { font-size: 0.78rem; color: #047857; font-weight: 700; margin-top: 3px; }
   .choice-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
   .choice-row .btn { flex: 1 1 140px; padding: 8px 10px; font-size: 0.85rem; }
   .btn-apply { background: #0f766e; }
@@ -643,8 +650,9 @@
 
     function inputRow(row, first) {
       const monthVals = yearData.months.map(function (m, i) {
-        return "<button type='button' class='cell' data-month='" + i + "' data-key='" + row.key + "'>" +
-          formatInputValue(row, m.v[row.key]) + "</button>";
+        const shown = formatInputValue(row, m.v[row.key]);
+        return "<button type='button' class='cell" + (m.v[row.key] != null ? " filled" : "") + "' data-month='" + i + "' data-key='" + row.key + "'>" +
+          shown + "</button>";
       });
       const total = row.kind === "count" ? String(totals.sumV[row.key]) : formatMoney(totals.sumV[row.key]);
       return "<tr class='grp-" + row.group + "'><td class='sticky-a'>" + (first ? row.groupLabel : "") +
@@ -1005,7 +1013,24 @@
     renderEdit();
     show("editOverlay");
   }
+  function commitOpenEdits() {
+    document.querySelectorAll("#editBody .edit-input").forEach(function (input) {
+      commitEditInput(input, true);
+    });
+    const actual = document.getElementById("editActual");
+    if (actual) {
+      const parsed = parseMoney(actual.value);
+      if (parsed !== undefined) {
+        const month = currentYearData().months[selectedMonth];
+        month.actual = parsed;
+        const calc = calcFromValues(month.v, monthTax);
+        if (month.confirmed && month.actual !== calc.net) month.confirmed = false;
+        saveStore();
+      }
+    }
+  }
   function closeEdit() {
+    commitOpenEdits();
     editMode = null;
     hide("editOverlay");
     render();
@@ -1022,9 +1047,11 @@
       document.getElementById("editTitle").textContent = "Tháng " + (i + 1);
       let html = "<div class='calc-line'><span>Thu nhập sau thuế</span><strong id='editNet'>" + formatMoney(calc.net) + "</strong></div>";
       displayRows().forEach(function (row) {
+        const saved = formatInputValue(row, m.v[row.key]);
         html += "<div class='edit-field'><label>" + row.label + "</label>" +
-          "<input class='edit-input' data-month='" + i + "' data-key='" + row.key + "' inputmode='numeric' value='" +
-          formatInputValue(row, m.v[row.key]) + "'>" +
+          "<input class='edit-input" + (m.v[row.key] != null ? " filled" : "") + "' data-month='" + i + "' data-key='" + row.key + "' inputmode='numeric' value='" +
+          saved + "'>" +
+          (saved ? "<div class='saved-note'>Đã lưu: " + saved + "</div>" : "") +
           choiceHtml(i, row.key) + "</div>";
       });
       html += "<div class='edit-field'><label>Lương thực nhận</label>" +
@@ -1048,9 +1075,11 @@
       document.getElementById("editTitle").textContent = row.label;
       let html = "";
       for (let i = 0; i < 12; i++) {
+        const saved = formatInputValue(row, yearData.months[i].v[row.key]);
         html += "<div class='edit-field'><label>Tháng " + (i + 1) + "</label>" +
-          "<input class='edit-input' data-month='" + i + "' data-key='" + row.key + "' inputmode='numeric' value='" +
-          formatInputValue(row, yearData.months[i].v[row.key]) + "'>" +
+          "<input class='edit-input" + (yearData.months[i].v[row.key] != null ? " filled" : "") + "' data-month='" + i + "' data-key='" + row.key + "' inputmode='numeric' value='" +
+          saved + "'>" +
+          (saved ? "<div class='saved-note'>Đã lưu: " + saved + "</div>" : "") +
           choiceHtml(i, row.key) + "</div>";
       }
       body.innerHTML = html;
@@ -1085,14 +1114,17 @@
     }
   }
 
-  function commitEditInput(input) {
+  function commitEditInput(input, quiet) {
     const monthIndex = Number(input.getAttribute("data-month"));
     const key = input.getAttribute("data-key");
     const row = INPUTS.find(function (r) { return r.key === key; });
+    if (!row) return;
     const parsed = row.kind === "count" ? parseCount(input.value) : parseMoney(input.value);
     if (parsed === undefined) {
-      setPageMsg("Số không hợp lệ.");
-      renderEdit();
+      if (!quiet) {
+        setPageMsg("Số không hợp lệ.");
+        renderEdit();
+      }
       return;
     }
     const yearData = currentYearData();
@@ -1102,8 +1134,9 @@
       clearConfirmIfNeeded(month);
       clearSkipFrom(yearData, key, monthIndex);
     }
+    input.classList.toggle("filled", parsed != null);
     saveStore();
-    setPageMsg("");
+    if (!quiet) setPageMsg("");
     render();
     if (editMode && editMode.type === "month") updateEditActual();
   }
@@ -1161,6 +1194,10 @@
     }
   });
   document.getElementById("editBody").addEventListener("input", function (e) {
+    if (e.target && e.target.classList.contains("edit-input")) {
+      commitEditInput(e.target, true);
+      return;
+    }
     if (e.target && e.target.id === "editActual") {
       const parsed = parseMoney(e.target.value);
       if (parsed === undefined) return;

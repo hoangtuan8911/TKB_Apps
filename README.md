@@ -93,6 +93,8 @@ Thu nhập sau thuế = tổng thu nhập trước thuế − thuế − BHXH �
 
 **Người phụ thuộc** và **Giảm trừ gia cảnh** nằm trên cùng vùng nhập. Chạm một tháng hoặc tên dòng để mở cửa sổ nhập một tháng hoặc một dòng. Mỗi lần nhập chọn **Áp dụng tháng sau** hoặc **Bỏ qua tháng sau**. Áp dụng thì các tháng sau được điền cùng giá trị. Bỏ qua thì các tháng sau để trống và không hỏi lại giá trị đó. Tháng trước giữ nguyên. Ô đã điền vẫn sửa được bằng cách mở lại cửa sổ tháng. **Công đoàn** là số nhập tay, không có công thức phần trăm. Số tiền hiện dấu phẩy phần ngàn ngay khi đang gõ.
 
+Ô đã lưu có nền xanh; ô trống để nền trắng. Đóng cửa sổ nhập thì giá trị đang gõ được lưu. **Bảo hiểm cho người thân** cộng vào thu nhập chịu thuế. **Khấu trừ bảo hiểm cho người thân** trừ vào thu nhập sau thuế.
+
 Mỗi tháng có ô **Lương thực nhận**. Nút **Xác nhận nhanh**: khớp với thu nhập sau thuế thì một lần chạm xác nhận tháng. Lệch thì hiện chênh lệch và không xác nhận. Sửa tháng đã xác nhận thì hủy xác nhận.
 
 **Xuất Excel** tải file `.xlsx`, tên sheet = năm lương + 1 (năm 2026 thì sheet `2027`). Cùng nhãn dòng, nhóm, tháng 1–12, tổng, công thức. **Backup** tải `bang-luong_backup_DDMMYYYY.json`. **Khôi phục** chỉ nhận file của app này.
