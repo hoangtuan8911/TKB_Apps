@@ -75,6 +75,8 @@
   }
   .sum-card .lbl { font-size: 0.78rem; font-weight: 700; color: var(--muted); }
   .sum-card .val { font-size: 1.05rem; font-weight: 800; }
+  .sum-card .usd { margin-top: 2px; font-size: 0.92rem; font-weight: 800; color: #1d4ed8; }
+  .summary-toggle { margin: 0 0 10px; }
   .sum-card.net .val { color: var(--ok); }
   .sum-card.tax .val { color: var(--tax); }
   .sum-card.refund .val { color: var(--accent); }
@@ -220,14 +222,14 @@
     </div>
     <p class="hint" id="sheetHint"></p>
     <p id="pageMsg" class="msg" role="status"></p>
-    <div class="summary">
+    <button id="btnToggleSummary" class="btn btn-primary summary-toggle" type="button" aria-expanded="false" aria-controls="yearSummary">Hiện tổng năm</button>
+    <div id="yearSummary" class="summary hidden">
       <div class="sum-card"><div class="lbl">Tổng thu nhập trước thuế cả năm</div><div class="val" id="sumPretax">0</div></div>
       <div class="sum-card tax"><div class="lbl">Thuế TNCN theo năm</div><div class="val" id="sumTax">0</div></div>
       <div class="sum-card net"><div class="lbl">Tổng thu nhập sau thuế cả năm</div><div class="val" id="sumNet">0</div></div>
       <div class="sum-card refund"><div class="lbl">Refund thuế</div><div class="val" id="sumRefund">0</div></div>
-      <div class="sum-card"><div class="lbl">Trung bình tháng trước thuế (VNĐ)</div><div class="val" id="sumAvgPretax">0</div></div>
-      <div class="sum-card"><div class="lbl">Trung bình tháng sau thuế (VNĐ)</div><div class="val" id="sumAvg">0</div></div>
-      <div class="sum-card"><div class="lbl" id="sumUsdLabel">USD (trung bình tháng sau thuế / 26000)</div><div class="val" id="sumUsd">0</div></div>
+      <div class="sum-card"><div class="lbl">Trung bình tháng trước thuế</div><div class="val" id="sumAvgPretax">0</div><div class="usd" id="sumAvgPretaxUsd">0.00 USD</div></div>
+      <div class="sum-card"><div class="lbl">Trung bình tháng sau thuế</div><div class="val" id="sumAvg">0</div><div class="usd" id="sumAvgUsd">0.00 USD</div></div>
     </div>
     <p class="hint">Chạm tháng để mở bảng nhập. Ô đang đóng; chạm ô để nhập. Lưu xong ô đóng lại. Mục cuối là xác nhận thu nhập sau thuế tính được.</p>
     <div class="legend">
@@ -714,12 +716,10 @@
     document.getElementById("sumTax").textContent = formatMoney(totals.yearCalc.tax);
     document.getElementById("sumNet").textContent = formatMoney(totals.yearNet);
     document.getElementById("sumRefund").textContent = formatMoney(totals.refund);
-    document.getElementById("sumAvgPretax").textContent = formatMoney(Math.round(totals.avgPretax));
-    document.getElementById("sumAvg").textContent = formatMoney(Math.round(totals.avgNet));
-    const shownRate = currentUsdRate();
-    document.getElementById("sumUsdLabel").textContent = "USD (trung bình tháng sau thuế / " +
-      (Number.isInteger(shownRate) ? formatMoney(shownRate) : String(shownRate)) + ")";
-    document.getElementById("sumUsd").textContent = formatUsd(totals.avgNet / currentUsdRate());
+    document.getElementById("sumAvgPretax").textContent = formatMoney(Math.round(totals.avgPretax)) + " VNĐ";
+    document.getElementById("sumAvg").textContent = formatMoney(Math.round(totals.avgNet)) + " VNĐ";
+    document.getElementById("sumAvgPretaxUsd").textContent = formatUsd(totals.avgPretax / currentUsdRate()) + " USD";
+    document.getElementById("sumAvgUsd").textContent = formatUsd(totals.avgNet / currentUsdRate()) + " USD";
     const rateInput = document.getElementById("fldRate");
     if (document.activeElement !== rateInput) {
       const rate = currentUsdRate();
@@ -1255,6 +1255,13 @@
       selectedMonth = 0;
       render();
     });
+  });
+  document.getElementById("btnToggleSummary").addEventListener("click", function () {
+    const box = document.getElementById("yearSummary");
+    const open = box.classList.contains("hidden");
+    box.classList.toggle("hidden", !open);
+    this.setAttribute("aria-expanded", open ? "true" : "false");
+    this.textContent = open ? "Ẩn tổng năm" : "Hiện tổng năm";
   });
   document.getElementById("btnSaveRate").addEventListener("click", function () {
     const parsed = parseRate(document.getElementById("fldRate").value);
