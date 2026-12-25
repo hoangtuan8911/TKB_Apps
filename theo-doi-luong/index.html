@@ -781,6 +781,29 @@
     }
     return formatted.length;
   }
+  // Số có phần thập phân (vd tỷ giá 26,000.5): chèn dấu phẩy phần nghìn vào phần nguyên khi gõ, giữ một dấu chấm.
+  function formatDecimalTyping(raw) {
+    const s = String(raw || "").replace(/[^\d.]/g, "");
+    const dot = s.indexOf(".");
+    let intPart = (dot < 0 ? s : s.slice(0, dot)).replace(/^0+(?=\d)/, "");
+    const dec = dot < 0 ? null : s.slice(dot + 1).replace(/\./g, "");
+    intPart = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return dec === null ? intPart : (intPart || "0") + "." + dec;
+  }
+  function bindLiveDecimal(el) {
+    el.addEventListener("input", function () {
+      const caret = el.selectionStart || 0;
+      const before = el.value.slice(0, caret).replace(/[^\d.]/g, "").length;
+      el.value = formatDecimalTyping(el.value);
+      let pos = el.value.length;
+      for (let i = 0, seen = 0; i < el.value.length; i++) {
+        if (/[\d.]/.test(el.value.charAt(i))) seen += 1;
+        if (seen >= before) { pos = i + 1; break; }
+      }
+      if (before === 0) pos = 0;
+      try { el.setSelectionRange(pos, pos); } catch (e) { /* ignore */ }
+    });
+  }
   function bindLiveMoney(el) {
     if (!el || el.dataset.liveBound) return;
     el.dataset.liveBound = "1";
@@ -943,7 +966,7 @@
     const rateInput = document.getElementById("fldRate");
     if (document.activeElement !== rateInput) {
       const rate = currentUsdRate();
-      rateInput.value = Number.isInteger(rate) ? formatMoney(rate) : String(rate);
+      rateInput.value = formatDecimalTyping(String(rate));
     }
 
     const strip = document.getElementById("monthStrip");
@@ -1983,6 +2006,7 @@
     if (editMode) renderEdit();
   }
 
+  bindLiveDecimal(document.getElementById("fldRate"));
   store = loadStore();
   recheckConfirmed();
   saveStore();
