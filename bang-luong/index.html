@@ -226,7 +226,8 @@
   const START_YEAR = 2026;
   const USD_RATE = 26000;
   const DEPENDENT_UNIT = 6200000;
-  const STABLE = ["luong", "phuCapXe", "giamTruGiaCanh", "nguoiPhuThuoc", "congDoan"];
+  const FILL_FORWARD = ["luong", "phuCapXe", "giamTruGiaCanh", "nguoiPhuThuoc"];
+  const TOP_INPUTS = ["nguoiPhuThuoc", "giamTruGiaCanh"];
 
   const INPUTS = [
     { key: "luong", label: "Lương", group: "taxable", groupLabel: "Thu nhập chịu thuế", kind: "money" },
@@ -435,25 +436,16 @@
     return Number(t);
   }
 
-  function monthIsEmpty(m) {
-    if (m.actual != null || m.confirmed) return false;
-    return INPUTS.every(function (r) { return m.v[r.key] == null; });
-  }
-
-  function copyStableToNext(monthIndex) {
+  function fillLaterMonths(monthIndex, key) {
+    if (FILL_FORWARD.indexOf(key) < 0) return;
     const yearData = currentYearData();
-    if (monthIndex >= 11) return;
-    const src = yearData.months[monthIndex];
-    const dst = yearData.months[monthIndex + 1];
-    if (!monthIsEmpty(dst)) return;
-    let copied = false;
-    STABLE.forEach(function (k) {
-      if (src.v[k] != null) {
-        dst.v[k] = src.v[k];
-        copied = true;
+    const val = yearData.months[monthIndex].v[key];
+    for (let i = monthIndex + 1; i < 12; i++) {
+      if (yearData.months[i].v[key] !== val) {
+        yearData.months[i].v[key] = val;
+        clearConfirmIfNeeded(yearData.months[i]);
       }
-    });
-    return copied;
+    }
   }
 
   function clearConfirmIfNeeded(month) {
@@ -569,13 +561,17 @@
         extraCells("", monthVals, total, total, "", "", "") + "</tr>";
     }
 
+    TOP_INPUTS.forEach(function (key, i) {
+      const row = INPUTS.find(function (r) { return r.key === key; });
+      html += inputRow(Object.assign({}, row, { groupLabel: i === 0 ? "Giảm trừ" : "" }), i === 0);
+    });
     INPUTS.filter(function (r) { return r.group === "taxable"; }).forEach(function (r, i) { html += inputRow(r, i === 0); });
     INPUTS.filter(function (r) { return r.group === "nontax"; }).forEach(function (r, i) { html += inputRow(r, i === 0); });
     html += "<tr class='grp-deduct'><td class='sticky-a'>Khấu trừ cá nhân</td><td class='sticky-b'></td>" + extraCells("", ["","","","","","","","","","","",""], "", "", "", "", "") + "</tr>";
     html += calcInsRow("Bảo hiểm xã hội (8%)", "bhxh");
     html += calcInsRow("Bảo hiểm y tế (1.5%)", "bhyt");
     html += calcInsRow("Bảo hiểm thất nghiệp (1%)", "bhtn");
-    INPUTS.filter(function (r) { return r.group === "deduct"; }).forEach(function (r) { html += inputRow(r, false); });
+    INPUTS.filter(function (r) { return r.group === "deduct" && TOP_INPUTS.indexOf(r.key) < 0; }).forEach(function (r) { html += inputRow(r, false); });
     INPUTS.filter(function (r) { return r.group === "other"; }).forEach(function (r, i) { html += inputRow(r, i === 0); });
     html += "</tbody>";
     document.getElementById("payTable").innerHTML = html;
@@ -896,7 +892,7 @@
       month.v[key] = parsed;
       clearConfirmIfNeeded(month);
     }
-    copyStableToNext(monthIndex);
+    fillLaterMonths(monthIndex, key);
     saveStore();
     setPageMsg("");
     render();
