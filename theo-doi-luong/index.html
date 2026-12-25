@@ -149,6 +149,14 @@
     font: inherit; font-size: 0.82rem; color: #64748b; text-align: left; cursor: pointer;
   }
   .thin-row b { font-size: 1.1rem; color: #1d4ed8; }
+  .pw-input { width: 100%; height: 44px; border: 1px solid var(--line); border-radius: 10px; padding: 0 10px; font-size: 1rem; }
+  #pdfBody h3 { font-size: 0.95rem; margin: 12px 0 6px; }
+  .pdf-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  .pdf-table th, .pdf-table td { border-bottom: 1px solid #e2e8f0; padding: 5px 4px; text-align: left; }
+  .pdf-table td.num, .pdf-table th.num { text-align: right; white-space: nowrap; }
+  .pdf-table tr.ok td { background: #dcfce7; }
+  .pdf-table tr.bad td { background: #fecaca; color: #7f1d1d; font-weight: 800; }
+  .pdf-warn { background: #fef3c7; border: 1px solid #f59e0b; border-radius: 10px; padding: 8px 10px; margin-top: 10px; font-size: 0.88rem; }
   .guide-card ol { margin: 0; padding-left: 20px; }
   .guide-card li { margin-bottom: 6px; }
   .edit-confirm { margin-top: 10px; padding-top: 8px; border-top: 2px solid #cbd5e1; }
@@ -224,6 +232,8 @@
       <label for="yearSelect">Năm lương</label>
       <select id="yearSelect" class="year-select"></select>
       <button id="btnGuide" class="btn btn-ok" type="button">Hướng dẫn</button>
+      <button id="btnPdf" class="btn btn-primary" type="button">Nhập từ PDF</button>
+      <input id="pdfFile" type="file" accept="application/pdf,.pdf" class="hidden">
       <button id="btnNewYear" class="btn btn-primary" type="button">Tạo năm sau</button>
       <button id="btnExcel" class="btn" type="button">Xuất Excel</button>
       <button id="btnBackup" class="btn btn-backup" type="button">Backup</button>
@@ -289,6 +299,30 @@
     </div>
   </div>
 
+  <div id="pdfPwOverlay" class="overlay hidden">
+    <div class="card">
+      <h2>Mật khẩu file PDF</h2>
+      <p class="hint">Mật khẩu chỉ dùng để mở file lần này. App không lưu mật khẩu.</p>
+      <input id="fldPdfPw" class="pw-input" type="password" autocomplete="off">
+      <p id="pdfPwErr" class="msg"></p>
+      <div class="row-btns">
+        <button id="btnPdfPwOk" class="btn btn-primary" type="button">Mở file</button>
+        <button id="btnPdfPwCancel" class="btn" type="button">Hủy</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="pdfOverlay" class="overlay hidden">
+    <div class="card">
+      <h2 id="pdfTitle">Xem trước</h2>
+      <div id="pdfBody"></div>
+      <div class="row-btns">
+        <button id="btnPdfApply" class="btn btn-ok" type="button">Điền vào app</button>
+        <button id="btnPdfCancel" class="btn" type="button">Hủy</button>
+      </div>
+    </div>
+  </div>
+
   <div id="guideOverlay" class="overlay hidden">
     <div class="card guide-card">
       <h2>Hướng dẫn</h2>
@@ -300,6 +334,7 @@
         <li><b>Chép tháng trước</b> điền Lương, Phụ cấp xe, Giảm trừ gia cảnh, Người phụ thuộc từ tháng trước vào ô còn trống.</li>
         <li><b>↓ Các tháng sau</b> chép số ở ô đang chọn sang mọi tháng sau.</li>
         <li>Cuối phiếu tháng là thu nhập sau thuế tính được. Đúng thì chạm <b>Xác nhận nhanh</b>. Tháng đã xác nhận có số tháng màu xanh lá; số lệch màu đỏ.</li>
+        <li><b>Nhập từ PDF</b>: chọn file phiếu lương PDF, gõ mật khẩu file (app hỏi mỗi lần, không lưu). App đọc chữ ngay trên máy, hiện bảng xem trước và phần so với tổng trên phiếu. Chạm <b>Điền vào app</b> thì số trên phiếu thay số đang có của tháng đó. Dòng nào trên phiếu chưa khớp dòng trong app thì app liệt kê ra, không điền.</li>
         <li>Dữ liệu lưu trên máy này, riêng với app Bảng lương. Backup thường xuyên để không mất.</li>
       </ol>
       <div class="row-btns"><button id="btnCloseGuide" class="btn btn-primary" type="button">Đóng</button></div>
@@ -1105,6 +1140,230 @@
     if (focusEl) focusEl.focus();
   }
 
+  // --- Nhập từ phiếu lương PDF (đọc ngay trên máy bằng pdf.js, mật khẩu hỏi mỗi lần, không lưu) ---
+  // Nhãn trên phiếu đã chuẩn hóa (normLabel) → dòng trong app. Nhãn có số mà không có ở đây thì báo "chưa khớp".
+  const PDF_MAP = {
+    "number of dependents": "nguoiPhuThuoc",
+    "paid gross salary": "luong",
+    "paid gross salary adjustment": "dieuChinhLuong",
+    "gross commission": "commission",
+    "paid gross gasoline allowance": "phuCapXe",
+    "gross gasoline allowance adjustment": "dieuChinhPhuCapXe",
+    "paid gross parking allowance": "dauXe",
+    "gross parking allowance adjustment": "dieuChinhDauXe",
+    "gross taxable ot payment": "otChiuThue",
+    "gross dependent's healthcare insurance just pit": "baoHiemNguoiThan",
+    "other taxable allowance": "thuNhapChiuThueKhac",
+    "job allowance": "phuCapCongViecChiuThue",
+    "gross non-taxable ot payment": "otKhongThue",
+    "refund pit finalization": "refundLastYear",
+    "paid mobile allowance": "dienThoai",
+    "gross other non-taxable": "thuongLeTet",
+    "gross mobile allowance adjustment": "dieuChinhDienThoai",
+    "smui adjustment": "dieuChinhBaoHiem",
+    "trade union 0.5%": "congDoan",
+    "trade union employee adjustment": "dieuChinhCongDoan",
+    "deduct cash advance": "khauTruTraTruoc",
+    "deduct voluntary dependent healthcare insurance fee": "khauTruBaoHiemNguoiThan",
+    "others deduction": "khauTruKhac"
+  };
+  // Nhãn dùng để so với số app tính, không điền.
+  const PDF_CHECKS = [
+    { key: "total taxable", calc: "taxable", label: "Tổng thu nhập chịu thuế" },
+    { key: "social insurance 8%", calc: "bhxh", label: "Bảo hiểm xã hội (8%)" },
+    { key: "medical insurance 1.5%", calc: "bhyt", label: "Bảo hiểm y tế (1.5%)" },
+    { key: "unemployment insurance 1%", calc: "bhtn", label: "Bảo hiểm thất nghiệp (1%)" },
+    { key: "total personal income tax", calc: "tax", label: "Thuế TNCN" },
+    { key: "paid to employee account", calc: "net", label: "Thực nhận" }
+  ];
+  const MONTHS_EN = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+  let pdfBytes = null;
+  let pdfResult = null;
+
+  function escHtml(t) {
+    return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function cleanLabel(t) { return String(t || "").replace(/^\s*\d+\s+/, "").replace(/\s+/g, " ").trim(); }
+  // Bỏ số thứ tự, mọi phần trong ngoặc, năm trong "Refund PIT finalization 2025"; chữ thường.
+  function normLabel(t) {
+    return cleanLabel(t).replace(/[’‘]/g, "'").replace(/\([^)]*\)/g, " ").replace(/:$/, "")
+      .replace(/^(refund pit finalization)\s+\d{4}/i, "$1").replace(/\s+/g, " ").trim().toLowerCase();
+  }
+  // Trống → null; không phải số → undefined; "(1,000)" là số âm.
+  function parseSlipNumber(t) {
+    let v = String(t || "").replace(/\s/g, "");
+    if (!v) return null;
+    let neg = false;
+    const paren = /^\((.*)\)$/.exec(v);
+    if (paren) { v = paren[1]; neg = true; }
+    if (!/^-?[\d,]+(\.\d+)?$/.test(v)) return undefined;
+    const num = Math.round(Number(v.replace(/,/g, "")));
+    return neg ? -num : num;
+  }
+
+  // Ghép chữ theo dòng (cùng tọa độ y). Chữ bên trái 55% trang là nhãn, bên phải là số.
+  function readPdfLines(pdf) {
+    const jobs = [];
+    for (let p = 1; p <= pdf.numPages; p++) {
+      jobs.push(pdf.getPage(p).then(function (page) {
+        const width = page.getViewport({ scale: 1 }).width;
+        return page.getTextContent().then(function (tc) {
+          const rows = [];
+          tc.items.forEach(function (it) {
+            if (!it.str || !it.str.trim()) return;
+            const x = it.transform[4];
+            const y = it.transform[5];
+            let row = rows.find(function (r) { return Math.abs(r.y - y) < 3; });
+            if (!row) { row = { y: y, label: [], value: [] }; rows.push(row); }
+            (x < width * 0.55 ? row.label : row.value).push({ x: x, s: it.str });
+          });
+          rows.sort(function (a, b) { return b.y - a.y; });
+          function join(parts) {
+            return parts.sort(function (a, b) { return a.x - b.x; }).map(function (t) { return t.s; }).join(" ").replace(/\s+/g, " ").trim();
+          }
+          return rows.map(function (r) { return { label: join(r.label), value: join(r.value) }; });
+        });
+      }));
+    }
+    return Promise.all(jobs).then(function (pages) { return [].concat.apply([], pages); });
+  }
+
+  // Chỉ đọc Payroll cycle, Number of dependents và các dòng từ mục I đến "Paid to Employee Account".
+  // Tên, mã nhân viên, tài khoản ngân hàng không được đọc vào app.
+  function parsePayslip(lines) {
+    const out = { year: null, month: null, values: {}, checks: {}, unmatched: [] };
+    let inPay = false;
+    let done = false;
+    lines.forEach(function (ln) {
+      if (done) return;
+      const key = normLabel(ln.label);
+      if (key === "payroll cycle") {
+        const m = /([a-z]{3})[a-z]*\.?\s*[-\/ ]?\s*(\d{4})/i.exec(ln.value);
+        if (m && MONTHS_EN.indexOf(m[1].toLowerCase()) >= 0) {
+          out.month = MONTHS_EN.indexOf(m[1].toLowerCase());
+          out.year = Number(m[2]);
+        }
+        return;
+      }
+      if (/^i\/\s*taxable payments/.test(key)) { inPay = true; return; }
+      const num = parseSlipNumber(ln.value);
+      if (key === "number of dependents") { out.values.nguoiPhuThuoc = num || null; return; }
+      if (!inPay || num === undefined) return;
+      const check = PDF_CHECKS.find(function (c) { return c.key === key; });
+      if (check) {
+        out.checks[check.calc] = num;
+        if (check.calc === "net") done = true;
+        return;
+      }
+      if (PDF_MAP[key]) { out.values[PDF_MAP[key]] = num ? num : null; return; }
+      if (num) out.unmatched.push({ label: cleanLabel(ln.label), value: num });
+    });
+    return out;
+  }
+
+  function loadPdfLib() {
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    return new Promise(function (resolve, reject) {
+      const tag = document.createElement("script");
+      tag.src = "pdfjs/pdf.min.js";
+      tag.onload = function () {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = "pdfjs/pdf.worker.min.js";
+        resolve(window.pdfjsLib);
+      };
+      tag.onerror = function () { reject(new Error("load")); };
+      document.head.appendChild(tag);
+    });
+  }
+  function clearPdf() {
+    pdfBytes = null;
+    pdfResult = null;
+    document.getElementById("fldPdfPw").value = "";
+  }
+  function tryOpenPdf(password) {
+    loadPdfLib().then(function (lib) {
+      // getDocument chiếm mảng truyền vào nên đưa bản sao, giữ bản gốc để thử lại mật khẩu.
+      return lib.getDocument({ data: pdfBytes.slice(0), password: password }).promise;
+    }).then(function (pdf) {
+      hide("pdfPwOverlay");
+      return readPdfLines(pdf).then(function (lines) {
+        pdf.destroy();
+        showPdfPreview(parsePayslip(lines));
+      });
+    }).catch(function (err) {
+      if (err && err.name === "PasswordException") {
+        document.getElementById("fldPdfPw").value = "";
+        document.getElementById("pdfPwErr").textContent = password ? "Sai mật khẩu. Thử lại." : "";
+        show("pdfPwOverlay");
+        document.getElementById("fldPdfPw").focus();
+        return;
+      }
+      hide("pdfPwOverlay");
+      clearPdf();
+      setPageMsg(err && err.message === "load" ? "Không tải được bộ đọc PDF. Kiểm tra mạng rồi thử lại." : "Không đọc được file PDF.");
+    });
+  }
+
+  function showPdfPreview(res) {
+    if (res.month === null) {
+      clearPdf();
+      setPageMsg("Không thấy Payroll cycle trong file, hoặc file là ảnh scan không có chữ.");
+      return;
+    }
+    pdfResult = res;
+    const yearData = store.years[String(res.year)];
+    const current = yearData ? yearData.months[res.month].v : emptyMonth().v;
+    const merged = Object.assign({}, current, res.values);
+    const calc = calcFromValues(merged, monthTax);
+    const filled = INPUTS.filter(function (r) { return res.values[r.key] != null; });
+    const blank = Object.keys(res.values).length - filled.length;
+    document.getElementById("pdfTitle").textContent = "Phiếu lương tháng " + (res.month + 1) + "/" + res.year;
+    let html = "<p class='hint'>Số trên phiếu sẽ thay số đang có của tháng " + (res.month + 1) + "/" + res.year + " trong app." +
+      (yearData ? "" : " Năm " + res.year + " chưa có, app sẽ tạo.") + "</p>";
+    html += "<table class='pdf-table'><tr><th>Dòng trong app</th><th class='num'>Số</th></tr>" +
+      filled.map(function (r) {
+        return "<tr class='grp-" + r.group + "'><td>" + escHtml(r.label) + "</td><td class='num'>" + escHtml(formatInputValue(r, res.values[r.key])) + "</td></tr>";
+      }).join("") + "</table>";
+    if (blank > 0) html += "<p class='hint'>" + blank + " dòng trên phiếu để trống hoặc bằng 0, app để trống.</p>";
+    html += "<h3>So với phiếu</h3><table class='pdf-table'><tr><th></th><th class='num'>Phiếu</th><th class='num'>App tính</th></tr>" +
+      PDF_CHECKS.filter(function (c) { return res.checks[c.calc] != null; }).map(function (c) {
+        const slip = res.checks[c.calc];
+        return "<tr class='" + (slip === calc[c.calc] ? "ok" : "bad") + "'><td>" + c.label + "</td><td class='num'>" +
+          formatMoney(slip) + "</td><td class='num'>" + formatMoney(calc[c.calc]) + "</td></tr>";
+      }).join("") + "</table>";
+    if (merged.giamTruGiaCanh == null) {
+      html += "<div class='pdf-warn'>Phiếu không có Giảm trừ gia cảnh và tháng này chưa có số, nên thuế app tính có thể lệch. Nhập Giảm trừ gia cảnh trong phiếu tháng sau khi điền.</div>";
+    }
+    if (res.unmatched.length) {
+      html += "<div class='pdf-warn'><b>Chưa khớp dòng nào trong app, chưa điền:</b><table class='pdf-table'>" +
+        res.unmatched.map(function (u) {
+          return "<tr><td>" + escHtml(u.label) + "</td><td class='num'>" + formatMoney(u.value) + "</td></tr>";
+        }).join("") + "</table></div>";
+    }
+    document.getElementById("pdfBody").innerHTML = html;
+    show("pdfOverlay");
+  }
+
+  function applyPdf() {
+    const res = pdfResult;
+    if (!res) return;
+    if (!store.years[String(res.year)]) store.years[String(res.year)] = emptyYear();
+    store.currentYear = res.year;
+    const yearData = currentYearData();
+    const month = yearData.months[res.month];
+    Object.keys(res.values).forEach(function (key) {
+      if (month.v[key] !== res.values[key]) {
+        month.v[key] = res.values[key];
+        clearSkipFrom(yearData, key, res.month);
+      }
+    });
+    clearConfirmIfNeeded(month);
+    saveStore();
+    hide("pdfOverlay");
+    clearPdf();
+    setPageMsg("");
+    render();
+  }
+
   function editInputs() { return Array.prototype.slice.call(document.querySelectorAll("#editBody .edit-input")); }
   function focusNextInput(from) {
     const list = editInputs();
@@ -1301,6 +1560,32 @@
       applyFocusedToLater();
     }
   });
+  document.getElementById("btnPdf").addEventListener("click", function () {
+    document.getElementById("pdfFile").value = "";
+    document.getElementById("pdfFile").click();
+  });
+  document.getElementById("pdfFile").addEventListener("change", function () {
+    const file = this.files && this.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function () {
+      pdfBytes = new Uint8Array(reader.result);
+      setPageMsg("");
+      tryOpenPdf(undefined);
+    };
+    reader.readAsArrayBuffer(file);
+  });
+  document.getElementById("btnPdfPwOk").addEventListener("click", function () {
+    const pw = document.getElementById("fldPdfPw").value;
+    document.getElementById("fldPdfPw").value = "";
+    if (pw && pdfBytes) tryOpenPdf(pw);
+  });
+  document.getElementById("fldPdfPw").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") document.getElementById("btnPdfPwOk").click();
+  });
+  document.getElementById("btnPdfPwCancel").addEventListener("click", function () { hide("pdfPwOverlay"); clearPdf(); });
+  document.getElementById("btnPdfApply").addEventListener("click", applyPdf);
+  document.getElementById("btnPdfCancel").addEventListener("click", function () { hide("pdfOverlay"); clearPdf(); });
   document.getElementById("btnGuide").addEventListener("click", function () { show("guideOverlay"); });
   document.getElementById("btnCloseGuide").addEventListener("click", function () { hide("guideOverlay"); });
   document.getElementById("btnCloseEdit").addEventListener("click", closeEdit);

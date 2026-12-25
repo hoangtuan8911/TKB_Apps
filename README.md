@@ -113,6 +113,8 @@ Khác Bảng lương ở cửa sổ nhập:
 - Thanh nút trên cùng cửa sổ: **±** đổi dấu (bàn phím số iPhone không có dấu trừ), **000**, **↓ Các tháng sau** (chép số ô đang chọn sang mọi tháng sau, `applyLaterMonths`), **Tiếp**, **Chép tháng trước** (chép `FILL_FORWARD` vào ô trống, `copyPrevMonth`). Thanh này chặn `pointerdown` để bàn phím không đóng.
 - Bỏ nút Áp dụng / Bỏ qua tháng sau trên từng ô. Nút **Xong** đóng cửa sổ.
 
+**Nhập từ PDF**: chọn file phiếu lương PDF. File có mật khẩu thì app hỏi mật khẩu mỗi lần, không lưu ở đâu. App đọc chữ ngay trên máy bằng pdf.js 3.11.174 bản legacy, để sẵn trong `theo-doi-luong/pdfjs/` (Apache-2.0, chỉ tải khi bấm nút). Ghép chữ theo dòng: nửa trái là nhãn, nửa phải là số (`readPdfLines`). `parsePayslip` lấy tháng/năm từ `Payroll cycle`, `Number of dependents`, rồi các dòng từ mục `I/TAXABLE PAYMENTS` đến `Paid to Employee Account`; tên, mã nhân viên, ngân hàng không đọc vào. Nhãn → dòng app nằm ở `PDF_MAP`; nhãn có số mà không có trong `PDF_MAP` thì liệt kê là "chưa khớp", không điền. `PDF_CHECKS` so Total Taxable, BHXH/BHYT/BHTN, thuế, Paid to Employee Account với số app tính; lệch tô đỏ. Ô trống hoặc 0 trên phiếu → để trống. Bấm **Điền vào app** thì thay số các dòng có trên phiếu của tháng đó và hủy xác nhận tháng. PDF là ảnh scan (không có chữ) thì không đọc được.
+
 **Ctrl+Alt+T** mở popup xem mã nguồn.
 
 > Bàn giao cho Cursor: thư mục `theo-doi-luong/` do Claude viết, tách khỏi `bang-luong/`. Không sửa `bang-luong/` cho app này. Trong `index.html`, `emptyBangLuong(appId)` và `validBangLuong(data, appId)` nhận thêm `appId` (mặc định `bang-luong`) để dùng chung cho hai app.
@@ -133,7 +135,8 @@ TKB_Apps/
 │   └── index.html          ← toàn bộ app Bảng lương (HTML + CSS + JS)
 ├── theo-doi-luong/
 │   ├── index.html          ← app Theo dõi lương (bản copy Bảng lương, nhập kiểu phiếu)
-│   └── logo.png            ← logo TaKebong 192×192
+│   ├── logo.png            ← logo TaKebong 192×192
+│   └── pdfjs/              ← pdf.js legacy (pdf.min.js, pdf.worker.min.js, LICENSE) cho Nhập từ PDF
 └── .github/workflows/
     └── update-build-info.yml
 ```
