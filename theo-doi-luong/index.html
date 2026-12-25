@@ -276,6 +276,49 @@
     .month-grid { grid-template-columns: 1fr; }
     table.pay .sticky-b { min-width: 228px; max-width: 240px; }
   }
+
+  /* Xuất PDF: trang in A4 ngang 1 trang, màu theo sheet lương Excel của Nick (sheet 2028). */
+  .print-area { display: none; }
+  @media print {
+    @page { size: A4 landscape; margin: 8mm; }
+    html, body { background: #fff; }
+    body > *:not(#printArea) { display: none !important; }
+    .print-area { display: block !important; color: #0f172a; font-family: Arial, Helvetica, sans-serif; }
+    .print-area * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+  .pr-head { display: flex; align-items: center; gap: 4mm; height: 15mm; padding: 0 4mm 0 2mm; border-radius: 2.5mm; background: #1d4ed8; color: #fff; }
+  .pr-head img { width: 11mm; height: 11mm; border-radius: 2mm; background: #fff; }
+  .pr-head .t { flex: 1; }
+  .pr-head .t b { display: block; font-size: 15pt; }
+  .pr-head .t span, .pr-head .r span { font-size: 8pt; color: #dbeafe; }
+  .pr-head .r { text-align: right; font-size: 8.5pt; font-weight: 700; }
+  .pr-head .r span { display: block; font-weight: 400; margin-top: 1mm; }
+  .pr-cards { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2mm; margin: 2mm 0 2.5mm; }
+  .pr-card { height: 11mm; border: 0.2mm solid #cbd5e1; border-radius: 2mm; padding: 1.2mm 2mm; box-sizing: border-box; }
+  .pr-card .l { font-size: 6.5pt; font-weight: 700; color: #475569; }
+  .pr-card .v { font-size: 9.5pt; font-weight: 800; text-align: right; margin-top: 0.8mm; }
+  .pr-card .u { font-size: 6.5pt; font-weight: 700; color: #475569; }
+  .pr-card.pre { background: #eff6ff; color: #1e3a8a; } .pr-card.tax { background: #fef2f2; color: #b91c1c; }
+  .pr-card.net { background: #ecfdf5; color: #047857; } .pr-card.ref { background: #f0fdf4; color: #15803d; }
+  .pr-card.ref.bad { background: #fef2f2; color: #b91c1c; } .pr-card.avg { background: #f8fafc; }
+  table.pr { width: 100%; border-collapse: collapse; table-layout: fixed; border: 0.3mm solid #64748b; }
+  table.pr th, table.pr td { padding: 0 1mm; line-height: 1; border-right: 0.1mm solid #cbd5e1; border-bottom: 0.1mm solid #d1d5db; white-space: nowrap; overflow: hidden; }
+  table.pr th { background: #5b9bd5; color: #fff; font-weight: 700; text-align: center; }
+  table.pr td.lb { font-weight: 700; text-overflow: ellipsis; }
+  table.pr td.nm { text-align: right; }
+  table.pr td.gp { text-align: center; font-weight: 700; color: #1e3a8a; background: #fff; border: 0.2mm solid #94a3b8; white-space: normal; line-height: 1.15; }
+  table.pr .c12 { border-right: 0.3mm solid #64748b; }
+  table.pr tr.calc td { font-weight: 700; }
+  table.pr tr.calc-end td { border-bottom: 0.4mm solid #1d4ed8; }
+  table.pr tr.tax td.nm { color: #b91c1c; } table.pr tr.net td.nm { color: #047857; }
+  table.pr td.neg { color: #b91c1c !important; }
+  table.pr th.mismatch { background: #b91c1c; }
+  table.pr tr.g-taxable.alt td:not(.gp) { background: #d9e1f2; }
+  table.pr tr.g-nontax.alt td:not(.gp) { background: #92d050; }
+  table.pr tr.g-deduct.alt td:not(.gp) { background: #fff2cc; }
+  table.pr tr.g-other.alt td:not(.gp) { background: #e2efda; }
+  table.pr tr.g-first td { border-top: 0.3mm solid #64748b; }
+  .pr-foot { display: flex; justify-content: space-between; margin-top: 1.5mm; font-size: 6.5pt; color: #64748b; }
 </style>
 </head>
 <body>
@@ -294,6 +337,7 @@
       <button id="btnShare" class="btn btn-ok" type="button">Chia sẻ</button>
       <button id="btnNewYear" class="btn btn-primary" type="button">Tạo năm sau</button>
       <button id="btnExcel" class="btn" type="button">Xuất Excel</button>
+      <button id="btnPrintPdf" class="btn btn-primary" type="button">Xuất PDF</button>
       <button id="btnBackup" class="btn btn-backup" type="button">Backup</button>
       <button id="btnRestore" class="btn btn-restore" type="button">Khôi phục</button>
     </div>
@@ -437,7 +481,7 @@
         <li><b>Cài đặt</b>: công thức tháng (tạm tính) có tháng áp dụng: giảm trừ bản thân, mỗi người phụ thuộc, tỷ lệ bảo hiểm, biểu thuế tháng. Công thức năm (quyết toán) có năm áp dụng, tính cả năm 1/1–31/12; biểu năm tự tính = biểu tháng × 12 hoặc nhập riêng. Refund = tổng thuế tạm tính 12 tháng − thuế năm. Giảm trừ bản thân tính cho tháng có Lương.</li>
         <li><b>↓ Các tháng sau</b> chép số ở ô đang chọn sang mọi tháng sau.</li>
         <li>Cuối phiếu tháng là thu nhập sau thuế tính được. Đúng thì chạm <b>Xác nhận nhanh</b>. Tháng đã xác nhận có số tháng màu xanh lá; số lệch màu đỏ.</li>
-        <li>Nút <b>☰</b> trên cùng mở menu: Hướng dẫn, Cài đặt, Chia sẻ, Tạo năm sau, Xuất Excel, Backup, Khôi phục. Dòng nhỏ dưới tên app là số phiên bản và giờ cập nhật.</li>
+        <li>Nút <b>☰</b> trên cùng mở menu: Hướng dẫn, Cài đặt, Chia sẻ, Tạo năm sau, Xuất Excel, Xuất PDF, Backup, Khôi phục. <b>Xuất PDF</b> dựng 1 trang A4 ngang (thẻ tóm tắt + bảng 12 tháng, bỏ dòng cả năm không có số) rồi mở hộp in; trên iPhone chọn Lưu vào Tệp hoặc chia sẻ để lưu PDF. Dòng nhỏ dưới tên app là số phiên bản và giờ cập nhật.</li>
         <li><b>Nhập từ PDF</b> (nút ngay sau ô tháng 12): chọn một hoặc nhiều file phiếu lương PDF (chọn nhiều file trong ứng dụng Tệp). Nhiều file thì app hiện một bảng chung, mỗi tháng một dòng, bấm <b>Điền tất cả</b> một lần; hai file cùng tháng thì lấy file chọn sau. Lần đầu gõ mật khẩu file; tick "Nhớ mật khẩu trên máy này" thì lần sau app tự mở (mật khẩu chỉ nằm trong trình duyệt này, không có trong Backup; xóa ở Cài đặt). App đọc chữ ngay trên máy, hiện bảng xem trước và phần so với tổng trên phiếu. Chạm <b>Điền vào app</b> thì số trên phiếu thay số đang có của tháng đó, và tháng chuyển trạng thái đã xác nhận (xanh lá) nếu thực nhận app tính khớp phiếu; lệch thì tháng màu đỏ. Tháng chưa có số: chạm số tháng sẽ hỏi <b>Nhập từ PDF</b> hay <b>Nhập tay</b>. Dòng nào trên phiếu chưa khớp dòng trong app thì app liệt kê ra, không điền.</li>
         <li><b>Chia sẻ</b> gửi link app này (không kèm số liệu). Người nhận mở link sẽ có app trống của riêng họ.</li>
         <li>Dữ liệu lưu trên máy này, riêng với app Bảng lương. Backup thường xuyên để không mất.</li>
@@ -445,6 +489,8 @@
       <div class="row-btns"><button id="btnCloseGuide" class="btn btn-primary" type="button">Đóng</button></div>
     </div>
   </div>
+
+  <div id="printArea" class="print-area"></div>
 
   <div id="sourceOverlay" class="overlay hidden">
     <div class="card source-card">
@@ -457,7 +503,7 @@
 <script>
 (function () {
   const APP_ID = "theo-doi-luong";
-  const APP_VERSION = "1.8.1"; // sửa nhỏ tăng số cuối, sửa lớn tăng số giữa
+  const APP_VERSION = "1.9.0"; // sửa nhỏ tăng số cuối, sửa lớn tăng số giữa
   const STORE_KEY = "tkb_theo_doi_luong_v1";
   const START_YEAR = 2026;
   const DEFAULT_USD_RATE = 26000;
@@ -1255,6 +1301,116 @@
       "<sheetData>" + rows.join("") + "</sheetData>" +
       '<mergeCells count="4"><mergeCell ref="A8:A21"/><mergeCell ref="A22:A27"/><mergeCell ref="A28:A35"/><mergeCell ref="A36:A38"/></mergeCells>' +
       "</worksheet>";
+  }
+
+
+  // Xuất PDF (1.9.0): dựng trang in trong #printArea rồi mở hộp in, Nick lưu PDF từ đó.
+  // Bỏ dòng cả năm không có số; 12 tháng + Tổng + Tổng cả năm; 6 thẻ tóm tắt lấy cùng số với bảng.
+  function buildPrintRows() {
+    const yearData = currentYearData();
+    const totals = yearTotals(store.currentYear, yearData);
+    const mc = monthCalcsOf(store.currentYear, yearData);
+    const groups = [];
+    function group(id, title) { const g = { id: id, title: title, rows: [] }; groups.push(g); return g; }
+    function add(g, label, vals, total, year, cls, count) {
+      if (vals.every(function (v) { return !v; }) && !total && !year) return;
+      g.rows.push({ label: label, vals: vals, total: total, year: year, cls: cls || "", count: !!count });
+    }
+    const top = group("calc", "");
+    function calc(label, key, total, year, cls) { add(top, label, mc.map(function (c) { return cellCalc(c, key); }), total, year, cls); }
+    calc("Tổng thu nhập trước thuế", "pretax", totals.yearCalc.pretax, totals.yearCalc.pretax);
+    calc("Tổng thu nhập chịu thuế", "taxable", totals.yearCalc.taxable, totals.yearCalc.taxable);
+    calc("Thu nhập phải đóng thuế", "taxBase", totals.yearCalc.taxBase, totals.yearCalc.taxBase);
+    calc("Tổng thu nhập không chịu thuế", "nontax", totals.yearCalc.nontax, totals.yearCalc.nontax);
+    calc("Thuế TNCN", "tax", totals.taxSum, totals.yearCalc.tax, "tax");
+    calc("Tổng thu nhập sau thuế", "net", totals.netSum, totals.yearNet, "net");
+    function input(g, row, grp) {
+      add(g, row.label, yearData.months.map(function (m) { return m.v[row.key]; }), totals.sumV[row.key], totals.sumV[row.key], grp, row.kind === "count");
+    }
+    const gt = group("deduct", "Giảm trừ");
+    TOP_INPUTS.forEach(function (key) { input(gt, INPUTS.find(function (r) { return r.key === key; })); });
+    add(gt, "Giảm trừ bản thân (Cài đặt)", mc.map(function (c) { return c.family; }), totals.yearCalc.monthFamily, totals.yearCalc.family);
+    const tx = group("taxable", "Thu nhập chịu thuế");
+    INPUTS.filter(function (r) { return r.group === "taxable"; }).forEach(function (r) { input(tx, r); });
+    const nt = group("nontax", "Thu nhập không chịu thuế");
+    INPUTS.filter(function (r) { return r.group === "nontax"; }).forEach(function (r) { input(nt, r); });
+    const kt = group("deduct", "Khấu trừ cá nhân");
+    [["Bảo hiểm xã hội", "bhxh"], ["Bảo hiểm y tế", "bhyt"], ["Bảo hiểm thất nghiệp", "bhtn"]].forEach(function (p) {
+      add(kt, p[0], mc.map(function (c) { return c[p[1]]; }), totals.yearCalc[p[1]], totals.yearCalc[p[1]]);
+    });
+    INPUTS.filter(function (r) { return r.group === "deduct" && TOP_INPUTS.indexOf(r.key) < 0; }).forEach(function (r) { input(kt, r); });
+    const ot = group("other", "Khấu trừ khác");
+    INPUTS.filter(function (r) { return r.group === "other"; }).forEach(function (r) { input(ot, r); });
+    return { groups: groups.filter(function (g) { return g.rows.length; }), totals: totals, mc: mc, yearData: yearData };
+  }
+
+  function buildPrintHtml(now) {
+    const data = buildPrintRows();
+    const totals = data.totals;
+    const rate = currentUsdRate();
+    const rowCount = data.groups.reduce(function (s, g) { return s + g.rows.length; }, 0);
+    const rowH = Math.min(6, 148 / (rowCount + 1)); // chừa chỗ để đủ dòng vẫn 1 trang
+    // Chữ tối đa 7.5pt để số 10 ký tự (vd 48,700,000) vừa cột tháng ~15mm.
+    const fontPt = Math.min(7.5, rowH * 2.835 * 0.58).toFixed(1);
+    function pad(x) { return String(x).padStart(2, "0"); }
+    const stamp = pad(now.getDate()) + "/" + pad(now.getMonth() + 1) + "/" + now.getFullYear() + " " + pad(now.getHours()) + ":" + pad(now.getMinutes());
+    function num(v, count) {
+      if (!v) return "<td class='nm'></td>";
+      return "<td class='nm" + (v < 0 ? " neg" : "") + "'>" + (count ? String(v) : formatMoney(v)) + "</td>";
+    }
+    function card(cls, label, val, usd) {
+      return "<div class='pr-card " + cls + "'><div class='l'>" + label + "</div><div class='v'>" + formatMoney(Math.round(val)) +
+        (usd != null ? " <span class='u'>· " + formatUsd(usd) + " USD</span>" : "") + "</div></div>";
+    }
+    let h = "<div class='pr-head'><img src='logo.png' alt=''><div class='t'><b>BẢNG THEO DÕI LƯƠNG NĂM " + store.currentYear + "</b>" +
+      "<span>Theo dõi lương · TaKebong</span></div><div class='r'>Xuất ngày " + stamp +
+      "<span>Tỷ giá " + formatMoney(rate) + " VNĐ/USD · v" + APP_VERSION + "</span></div></div>";
+    h += "<div class='pr-cards'>" +
+      card("pre", "Tổng thu nhập trước thuế", totals.yearCalc.pretax) +
+      card("tax", "Thuế TNCN cả năm", totals.yearCalc.tax) +
+      card("net", "Tổng thu nhập sau thuế", totals.yearNet) +
+      card("ref" + (totals.refund < 0 ? " bad" : ""), totals.refund < 0 ? "Refund (phải nộp thêm)" : "Refund thuế", totals.refund) +
+      card("avg", "Trung bình tháng trước thuế", totals.avgPretax, totals.avgPretax / rate) +
+      card("avg", "Trung bình tháng sau thuế", totals.avgNet, totals.avgNet / rate) + "</div>";
+    h += "<table class='pr' style='font-size:" + fontPt + "pt'><colgroup><col style='width:20mm'><col style='width:38mm'>";
+    for (let i = 0; i < 12; i++) h += "<col>";
+    h += "<col style='width:20mm'><col style='width:20mm'>";
+    h += "</colgroup><thead><tr style='height:" + rowH.toFixed(2) + "mm'><th></th><th>Tháng</th>";
+    for (let i = 0; i < 12; i++) {
+      const head = monthHeadClass(data.yearData.months[i], data.mc[i]);
+      h += "<th class='" + (head === "mismatch" ? "mismatch" : "") + (i === 11 ? " c12" : "") + "'>" + (i + 1) + "</th>";
+    }
+    h += "<th>Tổng</th><th>Tổng cả năm</th></tr></thead><tbody>";
+    data.groups.forEach(function (g) {
+      g.rows.forEach(function (r, i) {
+        const cls = g.id === "calc" ? "calc " + r.cls + (i === g.rows.length - 1 ? " calc-end" : "")
+          : "g-" + g.id + (i % 2 === 0 ? " alt" : "") + (i === 0 ? " g-first" : "");
+        h += "<tr class='" + cls + "' style='height:" + rowH.toFixed(2) + "mm'>";
+        if (g.id === "calc") h += "<td></td>";
+        else if (i === 0) h += "<td class='gp' rowspan='" + g.rows.length + "'>" + g.title + "</td>";
+        h += "<td class='lb'>" + r.label + "</td>";
+        r.vals.forEach(function (v, j) { h += num(n(v), r.count).replace("<td class='nm", j === 11 ? "<td class='nm c12" : "<td class='nm"); });
+        h += num(r.total, r.count) + num(r.year, r.count) + "</tr>";
+      });
+    });
+    h += "</tbody></table><div class='pr-foot'><span>Ô trống: chưa có số. Dòng cả năm không có số đã ẩn.</span><span>Theo dõi lương · TaKebong</span></div>";
+    return h;
+  }
+
+  function exportPdf() {
+    const area = document.getElementById("printArea");
+    area.innerHTML = buildPrintHtml(new Date());
+    const oldTitle = document.title;
+    document.title = "Theo_doi_luong_" + store.currentYear;
+    window.addEventListener("afterprint", function restore() {
+      document.title = oldTitle;
+      window.removeEventListener("afterprint", restore);
+    });
+    const img = area.querySelector("img");
+    let done = false;
+    function go() { if (done) return; done = true; window.print(); }
+    if (img.complete) go();
+    else { img.onload = go; img.onerror = go; setTimeout(go, 1500); }
   }
 
   function exportExcel() {
@@ -2258,6 +2414,7 @@
     render();
   });
   document.getElementById("btnExcel").addEventListener("click", exportExcel);
+  document.getElementById("btnPrintPdf").addEventListener("click", exportPdf);
   document.getElementById("btnBackup").addEventListener("click", backupApp);
   document.getElementById("btnRestore").addEventListener("click", function () {
     document.getElementById("importFile").value = "";

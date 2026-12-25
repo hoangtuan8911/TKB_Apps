@@ -129,7 +129,7 @@ Nút **Chia sẻ** gửi link `theo-doi-luong/` (không kèm dữ liệu, bỏ `
 
 **Ctrl+Alt+T** mở popup xem mã nguồn.
 
-**Giao diện trên cùng**: header có nút ⌂, logo, tên app, dòng nhỏ `v<APP_VERSION> · cập nhật <giờ>` (giờ lấy từ dòng `buildInfo` do GitHub Actions ghi), nút **☰** và ↻. Nút ☰ mở menu thả xuống (`appMenu`) gồm Hướng dẫn, Cài đặt, Chia sẻ, Tạo năm sau, Xuất Excel, Backup, Khôi phục; chọn mục hoặc chạm ra ngoài thì đóng. Nút **Nhập từ PDF** nằm ngay sau ô tháng 12 trong hàng tháng (`#monthStrip` dùng `display: contents` nên nút nằm cùng hàng).
+**Giao diện trên cùng**: header có nút ⌂, logo, tên app, dòng nhỏ `v<APP_VERSION> · cập nhật <giờ>` (giờ lấy từ dòng `buildInfo` do GitHub Actions ghi), nút **☰** và ↻. Nút ☰ mở menu thả xuống (`appMenu`) gồm Hướng dẫn, Cài đặt, Chia sẻ, Tạo năm sau, Xuất Excel, Xuất PDF, Backup, Khôi phục; chọn mục hoặc chạm ra ngoài thì đóng. Nút **Nhập từ PDF** nằm ngay sau ô tháng 12 trong hàng tháng (`#monthStrip` dùng `display: contents` nên nút nằm cùng hàng).
 
 **Phiên bản** (`APP_VERSION` trong `index.html`): sửa nhỏ tăng số cuối, tính năng lớn tăng số giữa (Nick chốt 25/12/2026, đếm lại từ bản đầu).
 
@@ -145,7 +145,10 @@ Nút **Chia sẻ** gửi link `theo-doi-luong/` (không kèm dữ liệu, bỏ `
 - 1.7.0 (eb52f7b): nhập nhiều file PDF
 - 1.7.1 (b622cce): ô Tỷ giá chèn dấu phẩy khi gõ
 - 1.8.0 (3bf4d06): menu ☰, header cao hơn có phiên bản và giờ cập nhật, Nhập từ PDF sau tháng 12
-- 1.8.1: ẩn bảng chi tiết các tháng ở trang chính (`.table-wrap` có class `hidden`, bảng vẫn vẽ trong DOM); xem/sửa qua ô tháng. Mất cách chạm tên dòng để nhập cả 12 tháng (`openRowEdit` còn trong code, không còn chỗ bấm)
+- 1.8.1 (c557724): ẩn bảng chi tiết các tháng ở trang chính (`.table-wrap` có class `hidden`, bảng vẫn vẽ trong DOM); xem/sửa qua ô tháng. Mất cách chạm tên dòng để nhập cả 12 tháng (`openRowEdit` còn trong code, không còn chỗ bấm)
+- 1.9.0: **Xuất PDF** trong menu ☰
+
+**Xuất PDF** (`exportPdf`, `buildPrintRows`, `buildPrintHtml`): dựng trang in trong `#printArea` (con trực tiếp của `body`), CSS `@media print` ẩn mọi thứ khác, `@page { size: A4 landscape; margin: 8mm }`, rồi gọi `window.print()` sau khi logo tải xong (tối đa 1.5 giây). Trên iPhone, Nick lưu PDF từ hộp in. Lúc in, `document.title` đổi thành `Theo_doi_luong_<năm>` để file có tên gọn, in xong (`afterprint`) thì trả lại. Trang gồm: dải header (logo, "Bảng theo dõi lương năm …", ngày giờ xuất, tỷ giá, phiên bản); 6 thẻ tóm tắt (trước thuế, thuế cả năm, sau thuế, refund (âm thì đỏ, ghi "phải nộp thêm"), trung bình tháng trước thuế + USD, trung bình tháng sau thuế + USD), lấy cùng `yearTotals` với cột "Tổng cả năm" và khung Tổng năm của app; bảng 12 tháng + Tổng + Tổng cả năm (Nick bỏ cột Refund / TB tháng / USD vì đã có thẻ). Dòng nào cả năm không có số thì bỏ (Nick chốt 25/12/2026). Thứ tự dòng như bảng chi tiết cũ. Màu theo sheet 2028 trong file Excel lương của Nick: tiêu đề `#5b9bd5` chữ trắng; chịu thuế `#d9e1f2`, không chịu thuế `#92d050`, giảm trừ / khấu trừ cá nhân `#fff2cc`, khấu trừ khác `#e2efda`, tô xen kẽ dòng màu / dòng trắng; thuế đỏ, sau thuế xanh lá, số âm đỏ, tháng lệch thực nhận tô đỏ ở tiêu đề. Cỡ chữ và chiều cao dòng tự co theo số dòng (tối đa 7.5pt, 6mm/dòng; ngân sách 148mm cho bảng) để đủ 38 dòng vẫn 1 trang (đã thử bằng WeasyPrint với số giả; chưa thử Safari trên iPhone).
 
 > Bàn giao cho Cursor: thư mục `theo-doi-luong/` do Claude viết, tách khỏi `bang-luong/`. Không sửa `bang-luong/` cho app này. Trong `index.html`, `emptyBangLuong(appId)` và `validBangLuong(data, appId)` nhận thêm `appId` (mặc định `bang-luong`) để dùng chung cho hai app.
 
