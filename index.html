@@ -61,7 +61,6 @@
   }
   #btnChoThu { --app: #115e59; --tint: #ccfbf1; }
   #btnLuuMatKhau { --app: #3730a3; --tint: #e0e7ff; }
-  #btnBangLuong { --app: #9a3412; --tint: #ffedd5; }
   #btnTheoDoiLuong { --app: #1d4ed8; --tint: #dbeafe; }
   .backup-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
   .backup-row .btn { flex: 1 1 140px; padding: 14px 16px; font-size: 1rem; background: #fff; color: #334155; border: 2px solid var(--line); }
@@ -115,7 +114,6 @@
       <div class="app-list" id="appList">
         <a class="app-btn" id="btnChoThu" href="cho-thu/?v=79af634">Các khoản chờ thu</a>
         <a class="app-btn" id="btnLuuMatKhau" href="luu-mat-khau/?v=79af634">Lưu mật khẩu</a>
-        <a class="app-btn" id="btnBangLuong" href="bang-luong/?v=79af634">Bảng lương</a>
         <a class="app-btn" id="btnTheoDoiLuong" href="theo-doi-luong/?v=79af634">Theo dõi lương</a>
       </div>
       <div class="backup-row">
@@ -181,14 +179,6 @@
       valid: validVault
     },
     {
-      id: "bang-luong",
-      name: "Bảng lương",
-      storageKey: "tkb_bang_luong_v1",
-      empty: emptyBangLuong(),
-      valid: validBangLuong
-    },
-    {
-      // Cùng cấu trúc với Bảng lương, khóa và app riêng.
       id: "theo-doi-luong",
       name: "Theo dõi lương",
       storageKey: "tkb_theo_doi_luong_v1",
@@ -231,14 +221,14 @@
       keys.forEach(function (k) { v[k] = null; });
       months.push({ v: v, actual: null, confirmed: false });
     }
-    return { app: appId || "bang-luong", version: 1, currentYear: 2026, usdRate: 26000, years: { "2026": { months: months } } };
+    return { app: appId, version: 1, currentYear: 2026, usdRate: 26000, years: { "2026": { months: months } } };
   }
 
   function validBangLuong(data, appId) {
-    if (!data || data.app !== (appId || "bang-luong") || !data.years || typeof data.years !== "object") return false;
+    if (!data || data.app !== appId || !data.years || typeof data.years !== "object") return false;
     if (!Number.isInteger(data.currentYear) || !data.years[String(data.currentYear)]) return false;
     if (data.usdRate != null && !(typeof data.usdRate === "number" && Number.isFinite(data.usdRate) && data.usdRate > 0)) return false;
-    const keys = Object.keys(emptyBangLuong().years["2026"].months[0].v);
+    const keys = Object.keys(emptyBangLuong(appId).years["2026"].months[0].v);
     function numOrNull(x) { return x === null || (typeof x === "number" && Number.isFinite(x)); }
     return Object.keys(data.years).every(function (yk) {
       const y = data.years[yk];

@@ -36,7 +36,6 @@ jobs:
           stamp_html index.html
           stamp_html cho-thu/index.html
           stamp_html luu-mat-khau/index.html
-          stamp_html bang-luong/index.html
           stamp_html theo-doi-luong/index.html
 
           printf '{\n  "sha": "%s",\n  "builtAt": "%s"\n}\n' "$SHORT_SHA" "$BUILD_DATE" > build-info.json
@@ -45,7 +44,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          FILES=(index.html cho-thu/index.html luu-mat-khau/index.html bang-luong/index.html theo-doi-luong/index.html build-info.json)
+          FILES=(index.html cho-thu/index.html luu-mat-khau/index.html theo-doi-luong/index.html build-info.json)
           if ! git diff --quiet -- "${FILES[@]}" 2>/dev/null; then
             git add "${FILES[@]}"
             git commit -m "chore: update build-info line [skip ci]"

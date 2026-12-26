@@ -442,7 +442,7 @@
         <li>Nút <b>☰</b> trên cùng mở menu: Hướng dẫn, Cài đặt, Chia sẻ, Tạo năm sau, Xuất Excel, Xuất PDF, Backup, Khôi phục. <b>Xuất PDF</b> tạo file PDF 1 trang A4 ngang (thẻ tóm tắt + bảng 12 tháng, bỏ dòng cả năm không có số) rồi mở bảng Chia sẻ; chọn Lưu vào Tệp để lưu. Chạy được cả khi mở app từ biểu tượng màn hình chính. Dòng nhỏ dưới tên app là số phiên bản và giờ cập nhật.</li>
         <li><b>Nhập từ PDF</b> (nút ngay sau ô tháng 12): chọn một hoặc nhiều file phiếu lương PDF (chọn nhiều file trong ứng dụng Tệp). Nhiều file thì app hiện một bảng chung, mỗi tháng một dòng, bấm <b>Điền tất cả</b> một lần; hai file cùng tháng thì lấy file chọn sau. Lần đầu gõ mật khẩu file; tick "Nhớ mật khẩu trên máy này" thì lần sau app tự mở (mật khẩu chỉ nằm trong trình duyệt này, không có trong Backup; xóa ở Cài đặt). App đọc chữ ngay trên máy, hiện bảng xem trước và phần so với tổng trên phiếu. Chạm <b>Điền vào app</b> thì số trên phiếu thay số đang có của tháng đó, và tháng chuyển trạng thái đã xác nhận (xanh lá) nếu thực nhận app tính khớp phiếu; lệch thì tháng màu đỏ. Tháng chưa có số: chạm số tháng sẽ hỏi <b>Nhập từ PDF</b> hay <b>Nhập tay</b>. Dòng nào trên phiếu chưa khớp dòng trong app thì app liệt kê ra, không điền.</li>
         <li><b>Chia sẻ</b> gửi link app này (không kèm số liệu). Người nhận mở link sẽ có app trống của riêng họ.</li>
-        <li>Dữ liệu lưu trên máy này, riêng với app Bảng lương. Backup thường xuyên để không mất.</li>
+        <li>Dữ liệu lưu trên máy này. Backup thường xuyên để không mất.</li>
       </ol>
       <div class="row-btns"><button id="btnCloseGuide" class="btn btn-primary" type="button">Đóng</button></div>
     </div>
@@ -459,7 +459,7 @@
 <script>
 (function () {
   const APP_ID = "theo-doi-luong";
-  const APP_VERSION = "1.10.1"; // sửa nhỏ tăng số cuối, sửa lớn tăng số giữa
+  const APP_VERSION = "1.10.2"; // sửa nhỏ tăng số cuối, sửa lớn tăng số giữa
   const STORE_KEY = "tkb_theo_doi_luong_v1";
   const START_YEAR = 2026;
   const DEFAULT_USD_RATE = 26000;
@@ -527,7 +527,7 @@
   function emptyMonth() {
     const v = {};
     INPUTS.forEach(function (r) { v[r.key] = null; });
-    // Giảm trừ bản thân nay lấy từ Cài đặt. Giữ khóa này (luôn trống) để file sao lưu vẫn cùng dạng với Bảng lương.
+    // Giảm trừ bản thân nay lấy từ Cài đặt. Giữ khóa này (luôn trống) để file sao lưu cũ vẫn khôi phục được.
     v.giamTruGiaCanh = null;
     return { v: v, actual: null, confirmed: false };
   }

@@ -1,6 +1,6 @@
 # TKB_Apps
 
-Hub các app dùng trên trình duyệt. Trang chủ là menu, mỗi app một nút. Hiện có bốn app: **Các khoản chờ thu**, **Lưu mật khẩu**, **Bảng lương** và **Theo dõi lương**. Dữ liệu nằm trên máy. Menu và từng app đều có **Backup** và **Khôi phục** bằng file JSON.
+Hub các app dùng trên trình duyệt. Trang chủ là menu, mỗi app một nút. Hiện có ba app: **Các khoản chờ thu**, **Lưu mật khẩu** và **Theo dõi lương**. App **Bảng lương** đã xoá ngày 26/12/2026 theo lời Nick (Theo dõi lương thay thế). Dữ liệu nằm trên máy. Menu và từng app đều có **Backup** và **Khôi phục** bằng file JSON.
 
 ## Cách mở
 
@@ -9,7 +9,6 @@ Hub các app dùng trên trình duyệt. Trang chủ là menu, mỗi app một n
   - Menu: https://hoangtuan8911.github.io/TKB_Apps/
   - App chờ thu: https://hoangtuan8911.github.io/TKB_Apps/cho-thu/
   - App lưu mật khẩu: https://hoangtuan8911.github.io/TKB_Apps/luu-mat-khau/
-  - App bảng lương: https://hoangtuan8911.github.io/TKB_Apps/bang-luong/
   - App theo dõi lương: https://hoangtuan8911.github.io/TKB_Apps/theo-doi-luong/
 
 Không cần cài thư viện. Không có bước build.
@@ -20,13 +19,13 @@ Mọi trang có thanh trên cùng: nút ngôi nhà **⌂** về menu, tiêu đ�
 
 ### Menu (`index.html`)
 
-Thanh trên cùng có nút ngôi nhà, tiêu đề **TKB_Apps**, và nút **↻**. Bên dưới là nút **Các khoản chờ thu**, nút **Lưu mật khẩu**, nút **Bảng lương**, nút **Theo dõi lương**, hai nút **Backup** và **Khôi phục**, rồi dòng **Cập nhật lúc**. Bấm nút app thì mở thư mục app đó. Nền trang sáng, thanh trên xanh than. Mỗi nút app có nền nhạt, dải bên trái và chữ cùng màu thanh trên của app đó (Chờ thu xanh ngọc `#115e59`, Lưu mật khẩu chàm `#3730a3`, Bảng lương cam đất `#9a3412`, Theo dõi lương xanh dương `#1d4ed8`); màu đặt bằng `--app` và `--tint` theo `id` nút. Thêm app mới thì thêm một dòng `#btnTen { --app: ...; --tint: ...; }`. Backup và Khôi phục là nút trắng có viền.
+Thanh trên cùng có nút ngôi nhà, tiêu đề **TKB_Apps**, và nút **↻**. Bên dưới là nút **Các khoản chờ thu**, nút **Lưu mật khẩu**, nút **Theo dõi lương**, hai nút **Backup** và **Khôi phục**, rồi dòng **Cập nhật lúc**. Bấm nút app thì mở thư mục app đó. Nền trang sáng, thanh trên xanh than. Mỗi nút app có nền nhạt, dải bên trái và chữ cùng màu thanh trên của app đó (Chờ thu xanh ngọc `#115e59`, Lưu mật khẩu chàm `#3730a3`, Theo dõi lương xanh dương `#1d4ed8`); màu đặt bằng `--app` và `--tint` theo `id` nút. Thêm app mới thì thêm một dòng `#btnTen { --app: ...; --tint: ...; }`. Backup và Khôi phục là nút trắng có viền.
 
-**Backup** trên menu tải file `TKB_Apps_backup_DDMMYYYY.json` (ngày trên máy, ví dụ `25122026`). File chứa dữ liệu mọi app đang có trong danh sách `APPS` ở cuối `index.html`. App chờ thu được ghi dạng đọc được như trước. App lưu mật khẩu chỉ được ghi khối đã mã hóa (salt, iv, ciphertext), không có mật khẩu chữ thường. App bảng lương được ghi các năm, các tháng đã nhập, và tỷ giá USD trên máy này. App theo dõi lương được ghi giống vậy, dưới khóa `theo-doi-luong`. App chưa có dữ liệu thì vẫn được ghi chỗ trống.
+**Backup** trên menu tải file `TKB_Apps_backup_DDMMYYYY.json` (ngày trên máy, ví dụ `25122026`). File chứa dữ liệu mọi app đang có trong danh sách `APPS` ở cuối `index.html`. App chờ thu được ghi dạng đọc được như trước. App lưu mật khẩu chỉ được ghi khối đã mã hóa (salt, iv, ciphertext), không có mật khẩu chữ thường. App theo dõi lương được ghi các năm, các tháng đã nhập, tỷ giá USD và công thức thuế, dưới khóa `theo-doi-luong`. App chưa có dữ liệu thì vẫn được ghi chỗ trống.
 
-**Khôi phục** trên menu chỉ nhận file sao lưu cả hub. Chọn file xong, app hỏi xác nhận rồi ghi đè dữ liệu Các khoản chờ thu và Bảng lương nếu file có app đó. File cũ chỉ có chờ thu, hoặc chờ thu kèm kho mật khẩu, vẫn khôi phục được như trước. Nếu file có kho mật khẩu đã mã hóa, menu hỏi mật khẩu chủ; đúng thì ghi đè khóa kho, sai hoặc bỏ qua thì kho trên máy giữ nguyên. File của riêng một app, hoặc file sai, thì báo lỗi và giữ nguyên dữ liệu.
+**Khôi phục** trên menu chỉ nhận file sao lưu cả hub. Chọn file xong, app hỏi xác nhận rồi ghi đè dữ liệu các app có trong file. File cũ chỉ có chờ thu, hoặc chờ thu kèm kho mật khẩu, vẫn khôi phục được như trước. Nếu file có kho mật khẩu đã mã hóa, menu hỏi mật khẩu chủ; đúng thì ghi đè khóa kho, sai hoặc bỏ qua thì kho trên máy giữ nguyên. File của riêng một app, hoặc file sai, thì báo lỗi và giữ nguyên dữ liệu.
 
-Định dạng hub vẫn là `{ app: "TKB_Apps", version: 1, apps: { ... } }`. Thêm khóa `bang-luong` và `theo-doi-luong` trong `apps`. File hub cũ không có khóa này vẫn dùng được. App chờ thu và kho mật khẩu không đổi cách đọc file của chính chúng.
+Định dạng hub vẫn là `{ app: "TKB_Apps", version: 1, apps: { ... } }`. Có khóa `theo-doi-luong` trong `apps`. File hub cũ không có khóa này vẫn dùng được; file cũ còn khóa `bang-luong` thì menu bỏ qua khóa đó. App chờ thu và kho mật khẩu không đổi cách đọc file của chính chúng.
 
 ### Các khoản chờ thu (`cho-thu/index.html`)
 
@@ -82,31 +81,11 @@ Mục quá số ngày đổi bị tô nổi trên danh sách. Đổi giá trị 
 
 **Ctrl+Alt+T** mở popup xem mã nguồn. Không có nút Hướng dẫn.
 
-### Bảng lương (`bang-luong/index.html`)
-
-Ghi bảng lương theo năm lương, trên một máy. Lần đầu mở: năm **2026** trống, chưa có số. Người dùng tự nhập lại. Có thể tạo năm lương sau; năm mới cũng trống.
-
-Bảng có 12 tháng, cột **Tổng**, **Tổng cả năm**, **Refund**, **Trung bình tháng**, **USD**. Các số tổng năm trên trang mặc định bị ẩn. Nút **Hiện tổng năm** mở chúng, nút **Ẩn tổng năm** giấu lại. Khi mở, thẻ tổng hiện trung bình tháng trước thuế và trung bình tháng sau thuế, mỗi số có VNĐ và USD. Cả hai chia cho số tháng đã có **Lương**. USD lấy số VNĐ chia tỷ giá đã lưu. Tỷ giá mặc định 26,000 cho đến khi người dùng đổi. Ô **Tỷ giá USD** lưu trên máy này và đi cùng file backup của app. Nhóm dòng giống sheet lương và mỗi nhóm một màu: thu nhập chịu thuế xanh dương, thu nhập không chịu thuế xanh lá, khấu trừ cá nhân vàng, khấu trừ khác hồng. Trên bảng, tên nhóm viết dọc và gộp suốt các dòng của nhóm, giống ô merge trong Excel. Mọi dòng dữ liệu cùng chiều cao. Cùng màu nhóm dùng trên bảng và cửa sổ nhập.
-
-Bảo hiểm tháng = 8% / 1.5% / 1% của **Lương**. Thu nhập phải đóng thuế = tổng chịu thuế − BHXH − BHYT − BHTN − điều chỉnh bảo hiểm − giảm trừ gia cảnh − số người phụ thuộc × 6,200,000. Cột tổng và cột năm cũng dùng 6,200,000. Thuế tháng và thuế năm theo bậc lũy tiến; căn cứ ≤ 0 thì thuế = 0. **Refund** = tổng thuế 12 tháng − thuế năm.
-
-Thu nhập sau thuế = tổng thu nhập trước thuế − thuế − BHXH − BHYT − BHTN − điều chỉnh bảo hiểm − công đoàn − điều chỉnh công đoàn − ba dòng khấu trừ khác.
-
-**Người phụ thuộc** và **Giảm trừ gia cảnh** nằm trên cùng vùng nhập. Chạm một tháng hoặc tên dòng để mở cửa sổ nhập. Mọi tên dòng luôn hiện. Ô bắt đầu đóng. Chạm ô để mở nhập. Lưu xong ô đóng lại và hiện giá trị đã lưu với nền xanh. Khi ô đang mở, chọn **Áp dụng tháng sau** hoặc **Bỏ qua tháng sau**. Áp dụng thì các tháng sau được điền cùng giá trị. Bỏ qua thì các tháng sau để trống và không hỏi lại giá trị đó. Tháng trước giữ nguyên. **Công đoàn** là số nhập tay, không có công thức phần trăm. Số tiền hiện dấu phẩy phần ngàn ngay khi đang gõ.
-
-Ô đã lưu có nền xanh đậm; ô trống giữ màu nhóm. Đóng cửa sổ nhập thì giá trị đang gõ được lưu. **Bảo hiểm cho người thân** cộng vào thu nhập chịu thuế. **Khấu trừ bảo hiểm cho người thân** trừ vào thu nhập sau thuế.
-
-Cuối cửa sổ tháng hiện thu nhập sau thuế tính được và nút **Xác nhận nhanh**. Không cần gõ số thực nhận: một lần chạm xác nhận số tính được. Nếu tháng còn số thực nhận đã gõ từ trước và số đó lệch, app hiện chênh lệch và không xác nhận. Sửa tháng đã xác nhận thì hủy xác nhận.
-
-**Xuất Excel** tải file `.xlsx`, tên sheet = năm lương + 1 (năm 2026 thì sheet `2027`). Cùng nhãn dòng, nhóm, tháng 1–12, tổng, công thức. **Backup** tải `bang-luong_backup_DDMMYYYY.json`. **Khôi phục** chỉ nhận file của app này.
-
-**Ctrl+Alt+T** mở popup xem mã nguồn. Không có nút Hướng dẫn.
-
 ### Theo dõi lương (`theo-doi-luong/index.html`)
 
-Bản copy của Bảng lương (Claude làm 25/12/2026 để Nick thử), đổi cách nhập cho dễ dùng trên điện thoại. Công thức, bảng, tổng năm, Xuất Excel, Backup, Khôi phục giữ như Bảng lương. Dữ liệu riêng, khóa `tkb_theo_doi_luong_v1`, `app` là `theo-doi-luong`; file của Bảng lương không khôi phục được ở đây và ngược lại. Màu xanh dương, có logo TaKebong (`theo-doi-luong/logo.png`) trên thanh trên cùng và làm icon, có nút **Hướng dẫn**.
+Ban đầu copy từ app Bảng lương (Claude làm 25/12/2026; Bảng lương đã xoá 26/12/2026), đổi cách nhập cho dễ dùng trên điện thoại. Dữ liệu khóa `tkb_theo_doi_luong_v1`, `app` là `theo-doi-luong`. **Xuất Excel** tải `theo-doi-luong_<năm>.xlsx`, tên sheet = năm lương + 1. **Backup** tải `theo-doi-luong_backup_DDMMYYYY.json`, **Khôi phục** chỉ nhận file của app này. Sau thuế = trước thuế − thuế − BHXH − BHYT − BHTN − điều chỉnh bảo hiểm − công đoàn − điều chỉnh công đoàn − ba dòng khấu trừ khác. Màu xanh dương, có logo TaKebong (`theo-doi-luong/logo.png`) trên thanh trên cùng và làm icon, có nút **Hướng dẫn**.
 
-Khác Bảng lương ở cửa sổ nhập:
+Cửa sổ nhập và các phần khác:
 
 - Mọi ô là ô nhập mở sẵn. Gõ là tự lưu, tự chèn dấu phẩy phần nghìn. Phím Enter / **Tiếp** sang ô dưới.
 - Phiếu tháng hiện đủ các dòng theo thứ tự của bảng. Người phụ thuộc, Giảm trừ gia cảnh, Lương, và dòng có số ở tháng này hoặc tháng trước có ô nhập sẵn (`isRowShown`, `COMMON_KEYS`). Dòng khác thu thành vạch mảnh `.thin-row`, chạm vào thì mở ô nhập.
@@ -120,7 +99,7 @@ Khác Bảng lương ở cửa sổ nhập:
 - `taxRules.yearly`: công thức năm (quyết toán), mỗi bộ `{ year, self, dep, auto, brackets }`, áp cả năm 1/1–31/12 từ `year` đến bộ sau (`yearRule`). `auto: true` thì biểu năm = biểu tháng của tháng 12 × 12 (`yearBrackets`).
 - Mặc định từ 01/2026: biểu 5 bậc (Điều 9 Luật Thuế TNCN 109/2025/QH15, phần tiền lương áp dụng từ kỳ tính thuế 2026), giảm trừ 15,500,000 / 6,200,000 (Nghị quyết 110/2025/UBTVQH15), BH 8 / 1.5 / 1%.
 - `calcMonth(v, rule)` tính một tháng; giảm trừ bản thân chỉ tính tháng có Lương. `yearTotals(year, yearData)`: thuế năm trên tổng thu nhập cả năm, giảm trừ bản thân năm = mức năm × số tháng có Lương, người phụ thuộc = tổng số theo tháng × mức năm, bảo hiểm = tổng bảo hiểm các tháng. Refund = tổng thuế tạm tính 12 tháng − thuế năm. `progressiveTax` tính lũy tiến từng phần.
-- Bỏ dòng nhập Giảm trừ gia cảnh. Khóa `giamTruGiaCanh` vẫn có trong mỗi tháng (luôn trống ở dữ liệu mới) để file sao lưu cùng dạng với Bảng lương; số cũ trong khóa này không còn được dùng. Mở app hoặc đổi công thức: tháng đã xác nhận mà số tính ra nay khác số thực nhận đã lưu thì bỏ xác nhận (`recheckConfirmed`).
+- Bỏ dòng nhập Giảm trừ gia cảnh. Khóa `giamTruGiaCanh` vẫn có trong mỗi tháng (luôn trống ở dữ liệu mới) để file sao lưu cũ vẫn khôi phục được; số cũ trong khóa này không còn được dùng. Mở app hoặc đổi công thức: tháng đã xác nhận mà số tính ra nay khác số thực nhận đã lưu thì bỏ xác nhận (`recheckConfirmed`).
 - Xuất Excel: công thức bảo hiểm, người phụ thuộc, thuế mỗi cột tháng lấy theo công thức tháng đó; cột năm theo công thức năm; dòng 34 là Giảm trừ bản thân.
 
 **Nhập từ PDF**: chọn một hoặc nhiều file phiếu lương PDF. Nhiều file (`nextPdf`, `showBatchPreview`): đọc lần lượt, dùng mật khẩu đã lưu hoặc vừa gõ, file mở không được thì hỏi riêng (Hủy là bỏ qua file đó); một bảng chung mỗi tháng một dòng (thực nhận phiếu, app tính, xanh khớp / đỏ lệch, "sẽ thay" nếu tháng đã có Lương); hai file cùng tháng lấy file chọn sau; **Điền tất cả** điền mọi tháng (`applyPdfResult`). File có mật khẩu thì app hỏi mật khẩu; ô "Nhớ mật khẩu trên máy này" (mặc định bật) lưu mật khẩu dạng chữ thường vào `localStorage` khóa riêng `tkb_theo_doi_luong_pdf_pw`, không nằm trong dữ liệu app nên không vào Backup app hay Backup hub. Mật khẩu đã lưu sai thì hỏi lại. Xóa bằng nút **Quên mật khẩu đã lưu** trong Cài đặt (Nick chọn lưu sau khi nghe rủi ro, 25/12/2026). App đọc chữ ngay trên máy bằng pdf.js 3.11.174 bản legacy, để sẵn trong `theo-doi-luong/pdfjs/` (Apache-2.0, chỉ tải khi bấm nút). Ghép chữ theo dòng: nửa trái là nhãn, nửa phải là số (`readPdfLines`). `parsePayslip` lấy tháng/năm từ `Payroll cycle`, `Number of dependents`, rồi các dòng từ mục `I/TAXABLE PAYMENTS` đến `Paid to Employee Account`; tên, mã nhân viên, ngân hàng không đọc vào. Nhãn → dòng app nằm ở `PDF_MAP`; nhãn có số mà không có trong `PDF_MAP` thì liệt kê là "chưa khớp", không điền. `PDF_CHECKS` so Total Taxable, BHXH/BHYT/BHTN, thuế, Paid to Employee Account với số app tính; lệch tô đỏ. Ô trống hoặc 0 trên phiếu → để trống. Bấm **Điền vào app** thì thay số các dòng có trên phiếu của tháng đó, lấy `Paid to Employee Account` làm số thực nhận (`actual`); khớp số app tính thì tháng tự xác nhận (xanh lá), lệch thì tháng đỏ. Tháng chưa có Lương: chạm số tháng hiện lựa chọn **Nhập từ PDF** / **Nhập tay**; phiếu khác tháng đã chọn thì xem trước có cảnh báo. PDF là ảnh scan (không có chữ) thì không đọc được.
@@ -148,13 +127,12 @@ Nút **Chia sẻ** gửi link `theo-doi-luong/` (không kèm dữ liệu, bỏ `
 - 1.8.1 (c557724): ẩn bảng chi tiết các tháng ở trang chính (`.table-wrap` có class `hidden`, bảng vẫn vẽ trong DOM); xem/sửa qua ô tháng. Mất cách chạm tên dòng để nhập cả 12 tháng (`openRowEdit` còn trong code, không còn chỗ bấm)
 - 1.9.0 (a8d081b): Xuất PDF qua hộp in (không chạy khi mở từ màn hình chính)
 - 1.10.0 (059ddcd): Xuất PDF tạo file PDF chữ thật bằng jsPDF + font TKB Sans, lưu qua bảng Chia sẻ; số tháng không bị cắt; USD trên thẻ dạng $ làm tròn lên
-- 1.10.1: Nhập từ PDF: nhãn bị xuống dòng ở dấu gạch nối (vd "Gross Non- Taxable OT Payment") giờ khớp dòng OT không chịu thuế (`normLabel` bỏ khoảng trắng quanh dấu gạch)
+- 1.10.1 (79af634): Nhập từ PDF: nhãn bị xuống dòng ở dấu gạch nối (vd "Gross Non- Taxable OT Payment") giờ khớp dòng OT không chịu thuế (`normLabel` bỏ khoảng trắng quanh dấu gạch)
+- 1.10.2: bỏ chữ nhắc app Bảng lương trong Hướng dẫn (Bảng lương đã xoá)
 
 **Xuất PDF** (`exportPdf`, `loadJsPdf`, `buildPrintRows`, `buildPdfDoc`, `savePdfFile`): tạo file PDF chữ thật ngay trên máy bằng jsPDF 4.2.1 (MIT), để sẵn trong `theo-doi-luong/jspdf/` cùng font **TKB Sans** (bản cắt gọn chỉ Latin + tiếng Việt của Liberation Sans 2.1.5, đổi tên theo yêu cầu OFL; `OFL.txt`, `README.txt`). Chỉ tải khi bấm nút, thêm khoảng 520 KB (jsPDF 420 KB + 2 font ~50 KB). Không dùng hộp in nữa (1.9.0 dùng `window.print()`, không chạy khi mở app từ biểu tượng màn hình chính iPhone). File `Theo_doi_luong_<năm>.pdf` mở bảng Chia sẻ (`navigator.share` với file) để lưu vào Tệp; Safari đòi người dùng vừa chạm, nếu báo `NotAllowedError` thì app hỏi "File PDF đã sẵn sàng", bấm Đồng ý là mở lại bảng Chia sẻ; máy không có chia sẻ file thì tải xuống. A4 ngang 1 trang (lề 8mm): dải header (logo, "Bảng theo dõi lương năm …", ngày giờ xuất, tỷ giá, phiên bản); 6 thẻ tóm tắt (trước thuế, thuế cả năm, sau thuế, refund (âm thì đỏ, ghi "phải nộp thêm"), trung bình tháng trước thuế, trung bình tháng sau thuế; hai thẻ trung bình kèm USD dạng `$1,742`, làm tròn lên số nguyên theo ý Nick), lấy cùng `yearTotals` với cột "Tổng cả năm" và khung Tổng năm của app; bảng 12 tháng + Tổng + Tổng cả năm (Nick bỏ cột Refund / TB tháng / USD). Dòng nào cả năm không có số thì bỏ. Màu theo sheet 2028 trong file Excel lương của Nick: tiêu đề `#5b9bd5` chữ trắng; chịu thuế `#d9e1f2`, không chịu thuế `#92d050`, giảm trừ / khấu trừ cá nhân `#fff2cc`, khấu trừ khác `#e2efda`, tô xen kẽ; thuế đỏ, sau thuế xanh lá, số âm đỏ, tháng lệch thực nhận tô đỏ ở tiêu đề. Cột: nhóm 18mm, tên dòng 34mm, Tổng / Tổng cả năm 21mm, 12 tháng chia phần còn lại. Cỡ chữ tự co theo chiều cao dòng (tối đa 7.5pt) và theo số dài nhất của cột tháng / cột tổng nên số không bị cắt (đã thử số 14 chữ số, đủ 38 dòng vẫn 1 trang); tên dòng dài thu nhỏ tới 80% rồi mới cắt "…".
 
-> Bàn giao cho Cursor: thư mục `theo-doi-luong/` do Claude viết, tách khỏi `bang-luong/`. Không sửa `bang-luong/` cho app này. Trong `index.html`, `emptyBangLuong(appId)` và `validBangLuong(data, appId)` nhận thêm `appId` (mặc định `bang-luong`) để dùng chung cho hai app.
-
-> Việc cho Cursor (Nick giao, 25/12/2026): ô **Tỷ giá USD** trong `bang-luong/` (`fldRate`) chỉ hiện dấu phẩy phần nghìn khi rời ô. Nick muốn mọi ô số chèn dấu ngay khi gõ (kiểu 1,234,567.5). Cách đã làm trong `theo-doi-luong/index.html`: `formatDecimalTyping` + `bindLiveDecimal`.
+> Bàn giao cho Cursor: thư mục `theo-doi-luong/` do Claude viết. Trong `index.html`, `emptyBangLuong(appId)` và `validBangLuong(data, appId)` (giữ tên cũ) dựng / kiểm tra dữ liệu Theo dõi lương, `appId` bắt buộc. Thư mục `bang-luong/` đã xoá 26/12/2026 theo lời Nick; lấy lại từ lịch sử git nếu cần.
 
 ## Cấu trúc file
 
@@ -168,10 +146,8 @@ TKB_Apps/
 │   └── index.html          ← toàn bộ app Các khoản chờ thu (HTML + CSS + JS)
 ├── luu-mat-khau/
 │   └── index.html          ← toàn bộ app Lưu mật khẩu (HTML + CSS + JS)
-├── bang-luong/
-│   └── index.html          ← toàn bộ app Bảng lương (HTML + CSS + JS)
 ├── theo-doi-luong/
-│   ├── index.html          ← app Theo dõi lương (bản copy Bảng lương, nhập kiểu phiếu)
+│   ├── index.html          ← app Theo dõi lương (HTML + CSS + JS)
 │   ├── logo.png            ← logo TaKebong 192×192
 │   ├── pdfjs/              ← pdf.js legacy (pdf.min.js, pdf.worker.min.js, LICENSE) cho Nhập từ PDF
 │   └── jspdf/              ← jsPDF (MIT) + font TKB Sans (OFL) cho Xuất PDF
@@ -179,7 +155,7 @@ TKB_Apps/
     └── update-build-info.yml
 ```
 
-Muốn đổi giao diện hoặc luật của app chờ thu: sửa `cho-thu/index.html`. Muốn đổi kho mật khẩu: sửa `luu-mat-khau/index.html`. Muốn đổi bảng lương: sửa `bang-luong/index.html`. Muốn thêm app mới: tạo thư mục mới có `index.html`, thêm một nút vào `#appList` trong `index.html` ở gốc, thêm một dòng vào mảng `APPS` cùng file nếu app lưu `localStorage`, và thêm file HTML đó vào `stamp_html` trong `.github/workflows/update-build-info.yml`. Nhớ gắn `cache-bust.js`, thanh trên cùng có nút ngôi nhà và nút ↻, và dòng Cập nhật lúc giống các trang hiện có.
+Muốn đổi giao diện hoặc luật của app chờ thu: sửa `cho-thu/index.html`. Muốn đổi kho mật khẩu: sửa `luu-mat-khau/index.html`. Muốn đổi theo dõi lương: sửa `theo-doi-luong/index.html`. Muốn thêm app mới: tạo thư mục mới có `index.html`, thêm một nút vào `#appList` trong `index.html` ở gốc, thêm một dòng vào mảng `APPS` cùng file nếu app lưu `localStorage`, và thêm file HTML đó vào `stamp_html` trong `.github/workflows/update-build-info.yml`. Nhớ gắn `cache-bust.js`, thanh trên cùng có nút ngôi nhà và nút ↻, và dòng Cập nhật lúc giống các trang hiện có.
 
 ## Chỗ lưu dữ liệu
 
@@ -189,11 +165,11 @@ Mỗi khoản gồm: `id`, `name`, `type`, `claimSub`, `claimSubOther`, `otherTy
 
 App lưu mật khẩu dùng khóa `tkb_luu_mat_khau_v1`. Giá trị trong khóa này là JSON `{ app, version, kdf, hash, iterations, salt, iv, ciphertext }`. Không lưu mật khẩu chủ, mật khẩu thứ hai, hay giá trị mục ở dạng đọc được.
 
-App bảng lương dùng khóa `tkb_bang_luong_v1`. JSON `{ app, version, currentYear, usdRate, years }`. `usdRate` là tỷ giá USD, mặc định 26000. Mỗi năm có 12 tháng; mỗi tháng có các ô nhập, số thực nhận, và cờ đã xác nhận. Ô trống lưu `null`.
+App theo dõi lương dùng khóa `tkb_theo_doi_luong_v1`. JSON `{ app, version, currentYear, usdRate, years, taxRules }`. `usdRate` là tỷ giá USD, mặc định 26000. Mật khẩu PDF (nếu nhớ) ở khóa riêng `tkb_theo_doi_luong_pdf_pw`. Khóa cũ `tkb_bang_luong_v1` có thể còn trong trình duyệt nếu từng dùng Bảng lương; không app nào đọc nó nữa. Mỗi năm có 12 tháng; mỗi tháng có các ô nhập, số thực nhận, và cờ đã xác nhận. Ô trống lưu `null`.
 
 Sao lưu từng app: trong từng app, nút **Backup** tải JSON, nút **Khôi phục** đọc lại file đó. Sao lưu cả hub: trên menu, **Backup** đọc mọi khóa trong `APPS` và ghi vào một file; **Khôi phục** ghi đè từng khóa có trong file, riêng kho mật khẩu thì hỏi mật khẩu chủ. Khôi phục luôn thay hết, không gộp với dữ liệu đang có. File từng app và file cả hub không dùng lẫn chỗ. File chờ thu chỉ khôi phục trong app chờ thu. File bảng lương chỉ khôi phục trong app bảng lương.
 
-Trong `bang-luong/index.html`: `calcFromValues`, `monthTax`, `yearTax` tính bảo hiểm, thuế, thực nhận. `copyStableToNext` chép dòng ổn định sang tháng trống kế. `exportExcel` ghi file `.xlsx` không dùng thư viện. `backupApp` / `importJsonFile` sao lưu JSON của app này.
+Trong `theo-doi-luong/index.html`: `calcMonth`, `yearTotals`, `progressiveTax` tính bảo hiểm, thuế, thực nhận theo công thức trong Cài đặt. `exportExcel` ghi file `.xlsx` không dùng thư viện. `backupApp` / `importJsonFile` sao lưu JSON của app này.
 
 ## Cách mã hóa kho mật khẩu
 
