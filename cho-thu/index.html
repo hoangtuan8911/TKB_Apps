@@ -35,6 +35,8 @@
     flex: 1; margin: 0; font-size: 1.05rem; font-weight: 800;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
+  .topbar .titles { flex: 1; min-width: 0; }
+  .topbar .ver { display: block; max-width: 100%; padding: 0; border: none; background: none; font: inherit; font-size: 0.72rem; color: #e0e7ff; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
   .btn-home, .btn-refresh {
     width: 36px; height: 36px; padding: 0; border: none; border-radius: 10px;
     display: inline-flex; align-items: center; justify-content: center;
@@ -143,7 +145,10 @@
 <body>
   <header class="topbar">
     <a id="btnHome" class="btn-home" href="../?v=999a1a0" aria-label="Trang chủ" title="Trang chủ">⌂</a>
-    <h1>Các khoản chờ thu</h1>
+    <div class="titles">
+      <h1>Các khoản chờ thu</h1>
+      <button type="button" class="ver" id="appVer" title="Có gì mới"></button>
+    </div>
     <button id="btnRefresh" class="btn-refresh" type="button" aria-label="Làm mới" title="Làm mới">↻</button>
   </header>
   <div class="wrap">
@@ -279,6 +284,21 @@
     </div>
   </div>
 
+  <div id="newsOverlay" class="overlay hidden">
+    <div class="card">
+      <h2>Có gì mới</h2>
+      <ul>
+        <li><b>1.2.4:</b> hiện số phiên bản và mục Có gì mới (chạm dòng phiên bản dưới tên app).</li>
+        <li><b>1.2.3:</b> bỏ phím Ctrl+Alt+T xem mã nguồn.</li>
+        <li><b>1.2.2:</b> mở app bằng link riêng mà chưa đăng nhập trang chủ thì ẩn nút ⌂.</li>
+        <li><b>1.2.1:</b> mặc định lọc Chưa thu, ẩn khoản đã thu.</li>
+        <li><b>1.2.0:</b> thêm Backup và Khôi phục.</li>
+        <li><b>1.1.0:</b> làm lại app: khoản thu theo loại, thanh trên cùng mới.</li>
+        <li><b>1.0.x:</b> nút ↻ ở góc, bỏ popup hướng dẫn; ô ngày cao bằng ô chữ.</li>
+      </ul>
+      <div class="row-btns"><button id="btnCloseNews" class="btn btn-primary" type="button">Đóng</button></div>
+    </div>
+  </div>
   <div id="confirmOverlay" class="overlay hidden">
     <div class="card">
       <h2 id="confirmTitle">Xác nhận</h2>
@@ -295,6 +315,7 @@
 (function () {
   const STORE_KEY = "tkb_cho_thu_v1";
   const APP_ID = "cho-thu";
+  const APP_VERSION = "1.2.4";
 
   let items = [];
   // Mặc định chỉ hiện khoản đang chờ và quá hạn; khoản đã thu ẩn.
@@ -483,6 +504,11 @@
 
   function show(id) { document.getElementById(id).classList.remove("hidden"); }
   function hide(id) { document.getElementById(id).classList.add("hidden"); }
+  // Dòng phiên bản dưới tên app (giờ cập nhật lấy từ buildInfo do GitHub Actions ghi); chạm để xem Có gì mới.
+  document.getElementById("appVer").textContent = "v" + APP_VERSION + " · " +
+    document.getElementById("buildInfo").textContent.replace("Cập nhật lúc", "cập nhật").trim() + " · Có gì mới";
+  document.getElementById("appVer").addEventListener("click", function () { show("newsOverlay"); });
+  document.getElementById("btnCloseNews").addEventListener("click", function () { hide("newsOverlay"); });
   function setPageMsg(t) { document.getElementById("pageMsg").textContent = t || ""; }
 
   function syncTypeFields() {

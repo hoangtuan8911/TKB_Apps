@@ -68,6 +68,7 @@ Ngày dự kiến thu luôn sửa tay được. Sửa khác ngày app vừa tín
 - **Khôi phục** chỉ nhận file của app này, kể cả file do nút **Xuất** bản trước tải về (`cho-thu-backup.json`, `app` là `cho-thu`). Hỏi xác nhận rồi thay toàn bộ dữ liệu. Hủy thì dữ liệu giữ nguyên. File sao lưu cả hub hoặc file sai thì báo lỗi và giữ dữ liệu cũ. File của Lưu mật khẩu cũng bị từ chối ở đây.
 - Khoản lưu từ bản cũ vẫn hiện. Mở sửa thì vào form mới, ô cũ điền sẵn, loại để trống cho đến khi chọn. Lưu lại thì phải đủ trường bắt buộc của loại đã chọn.
 - Không có phím xem mã nguồn (bỏ ngày 26/12/2026 theo quy tắc mới của anh).
+- Phiên bản: `APP_VERSION` (1.2.4), hiện dưới tên app kèm giờ cập nhật; chạm vào mở "Có gì mới" (`#newsOverlay`). Mỗi lần sửa: tăng số (nhỏ → số cuối, lớn → số giữa) và thêm 1 dòng vào Có gì mới.
 
 ### Lưu mật khẩu (`luu-mat-khau/index.html`)
 
@@ -88,6 +89,8 @@ Mục quá số ngày đổi bị tô nổi trên danh sách. Đổi giá trị 
 **Backup** tải `luu-mat-khau_backup_DDMMYYYY.json`. File chỉ chứa khối mã hóa, không có mật khẩu chữ thường. **Khôi phục** hỏi mật khẩu chủ, rồi hỏi xác nhận, rồi ghi đè. File sai hoặc sai mật khẩu chủ thì dữ liệu giữ nguyên. Hủy khôi phục hoặc hủy xóa thì dữ liệu giữ nguyên. Có thể khôi phục từ màn tạo kho hoặc màn khóa, không cần mở kho trước.
 
 Không có phím xem mã nguồn (bỏ ngày 26/12/2026). Không có nút Hướng dẫn.
+
+Phiên bản: `APP_VERSION` (1.0.3), hiện dưới tên app kèm giờ cập nhật; chạm vào mở "Có gì mới" (`#newsOverlay`). Mỗi lần sửa: tăng số và thêm 1 dòng vào Có gì mới.
 
 ### Theo dõi lương (`theo-doi-luong/index.html`)
 
