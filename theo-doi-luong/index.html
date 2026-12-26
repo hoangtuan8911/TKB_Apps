@@ -210,6 +210,16 @@
     width: 100%; height: 44px; border: 1px solid #94a3b8; border-radius: 8px; padding: 0 8px; font-size: 1rem; text-align: right; background: #fff;
   }
   .month-pick { display: flex; gap: 6px; }
+  .dep-card { border: 2px solid #cbd5e1; background: #f8fafc; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+  .dep-card .rc-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .dep-card .rc-head b { flex: 1; color: #1e3a8a; }
+  .dep-card input, .dep-card select { height: 36px; border: 1px solid #94a3b8; border-radius: 8px; padding: 0 8px; font-size: 0.95rem; background: #fff; }
+  .dep-card .dep-row { display: grid; grid-template-columns: 96px 1fr; gap: 8px; align-items: center; margin-bottom: 6px; }
+  .dep-card .dep-row label { font-size: 0.86rem; font-weight: 800; }
+  .dep-card .month-pick select { flex: 1; }
+  .dep-sum { background: #ecfdf5; color: #047857; font-weight: 700; border-radius: 10px; padding: 8px 10px; margin: 8px 0 0; }
+  .dep-sum.none { background: #f1f5f9; color: #475569; font-weight: 600; }
+  .dep-err { color: var(--bad); font-weight: 700; font-size: 0.85rem; min-height: 1em; }
   .br-row { display: grid; grid-template-columns: minmax(0, 1fr) 80px 40px; gap: 6px; align-items: center; margin-bottom: 6px; }
   .br-row .rest { font-size: 0.9rem; color: #334155; padding-left: 6px; }
   .br-row .btn-x { height: 40px; padding: 0; background: #fecaca; color: #b91c1c; }
@@ -407,6 +417,11 @@
       <p class="hint">Áp cho cả năm 1/1–31/12, từ năm áp dụng đến khi có công thức năm mới. Giảm trừ bản thân cả năm = mức tháng × số tháng có Lương.</p>
       <div id="yearRuleList"></div>
       <button id="btnAddYearRule" class="btn btn-outline" type="button">+ Thêm công thức năm</button>
+      <h3 class="set-h">Người phụ thuộc (quyết toán năm)</h3>
+      <p class="hint">Tối đa 3 người. Mỗi người được tính từ tháng bắt đầu đến tháng kết thúc (để trống là vẫn còn), kể cả tháng phiếu chưa nhập. Chưa khai ai thì quyết toán cộng số đã nhập ở từng tháng. Ô người phụ thuộc trong phiếu tháng vẫn là số công ty trừ khi tạm tính.</p>
+      <div id="depList"></div>
+      <button id="btnAddDep" class="btn btn-outline" type="button">+ Thêm người phụ thuộc</button>
+      <p id="depSummary" class="dep-sum"></p>
       <h3 class="set-h">Mật khẩu file PDF</h3>
       <p id="pdfPwState" class="hint"></p>
       <button id="btnForgetPw" class="btn btn-danger" type="button">Quên mật khẩu đã lưu</button>
@@ -441,6 +456,7 @@
         <li><b>↓ Các tháng sau</b> chép số ở ô đang chọn sang mọi tháng sau.</li>
         <li>Cuối phiếu tháng là thu nhập sau thuế tính được. Đúng thì chạm <b>Xác nhận nhanh</b>. Tháng đã xác nhận có số tháng màu xanh lá; số lệch màu đỏ.</li>
         <li>Nút <b>☰</b> trên cùng mở menu: Hướng dẫn, Cài đặt, Chia sẻ, Tạo năm sau, Xuất Excel, Xuất PDF, Backup, Khôi phục. <b>Xuất PDF</b> tạo file PDF 1 trang A4 ngang (thẻ tóm tắt + bảng 12 tháng, bỏ dòng cả năm không có số) rồi mở bảng Chia sẻ; chọn Lưu vào Tệp để lưu. Chạy được cả khi mở app từ biểu tượng màn hình chính. Dòng nhỏ dưới tên app là số phiên bản và giờ cập nhật.</li>
+        <li><b>Người phụ thuộc khi quyết toán:</b> vào Cài đặt, khai tối đa 3 người, mỗi người có tháng bắt đầu và tháng kết thúc (trống là vẫn còn). Quyết toán năm tính đủ các tháng đó, kể cả tháng phiếu chưa nhập. Chưa khai ai thì quyết toán cộng số đã nhập từng tháng.</li>
         <li><b>Nhập từ PDF</b> (nút ngay sau ô tháng 12): chọn một hoặc nhiều file phiếu lương PDF (chọn nhiều file trong ứng dụng Tệp). Nhiều file thì app hiện một bảng chung, mỗi tháng một dòng, bấm <b>Điền tất cả</b> một lần; hai file cùng tháng thì lấy file chọn sau. Lần đầu gõ mật khẩu file; tick "Nhớ mật khẩu trên máy này" thì lần sau app tự mở (mật khẩu chỉ nằm trong trình duyệt này, không có trong Backup; xóa ở Cài đặt). App đọc chữ ngay trên máy, hiện bảng xem trước và phần so với tổng trên phiếu. Chạm <b>Điền vào app</b> thì số trên phiếu thay số đang có của tháng đó, và tháng chuyển trạng thái đã xác nhận (xanh lá) nếu thực nhận app tính khớp phiếu; lệch thì tháng màu đỏ. Tháng chưa có số: chạm số tháng sẽ hỏi <b>Nhập từ PDF</b> hay <b>Nhập tay</b>. Dòng nào trên phiếu chưa khớp dòng trong app thì app liệt kê ra, không điền.</li>
         <li><b>Chia sẻ</b> gửi link app này (không kèm số liệu). Người nhận mở link sẽ có app trống của riêng họ.</li>
         <li>Dữ liệu lưu trên máy này. Backup thường xuyên để không mất.</li>
@@ -460,7 +476,7 @@
 <script>
 (function () {
   const APP_ID = "theo-doi-luong";
-  const APP_VERSION = "1.11.0"; // sửa nhỏ tăng số cuối, sửa lớn tăng số giữa
+  const APP_VERSION = "1.12.0"; // sửa nhỏ tăng số cuối, sửa lớn tăng số giữa
   const STORE_KEY = "tkb_theo_doi_luong_v1";
   const START_YEAR = 2026;
   const DEFAULT_USD_RATE = 26000;
@@ -540,7 +556,7 @@
   function emptyStore() {
     const years = {};
     years[String(START_YEAR)] = emptyYear();
-    return { app: APP_ID, version: 1, currentYear: START_YEAR, usdRate: DEFAULT_USD_RATE, years: years, taxRules: clone(DEFAULT_TAX_RULES) };
+    return { app: APP_ID, version: 1, currentYear: START_YEAR, usdRate: DEFAULT_USD_RATE, years: years, taxRules: clone(DEFAULT_TAX_RULES), dependents: [] };
   }
   function currentUsdRate() {
     const rate = store && store.usdRate;
@@ -601,7 +617,30 @@
   }
   function ensureTaxRules(data) {
     if (data && !data.taxRules) data.taxRules = clone(DEFAULT_TAX_RULES);
+    if (data && !data.dependents) data.dependents = [];
     return data;
+  }
+
+  // Người phụ thuộc khai trong Cài đặt (tối đa 3): { name, from: "YYYY-MM", to: "YYYY-MM" | null }.
+  function validDependents(list) {
+    const mk = /^\d{4}-(0[1-9]|1[0-2])$/;
+    return Array.isArray(list) && list.length <= 3 && list.every(function (d) {
+      return d && typeof d.name === "string" && mk.test(d.from) && (d.to === null || (mk.test(d.to) && d.to >= d.from));
+    });
+  }
+  // Số tháng giảm trừ người phụ thuộc khi quyết toán năm; null nếu chưa khai ai (dùng số nhập từng tháng).
+  function depMonthsList(year) {
+    const list = store.dependents || [];
+    if (!list.length) return null;
+    return list.map(function (d) {
+      const a = d.from > year + "-01" ? d.from : year + "-01";
+      const b = d.to && d.to < year + "-12" ? d.to : year + "-12";
+      return a > b ? 0 : (Number(b.slice(5)) - Number(a.slice(5)) + 1);
+    });
+  }
+  function depMonths(year) {
+    const l = depMonthsList(year);
+    return l ? l.reduce(function (s, x) { return s + x; }, 0) : null;
   }
 
   function validStore(data) {
@@ -611,6 +650,7 @@
     if (!Number.isInteger(data.currentYear) || !data.years[String(data.currentYear)]) return false;
     if (data.usdRate != null && !(typeof data.usdRate === "number" && Number.isFinite(data.usdRate) && data.usdRate > 0)) return false;
     if (data.taxRules != null && !validTaxRules(data.taxRules)) return false;
+    if (data.dependents != null && !validDependents(data.dependents)) return false;
     return keys.every(function (k) { return /^\d{4}$/.test(k) && validYear(data.years[k]); });
   }
 
@@ -720,7 +760,10 @@
     const taxable = sumKeys(sumV, TAXABLE_KEYS);
     const nontax = sumKeys(sumV, NONTAX_KEYS);
     const yearFamily = yr.self * monthsWithPay;
-    const taxBase = taxable - ins.bhxh - ins.bhyt - ins.bhtn - sumV.dieuChinhBaoHiem - yearFamily - sumV.nguoiPhuThuoc * yr.dep;
+    // Người phụ thuộc quyết toán: theo Cài đặt nếu đã khai, không thì cộng số nhập từng tháng.
+    const depYear = depMonths(year);
+    const nptYear = depYear == null ? sumV.nguoiPhuThuoc : depYear;
+    const taxBase = taxable - ins.bhxh - ins.bhyt - ins.bhtn - sumV.dieuChinhBaoHiem - yearFamily - nptYear * yr.dep;
     const yearCalc = {
       taxable: taxable, nontax: nontax, pretax: taxable + nontax,
       bhxh: ins.bhxh, bhyt: ins.bhyt, bhtn: ins.bhtn, family: yearFamily, monthFamily: ins.family,
@@ -736,7 +779,7 @@
     const avgNet = denom ? yearNet / denom : 0;
     return {
       sumV: sumV, yearCalc: yearCalc, yearNet: yearNet, taxSum: taxSum, netSum: netSum,
-      refund: refund, monthsWithPay: monthsWithPay, avgPretax: avgPretax, avgNet: avgNet
+      refund: refund, monthsWithPay: monthsWithPay, avgPretax: avgPretax, avgNet: avgNet, nptYear: nptYear
     };
   }
 
@@ -954,9 +997,10 @@
           shown + "</button>";
       });
       const total = row.kind === "count" ? String(totals.sumV[row.key]) : formatMoney(totals.sumV[row.key]);
+      const yearCol = row.key === "nguoiPhuThuoc" ? String(totals.nptYear) : total;
       return "<tr class='data-row grp-" + row.group + "'>" + (titleCell || "") +
         "<td class='sticky-b'><button type='button' class='row-open' data-key='" + row.key + "'>" + row.label + "</button></td>" +
-        extraCells("", monthVals, total, total, "", "", "") + "</tr>";
+        extraCells("", monthVals, total, yearCol, "", "", "") + "</tr>";
     }
     function calcInsRow(label, key, titleCell) {
       const monthVals = monthCalcs.map(function (c) { return formatMoney(c[key]); });
@@ -1246,7 +1290,9 @@
           return val == null ? "" : cellNum(col + er.r, val);
         });
         xml += cellF("O" + er.r, "SUM(C" + er.r + ":N" + er.r + ")", totals.sumV[er.key]);
-        xml += cellF("P" + er.r, "O" + er.r, totals.sumV[er.key]);
+        // Người phụ thuộc cột năm: số tháng quyết toán theo Cài đặt (nếu đã khai).
+        if (er.key === "nguoiPhuThuoc" && totals.nptYear !== totals.sumV[er.key]) xml += cellNum("P" + er.r, totals.nptYear);
+        else xml += cellF("P" + er.r, "O" + er.r, totals.sumV[er.key]);
       }
       rows.push('<row r="' + er.r + '">' + xml + "</row>");
     });
@@ -1282,7 +1328,8 @@
     calc("Thuế TNCN", "tax", totals.taxSum, totals.yearCalc.tax, "tax");
     calc("Tổng thu nhập sau thuế", "net", totals.netSum, totals.yearNet, "net");
     function input(g, row, grp) {
-      add(g, row.label, yearData.months.map(function (m) { return m.v[row.key]; }), totals.sumV[row.key], totals.sumV[row.key], grp, row.kind === "count");
+      add(g, row.label, yearData.months.map(function (m) { return m.v[row.key]; }), totals.sumV[row.key],
+        row.key === "nguoiPhuThuoc" ? totals.nptYear : totals.sumV[row.key], grp, row.kind === "count");
     }
     const gt = group("deduct", "Giảm trừ");
     TOP_INPUTS.forEach(function (key) { input(gt, INPUTS.find(function (r) { return r.key === key; })); });
@@ -1994,7 +2041,53 @@
     }).join("");
   }
   // Công thức đang dùng = công thức của tháng hiện tại / năm hiện tại trên máy.
+  // Mục Người phụ thuộc trong Cài đặt.
+  function escAttr(t) { return String(t).replace(/&/g, "&amp;").replace(/'/g, "&#39;").replace(/</g, "&lt;"); }
+  function renderDeps() {
+    const list = store.dependents;
+    const thisYear = new Date().getFullYear();
+    const lastYear = Math.max(thisYear, store.currentYear) + 3;
+    function yearOpts(sel, allowEmpty) {
+      let o = allowEmpty ? "<option value=''>—</option>" : "";
+      for (let y = 2020; y <= lastYear; y++) o += "<option value='" + y + "'" + (String(y) === sel ? " selected" : "") + ">" + y + "</option>";
+      return o;
+    }
+    function monthOpts(sel, allowEmpty) {
+      let o = allowEmpty ? "<option value=''>Còn tính</option>" : "";
+      for (let m = 1; m <= 12; m++) o += "<option value='" + pad(m) + "'" + (pad(m) === sel ? " selected" : "") + ">" + pad(m) + "</option>";
+      return o;
+    }
+    document.getElementById("depList").innerHTML = list.map(function (d, i) {
+      const to = d.to || "";
+      return "<div class='dep-card' data-dep='" + i + "'><div class='rc-head'><b>Người " + (i + 1) + "</b>" +
+        "<button type='button' class='btn btn-danger' data-del-dep='" + i + "'>Xoá</button></div>" +
+        "<div class='dep-row'><label>Tên gọi</label><input data-f='name' maxlength='30' placeholder='(không bắt buộc)' value='" + escAttr(d.name) + "'></div>" +
+        "<div class='dep-row'><label>Tính từ</label><div class='month-pick'><select data-f='fromM'>" + monthOpts(d.from.slice(5)) + "</select>" +
+        "<select data-f='fromY'>" + yearOpts(d.from.slice(0, 4)) + "</select></div></div>" +
+        "<div class='dep-row'><label>Đến tháng</label><div class='month-pick'><select data-f='toM'>" + monthOpts(to.slice(5), true) + "</select>" +
+        "<select data-f='toY'" + (to ? "" : " disabled") + ">" + yearOpts(to.slice(0, 4), true) + "</select></div></div>" +
+        "<div class='dep-err'></div></div>";
+    }).join("");
+    const add = document.getElementById("btnAddDep");
+    add.disabled = list.length >= 3;
+    add.textContent = list.length >= 3 ? "Đã đủ 3 người phụ thuộc" : "+ Thêm người phụ thuộc (còn " + (3 - list.length) + ")";
+    const y = store.currentYear;
+    const months = depMonthsList(y);
+    const sum = document.getElementById("depSummary");
+    const dep = yearRule(y).dep;
+    if (months) {
+      const total = months.reduce(function (a, b) { return a + b; }, 0);
+      sum.className = "dep-sum";
+      sum.textContent = "Quyết toán " + y + ": " + months.join(" + ") + " = " + total + " tháng × " + formatMoney(dep) + " = " + formatMoney(total * dep);
+    } else {
+      sum.className = "dep-sum none";
+      const t = yearTotals(y, currentYearData());
+      sum.textContent = "Chưa khai ai: quyết toán " + y + " cộng số đã nhập từng tháng (" + t.nptYear + " tháng).";
+    }
+  }
+
   function renderSettings() {
+    renderDeps();
     const now = new Date();
     const activeMonth = monthRule(now.getFullYear(), now.getMonth());
     const activeYear = yearRule(now.getFullYear());
@@ -2431,6 +2524,36 @@
   });
   document.getElementById("btnAddMonthRule").addEventListener("click", function () { openRuleEdit("month", -1); });
   document.getElementById("btnAddYearRule").addEventListener("click", function () { openRuleEdit("year", -1); });
+  document.getElementById("btnAddDep").addEventListener("click", function () {
+    if (store.dependents.length >= 3) return;
+    store.dependents.push({ name: "", from: store.currentYear + "-01", to: null });
+    saveStore(); render(); renderDeps();
+  });
+  const depList = document.getElementById("depList");
+  depList.addEventListener("click", function (e) {
+    const del = e.target.closest("[data-del-dep]");
+    if (!del) return;
+    store.dependents.splice(Number(del.getAttribute("data-del-dep")), 1);
+    saveStore(); render(); renderDeps();
+  });
+  depList.addEventListener("input", function (e) {
+    if (e.target.getAttribute("data-f") !== "name") return;
+    store.dependents[Number(e.target.closest("[data-dep]").getAttribute("data-dep"))].name = e.target.value;
+    saveStore();
+  });
+  depList.addEventListener("change", function (e) {
+    const f = e.target.getAttribute("data-f");
+    if (!f || f === "name") return;
+    const card = e.target.closest("[data-dep]");
+    const d = store.dependents[Number(card.getAttribute("data-dep"))];
+    const get = function (k) { return card.querySelector("[data-f='" + k + "']").value; };
+    const from = get("fromY") + "-" + get("fromM");
+    let to = null;
+    if (get("toM")) to = (get("toY") || from.slice(0, 4)) + "-" + get("toM");
+    if (to && to < from) { card.querySelector(".dep-err").textContent = "Tháng kết thúc phải sau tháng bắt đầu."; return; }
+    d.from = from; d.to = to;
+    saveStore(); render(); renderDeps();
+  });
   document.getElementById("ruleBody").addEventListener("click", function (e) {
     const add = e.target.closest("[data-add-br]");
     const del = e.target.closest("[data-del-br]");
