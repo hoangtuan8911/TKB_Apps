@@ -12,6 +12,7 @@
 <meta name="tkb-root" content="./">
 <title>TKB_Apps</title>
 <script src="./cache-bust.js?v=2d12cbf"></script>
+<script src="./auth.js?v=2d12cbf"></script>
 <style>
   :root { --bg: #f8fafc; --ink: #0f172a; --muted: #475569; --line: #cbd5e1; }
   * { box-sizing: border-box; }
@@ -91,12 +92,19 @@
   }
   .btn-close { background: #0ea5e9; margin-top: 12px; }
   .card label { display: block; font-size: 0.85rem; font-weight: 700; margin: 8px 0 4px; }
-  .card input[type="password"] {
+  .card input[type="password"], .card input[type="text"] {
     width: 100%; border: 1px solid #cbd5e1; border-radius: 10px;
     height: 44px; padding: 0 10px; font-size: 1rem;
   }
   .err { color: #b91c1c; font-weight: 700; min-height: 1.2em; margin: 8px 0 0; }
   .btn-primary { background: #0ea5e9; }
+  .login-card { margin: 12px auto 0; border: 1px solid #cbd5e1; }
+  .login-card h2 { text-align: center; }
+  .login-card .note { text-align: center; color: #475569; font-size: 0.9rem; margin: 10px 0 0; }
+  .login-card .btn { width: 100%; margin-top: 12px; background: #1d4ed8; padding: 12px; border-radius: 12px; font-size: 1rem; }
+  .login-foot { text-align: center; color: #64748b; font-size: 0.85rem; margin-top: 14px; }
+  .logout-row .btn { width: 100%; margin-top: 12px; padding: 14px 16px; font-size: 1rem; background: #fff; color: #b91c1c; border: 2px solid #fca5a5; }
+  .who { text-align: center; color: #64748b; font-size: 0.85rem; margin: 8px 0 0; }
   .build-info {
     margin-top: 22px; font-size: 0.78rem; color: #64748b; user-select: none;
   }
@@ -110,6 +118,21 @@
   </header>
   <div class="wrap">
     <div class="inner">
+      <!-- Đăng nhập (auth.js): chỉ hiện khi đã đặt tài khoản và máy này chưa đăng nhập -->
+      <div id="loginBox" class="hidden">
+        <form id="loginForm" class="card login-card" autocomplete="on">
+          <h2>Đăng nhập</h2>
+          <label for="fldLoginUser">Tài khoản</label>
+          <input id="fldLoginUser" type="text" autocomplete="username" autocapitalize="none" spellcheck="false">
+          <label for="fldLoginPw">Mật khẩu</label>
+          <input id="fldLoginPw" type="password" autocomplete="current-password">
+          <p class="note">Đăng nhập 1 lần, máy này tự nhớ.</p>
+          <p id="loginErr" class="err"></p>
+          <button id="btnLogin" class="btn" type="submit">Đăng nhập</button>
+        </form>
+        <p class="login-foot">Mở app lẻ bằng link riêng vẫn dùng được app đó, không cần đăng nhập.</p>
+      </div>
+      <div id="hubMain">
       <p class="sub">Chọn một app để mở.</p>
       <div class="app-list" id="appList">
         <a class="app-btn" id="btnChoThu" href="cho-thu/?v=2d12cbf">Các khoản chờ thu</a>
@@ -120,6 +143,11 @@
         <button id="btnBackup" class="btn btn-backup" type="button">Backup</button>
         <button id="btnRestore" class="btn btn-restore" type="button">Khôi phục</button>
         <input id="restoreFile" type="file" accept="application/json,.json" class="hidden">
+      </div>
+      <div id="logoutRow" class="logout-row hidden">
+        <button id="btnLogout" class="btn" type="button">Đăng xuất</button>
+        <p id="whoLine" class="who"></p>
+      </div>
       </div>
       <p id="pageMsg" class="msg" role="status"></p>
       <div id="buildInfo" class="build-info">Cập nhật lúc 26/12/2026 09:15</div>
@@ -408,6 +436,43 @@
     if (window.tkbHardRefresh) window.tkbHardRefresh();
     else location.reload();
   });
+
+  // Đăng nhập trang chủ (auth.js). Chưa đặt tài khoản thì menu mở như cũ.
+  const auth = window.TKB_AUTH;
+  function renderLogin() {
+    const locked = auth && auth.enabled() && !auth.loggedIn();
+    document.getElementById("loginBox").classList.toggle("hidden", !locked);
+    document.getElementById("hubMain").classList.toggle("hidden", !!locked);
+    const showOut = !!auth && auth.enabled() && !locked;
+    document.getElementById("logoutRow").classList.toggle("hidden", !showOut);
+    document.getElementById("whoLine").textContent = showOut ? "Đang đăng nhập: " + auth.user() : "";
+    document.getElementById("btnHome").style.display = locked ? "none" : "";
+  }
+  document.getElementById("loginForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    const err = document.getElementById("loginErr");
+    const btn = document.getElementById("btnLogin");
+    const pw = document.getElementById("fldLoginPw");
+    btn.disabled = true;
+    err.textContent = "";
+    btn.textContent = "Đang kiểm tra...";
+    auth.login(document.getElementById("fldLoginUser").value, pw.value).then(function (ok) {
+      pw.value = "";
+      if (!ok) err.textContent = "Sai tài khoản hoặc mật khẩu.";
+      renderLogin();
+    }).catch(function () {
+      err.textContent = "Trình duyệt này không kiểm tra được. Mở bằng Safari hoặc Chrome qua link https.";
+    }).then(function () {
+      btn.disabled = false;
+      btn.textContent = "Đăng nhập";
+    });
+  });
+  document.getElementById("btnLogout").addEventListener("click", function () {
+    auth.logout();
+    renderLogin();
+  });
+  renderLogin();
+
   document.addEventListener("keydown", function (e) {
     if (e.ctrlKey && e.altKey && (e.key === "t" || e.key === "T")) {
       e.preventDefault();

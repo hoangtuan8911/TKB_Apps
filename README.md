@@ -2,6 +2,14 @@
 
 Hub các app dùng trên trình duyệt. Trang chủ là menu, mỗi app một nút. Hiện có ba app: **Các khoản chờ thu**, **Lưu mật khẩu** và **Theo dõi lương**. App **Bảng lương** đã xoá ngày 26/12/2026 theo lời Nick (Theo dõi lương thay thế). Dữ liệu nằm trên máy. Menu và từng app đều có **Backup** và **Khôi phục** bằng file JSON.
 
+## Đăng nhập (26/12/2026)
+
+Chỉ khóa **trang chủ**: mở trang chủ mà máy chưa đăng nhập thì chỉ thấy ô Tài khoản, Mật khẩu, nút Đăng nhập (menu, Backup, Khôi phục ẩn). Đăng nhập đúng 1 lần thì máy nhớ (`localStorage` khóa `tkb_login_v1`, chỉ lưu tên và mã băm, không lưu mật khẩu), đi được mọi app; trang chủ có nút **Đăng xuất** và dòng "Đang đăng nhập: …". Mở app lẻ bằng link riêng mà chưa đăng nhập thì app vẫn chạy, chỉ ẩn nút ⌂.
+
+Code ở `auth.js` (gốc repo, mọi trang nạp sau `cache-bust.js`): `window.TKB_AUTH` có `enabled`, `loggedIn`, `login(user, pw)` (PBKDF2-SHA256 bằng Web Crypto), `logout`, `user`; tự ẩn `#btnHome` khi chưa đăng nhập. Tài khoản là chuỗi `ACCOUNT` (`tkb1$tên$số vòng$salt$mã băm`). Để `""` thì không khóa gì. Tạo / đổi mật khẩu: Nick mở `tao-tai-khoan.html` (không có nút trên menu), trang tạo chuỗi ngay trên máy, gửi chuỗi (không gửi mật khẩu) để dán vào `ACCOUNT`. Đổi chuỗi thì mọi máy phải đăng nhập lại.
+
+Đây không phải bảo mật thật: repo công khai nên ai cũng xem được code và chuỗi mã băm; dữ liệu vẫn nằm trong trình duyệt từng máy, đăng nhập không mã hóa thêm. Kho mật khẩu vẫn có mật khẩu chủ riêng.
+
 ## Cách mở
 
 - Trên máy: mở file `index.html` bằng trình duyệt (double-click hoặc kéo vào Chrome/Safari).
@@ -128,7 +136,8 @@ Nút **Chia sẻ** gửi link `theo-doi-luong/` (không kèm dữ liệu, bỏ `
 - 1.9.0 (a8d081b): Xuất PDF qua hộp in (không chạy khi mở từ màn hình chính)
 - 1.10.0 (059ddcd): Xuất PDF tạo file PDF chữ thật bằng jsPDF + font TKB Sans, lưu qua bảng Chia sẻ; số tháng không bị cắt; USD trên thẻ dạng $ làm tròn lên
 - 1.10.1 (79af634): Nhập từ PDF: nhãn bị xuống dòng ở dấu gạch nối (vd "Gross Non- Taxable OT Payment") giờ khớp dòng OT không chịu thuế (`normLabel` bỏ khoảng trắng quanh dấu gạch)
-- 1.10.2: bỏ chữ nhắc app Bảng lương trong Hướng dẫn (Bảng lương đã xoá)
+- 1.10.2 (eed0b57): bỏ chữ nhắc app Bảng lương trong Hướng dẫn (Bảng lương đã xoá)
+- 1.11.0: nạp `auth.js`: chưa đăng nhập thì ẩn nút ⌂
 
 **Xuất PDF** (`exportPdf`, `loadJsPdf`, `buildPrintRows`, `buildPdfDoc`, `savePdfFile`): tạo file PDF chữ thật ngay trên máy bằng jsPDF 4.2.1 (MIT), để sẵn trong `theo-doi-luong/jspdf/` cùng font **TKB Sans** (bản cắt gọn chỉ Latin + tiếng Việt của Liberation Sans 2.1.5, đổi tên theo yêu cầu OFL; `OFL.txt`, `README.txt`). Chỉ tải khi bấm nút, thêm khoảng 520 KB (jsPDF 420 KB + 2 font ~50 KB). Không dùng hộp in nữa (1.9.0 dùng `window.print()`, không chạy khi mở app từ biểu tượng màn hình chính iPhone). File `Theo_doi_luong_<năm>.pdf` mở bảng Chia sẻ (`navigator.share` với file) để lưu vào Tệp; Safari đòi người dùng vừa chạm, nếu báo `NotAllowedError` thì app hỏi "File PDF đã sẵn sàng", bấm Đồng ý là mở lại bảng Chia sẻ; máy không có chia sẻ file thì tải xuống. A4 ngang 1 trang (lề 8mm): dải header (logo, "Bảng theo dõi lương năm …", ngày giờ xuất, tỷ giá, phiên bản); 6 thẻ tóm tắt (trước thuế, thuế cả năm, sau thuế, refund (âm thì đỏ, ghi "phải nộp thêm"), trung bình tháng trước thuế, trung bình tháng sau thuế; hai thẻ trung bình kèm USD dạng `$1,742`, làm tròn lên số nguyên theo ý Nick), lấy cùng `yearTotals` với cột "Tổng cả năm" và khung Tổng năm của app; bảng 12 tháng + Tổng + Tổng cả năm (Nick bỏ cột Refund / TB tháng / USD). Dòng nào cả năm không có số thì bỏ. Màu theo sheet 2028 trong file Excel lương của Nick: tiêu đề `#5b9bd5` chữ trắng; chịu thuế `#d9e1f2`, không chịu thuế `#92d050`, giảm trừ / khấu trừ cá nhân `#fff2cc`, khấu trừ khác `#e2efda`, tô xen kẽ; thuế đỏ, sau thuế xanh lá, số âm đỏ, tháng lệch thực nhận tô đỏ ở tiêu đề. Cột: nhóm 18mm, tên dòng 34mm, Tổng / Tổng cả năm 21mm, 12 tháng chia phần còn lại. Cỡ chữ tự co theo chiều cao dòng (tối đa 7.5pt) và theo số dài nhất của cột tháng / cột tổng nên số không bị cắt (đã thử số 14 chữ số, đủ 38 dòng vẫn 1 trang); tên dòng dài thu nhỏ tới 80% rồi mới cắt "…".
 
@@ -141,6 +150,8 @@ TKB_Apps/
 ├── index.html              ← menu chính. Sửa nút app ở đây.
 ├── README.md               ← file này
 ├── cache-bust.js           ← Làm mới + lấy HTML mới từ mạng
+├── auth.js                 ← đăng nhập trang chủ (chuỗi ACCOUNT), ẩn nút ⌂ khi chưa đăng nhập
+├── tao-tai-khoan.html      ← trang tạo chuỗi tài khoản (không có trên menu)
 ├── build-info.json         ← SHA và giờ cập nhật, workflow ghi sau mỗi push main
 ├── cho-thu/
 │   └── index.html          ← toàn bộ app Các khoản chờ thu (HTML + CSS + JS)
