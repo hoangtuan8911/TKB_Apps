@@ -298,10 +298,11 @@
       <h1>Theo dõi lương</h1>
       <div class="ver" id="appVer"></div>
     </div>
-    <button id="btnMenu" class="btn-menu" type="button" aria-label="Menu" title="Menu" aria-expanded="false" aria-controls="appMenu">☰</button>
     <button id="btnRefresh" class="btn-refresh" type="button" aria-label="Làm mới" title="Làm mới">↻</button>
+    <button id="btnMenu" class="btn-menu" type="button" aria-label="Menu" title="Menu" aria-expanded="false" aria-controls="appMenu">☰</button>
     <div id="appMenu" class="app-menu hidden">
       <button id="btnGuide" class="btn btn-ok" type="button">Hướng dẫn</button>
+      <button id="btnNews" class="btn btn-ok" type="button">Có gì mới</button>
       <button id="btnSettings" class="btn" type="button">⚙ Cài đặt</button>
       <button id="btnShare" class="btn btn-ok" type="button">Chia sẻ</button>
       <button id="btnNewYear" class="btn btn-primary" type="button">Tạo năm sau</button>
@@ -421,6 +422,7 @@
       <p class="hint">Tối đa 3 người. Mỗi người được tính từ tháng bắt đầu đến tháng kết thúc (để trống là vẫn còn), kể cả tháng phiếu chưa nhập. Chưa khai ai thì quyết toán cộng số đã nhập ở từng tháng. Ô người phụ thuộc trong phiếu tháng vẫn là số công ty trừ khi tạm tính.</p>
       <div id="depList"></div>
       <button id="btnAddDep" class="btn btn-outline" type="button">+ Thêm người phụ thuộc</button>
+      <button id="btnDepDone" class="btn btn-primary" type="button">Xong</button>
       <p id="depSummary" class="dep-sum"></p>
       <h3 class="set-h">Mật khẩu file PDF</h3>
       <p id="pdfPwState" class="hint"></p>
@@ -443,6 +445,18 @@
     </div>
   </div>
 
+  <div id="newsOverlay" class="overlay hidden">
+    <div class="card guide-card">
+      <h2>Có gì mới</h2>
+      <ul>
+        <li><b>1.12.1:</b> đổi chỗ nút ☰ và ↻; mục Người phụ thuộc trong Cài đặt bình thường chỉ xem, bấm Sửa để sửa, Xong để quay lại; thêm mục Có gì mới.</li>
+        <li><b>1.12.0:</b> Cài đặt có mục Người phụ thuộc (tối đa 3 người, từ tháng, đến tháng); quyết toán năm tính đủ các tháng đó.</li>
+        <li><b>1.11.0:</b> đăng nhập ở trang chủ TKB_Apps; chưa đăng nhập thì ẩn nút ⌂.</li>
+        <li><b>1.10.x:</b> Xuất PDF tạo file chữ thật 1 trang; USD trong PDF ghi $ và làm tròn lên; Nhập từ PDF nhận nhãn "Non- Taxable".</li>
+      </ul>
+      <div class="row-btns"><button id="btnCloseNews" class="btn btn-primary" type="button">Đóng</button></div>
+    </div>
+  </div>
   <div id="guideOverlay" class="overlay hidden">
     <div class="card guide-card">
       <h2>Hướng dẫn</h2>
@@ -455,8 +469,8 @@
         <li><b>Cài đặt</b>: công thức tháng (tạm tính) có tháng áp dụng: giảm trừ bản thân, mỗi người phụ thuộc, tỷ lệ bảo hiểm, biểu thuế tháng. Công thức năm (quyết toán) có năm áp dụng, tính cả năm 1/1–31/12; biểu năm tự tính = biểu tháng × 12 hoặc nhập riêng. Refund = tổng thuế tạm tính 12 tháng − thuế năm. Giảm trừ bản thân tính cho tháng có Lương.</li>
         <li><b>↓ Các tháng sau</b> chép số ở ô đang chọn sang mọi tháng sau.</li>
         <li>Cuối phiếu tháng là thu nhập sau thuế tính được. Đúng thì chạm <b>Xác nhận nhanh</b>. Tháng đã xác nhận có số tháng màu xanh lá; số lệch màu đỏ.</li>
-        <li>Nút <b>☰</b> trên cùng mở menu: Hướng dẫn, Cài đặt, Chia sẻ, Tạo năm sau, Xuất Excel, Xuất PDF, Backup, Khôi phục. <b>Xuất PDF</b> tạo file PDF 1 trang A4 ngang (thẻ tóm tắt + bảng 12 tháng, bỏ dòng cả năm không có số) rồi mở bảng Chia sẻ; chọn Lưu vào Tệp để lưu. Chạy được cả khi mở app từ biểu tượng màn hình chính. Dòng nhỏ dưới tên app là số phiên bản và giờ cập nhật.</li>
-        <li><b>Người phụ thuộc khi quyết toán:</b> vào Cài đặt, khai tối đa 3 người, mỗi người có tháng bắt đầu và tháng kết thúc (trống là vẫn còn). Quyết toán năm tính đủ các tháng đó, kể cả tháng phiếu chưa nhập. Chưa khai ai thì quyết toán cộng số đã nhập từng tháng.</li>
+        <li>Nút <b>☰</b> góc phải trên cùng mở menu: Hướng dẫn, Có gì mới, Cài đặt, Chia sẻ, Tạo năm sau, Xuất Excel, Xuất PDF, Backup, Khôi phục. <b>Xuất PDF</b> tạo file PDF 1 trang A4 ngang (thẻ tóm tắt + bảng 12 tháng, bỏ dòng cả năm không có số) rồi mở bảng Chia sẻ; chọn Lưu vào Tệp để lưu. Chạy được cả khi mở app từ biểu tượng màn hình chính. Dòng nhỏ dưới tên app là số phiên bản và giờ cập nhật.</li>
+        <li><b>Người phụ thuộc khi quyết toán:</b> vào Cài đặt, bấm <b>Sửa</b> ở mục Người phụ thuộc, khai tối đa 3 người rồi bấm <b>Xong</b>; mỗi người có tháng bắt đầu và tháng kết thúc (trống là vẫn còn). Quyết toán năm tính đủ các tháng đó, kể cả tháng phiếu chưa nhập. Chưa khai ai thì quyết toán cộng số đã nhập từng tháng.</li>
         <li><b>Nhập từ PDF</b> (nút ngay sau ô tháng 12): chọn một hoặc nhiều file phiếu lương PDF (chọn nhiều file trong ứng dụng Tệp). Nhiều file thì app hiện một bảng chung, mỗi tháng một dòng, bấm <b>Điền tất cả</b> một lần; hai file cùng tháng thì lấy file chọn sau. Lần đầu gõ mật khẩu file; tick "Nhớ mật khẩu trên máy này" thì lần sau app tự mở (mật khẩu chỉ nằm trong trình duyệt này, không có trong Backup; xóa ở Cài đặt). App đọc chữ ngay trên máy, hiện bảng xem trước và phần so với tổng trên phiếu. Chạm <b>Điền vào app</b> thì số trên phiếu thay số đang có của tháng đó, và tháng chuyển trạng thái đã xác nhận (xanh lá) nếu thực nhận app tính khớp phiếu; lệch thì tháng màu đỏ. Tháng chưa có số: chạm số tháng sẽ hỏi <b>Nhập từ PDF</b> hay <b>Nhập tay</b>. Dòng nào trên phiếu chưa khớp dòng trong app thì app liệt kê ra, không điền.</li>
         <li><b>Chia sẻ</b> gửi link app này (không kèm số liệu). Người nhận mở link sẽ có app trống của riêng họ.</li>
         <li>Dữ liệu lưu trên máy này. Backup thường xuyên để không mất.</li>
@@ -476,7 +490,7 @@
 <script>
 (function () {
   const APP_ID = "theo-doi-luong";
-  const APP_VERSION = "1.12.0"; // sửa nhỏ tăng số cuối, sửa lớn tăng số giữa
+  const APP_VERSION = "1.12.1"; // sửa nhỏ tăng số cuối, sửa lớn tăng số giữa
   const STORE_KEY = "tkb_theo_doi_luong_v1";
   const START_YEAR = 2026;
   const DEFAULT_USD_RATE = 26000;
@@ -2042,6 +2056,7 @@
   }
   // Công thức đang dùng = công thức của tháng hiện tại / năm hiện tại trên máy.
   // Mục Người phụ thuộc trong Cài đặt.
+  let depEditing = false;
   function escAttr(t) { return String(t).replace(/&/g, "&amp;").replace(/'/g, "&#39;").replace(/</g, "&lt;"); }
   function renderDeps() {
     const list = store.dependents;
@@ -2057,7 +2072,19 @@
       for (let m = 1; m <= 12; m++) o += "<option value='" + pad(m) + "'" + (pad(m) === sel ? " selected" : "") + ">" + pad(m) + "</option>";
       return o;
     }
-    document.getElementById("depList").innerHTML = list.map(function (d, i) {
+    const add = document.getElementById("btnAddDep");
+    add.classList.toggle("hidden", !depEditing);
+    document.getElementById("btnDepDone").classList.toggle("hidden", !depEditing);
+    if (!depEditing) {
+      // Chế độ xem, giống thẻ công thức thuế; bấm Sửa để vào chế độ sửa.
+      document.getElementById("depList").innerHTML = "<div class='rule-card'><div class='rc-head'><b>" +
+        (list.length ? list.length + " người" : "Chưa khai ai") + "</b>" +
+        "<button type='button' class='btn' id='btnDepEdit'>Sửa</button></div>" +
+        list.map(function (d, i) {
+          return "<div class='rc-line'><span>Người " + (i + 1) + (d.name ? " · " + escAttr(d.name) : "") + "</span><span>" +
+            fmtMonthKey(d.from) + " → " + (d.to ? fmtMonthKey(d.to) : "còn tính") + "</span></div>";
+        }).join("") + "</div>";
+    } else document.getElementById("depList").innerHTML = list.map(function (d, i) {
       const to = d.to || "";
       return "<div class='dep-card' data-dep='" + i + "'><div class='rc-head'><b>Người " + (i + 1) + "</b>" +
         "<button type='button' class='btn btn-danger' data-del-dep='" + i + "'>Xoá</button></div>" +
@@ -2068,7 +2095,6 @@
         "<select data-f='toY'" + (to ? "" : " disabled") + ">" + yearOpts(to.slice(0, 4), true) + "</select></div></div>" +
         "<div class='dep-err'></div></div>";
     }).join("");
-    const add = document.getElementById("btnAddDep");
     add.disabled = list.length >= 3;
     add.textContent = list.length >= 3 ? "Đã đủ 3 người phụ thuộc" : "+ Thêm người phụ thuộc (còn " + (3 - list.length) + ")";
     const y = store.currentYear;
@@ -2510,7 +2536,7 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { setPageMsg("Link app: " + url); });
     else setPageMsg("Link app: " + url);
   });
-  document.getElementById("btnSettings").addEventListener("click", function () { renderSettings(); renderPwState(); show("settingsOverlay"); });
+  document.getElementById("btnSettings").addEventListener("click", function () { depEditing = false; renderSettings(); renderPwState(); show("settingsOverlay"); });
   document.getElementById("btnForgetPw").addEventListener("click", function () {
     localStorage.removeItem(PDF_PW_KEY);
     renderPwState();
@@ -2524,6 +2550,9 @@
   });
   document.getElementById("btnAddMonthRule").addEventListener("click", function () { openRuleEdit("month", -1); });
   document.getElementById("btnAddYearRule").addEventListener("click", function () { openRuleEdit("year", -1); });
+  document.getElementById("btnDepDone").addEventListener("click", function () { depEditing = false; renderDeps(); });
+  document.getElementById("btnNews").addEventListener("click", function () { show("newsOverlay"); });
+  document.getElementById("btnCloseNews").addEventListener("click", function () { hide("newsOverlay"); });
   document.getElementById("btnAddDep").addEventListener("click", function () {
     if (store.dependents.length >= 3) return;
     store.dependents.push({ name: "", from: store.currentYear + "-01", to: null });
@@ -2531,6 +2560,7 @@
   });
   const depList = document.getElementById("depList");
   depList.addEventListener("click", function (e) {
+    if (e.target.id === "btnDepEdit") { depEditing = true; renderDeps(); return; }
     const del = e.target.closest("[data-del-dep]");
     if (!del) return;
     store.dependents.splice(Number(del.getAttribute("data-del-dep")), 1);
