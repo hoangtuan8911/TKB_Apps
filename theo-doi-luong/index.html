@@ -275,11 +275,6 @@
   }
   .card h2 { margin: 0 0 10px; font-size: 1.1rem; }
   .row-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-  .source-card { max-height: 85vh; display: flex; flex-direction: column; }
-  .source-card pre {
-    flex: 1 1 auto; min-height: 0; overflow: auto; background: #0f172a; color: #e2e8f0;
-    border-radius: 10px; padding: 10px; font-size: 0.68rem; white-space: pre-wrap; word-break: break-word;
-  }
   .build-info { margin-top: 16px; font-size: 0.78rem; color: var(--muted); }
   .hidden { display: none !important; }
   @media (max-width: 640px) {
@@ -449,6 +444,7 @@
     <div class="card guide-card">
       <h2>Có gì mới</h2>
       <ul>
+        <li><b>1.12.2:</b> bỏ phím Ctrl+Alt+T xem mã nguồn.</li>
         <li><b>1.12.1:</b> đổi chỗ nút ☰ và ↻; mục Người phụ thuộc trong Cài đặt bình thường chỉ xem, bấm Sửa để sửa, Xong để quay lại; thêm mục Có gì mới.</li>
         <li><b>1.12.0:</b> Cài đặt có mục Người phụ thuộc (tối đa 3 người, từ tháng, đến tháng); quyết toán năm tính đủ các tháng đó.</li>
         <li><b>1.11.0:</b> đăng nhập ở trang chủ TKB_Apps; chưa đăng nhập thì ẩn nút ⌂.</li>
@@ -479,18 +475,10 @@
     </div>
   </div>
 
-  <div id="sourceOverlay" class="overlay hidden">
-    <div class="card source-card">
-      <h2>Mã nguồn theo dõi lương</h2>
-      <pre id="sourceView"></pre>
-      <button id="btnCloseSource" class="btn btn-primary" type="button">Đóng</button>
-    </div>
-  </div>
-
 <script>
 (function () {
   const APP_ID = "theo-doi-luong";
-  const APP_VERSION = "1.12.1"; // sửa nhỏ tăng số cuối, sửa lớn tăng số giữa
+  const APP_VERSION = "1.12.2"; // sửa nhỏ tăng số cuối, sửa lớn tăng số giữa
   const STORE_KEY = "tkb_theo_doi_luong_v1";
   const START_YEAR = 2026;
   const DEFAULT_USD_RATE = 26000;
@@ -2692,21 +2680,6 @@
   btnMenu.addEventListener("click", function (e) { e.stopPropagation(); setMenu(appMenu.classList.contains("hidden")); });
   appMenu.addEventListener("click", function (e) { if (e.target.closest("button")) setMenu(false); });
   document.addEventListener("click", function (e) { if (!appMenu.contains(e.target)) setMenu(false); });
-  document.getElementById("btnCloseSource").addEventListener("click", function () { hide("sourceOverlay"); });
-  document.addEventListener("keydown", function (e) {
-    if (e.ctrlKey && e.altKey && (e.key === "t" || e.key === "T")) {
-      e.preventDefault();
-      const ov = document.getElementById("sourceOverlay");
-      if (ov.classList.contains("hidden")) {
-        const pre = document.getElementById("sourceView");
-        if (!pre.dataset.loaded) {
-          pre.textContent = document.documentElement.outerHTML;
-          pre.dataset.loaded = "1";
-        }
-        show("sourceOverlay");
-      } else hide("sourceOverlay");
-    }
-  });
 })();
 </script>
 </body>
