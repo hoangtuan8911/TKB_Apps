@@ -67,7 +67,7 @@ Ngày dự kiến thu luôn sửa tay được. Sửa khác ngày app vừa tín
 - **Backup** tải file `cho-thu_backup_DDMMYYYY.json` chứa mọi khoản đang có trên máy này. Chưa có khoản thì file vẫn tải, danh sách trống.
 - **Khôi phục** chỉ nhận file của app này, kể cả file do nút **Xuất** bản trước tải về (`cho-thu-backup.json`, `app` là `cho-thu`). Hỏi xác nhận rồi thay toàn bộ dữ liệu. Hủy thì dữ liệu giữ nguyên. File sao lưu cả hub hoặc file sai thì báo lỗi và giữ dữ liệu cũ. File của Lưu mật khẩu cũng bị từ chối ở đây.
 - Khoản lưu từ bản cũ vẫn hiện. Mở sửa thì vào form mới, ô cũ điền sẵn, loại để trống cho đến khi chọn. Lưu lại thì phải đủ trường bắt buộc của loại đã chọn.
-- **Ctrl+Alt+T** mở popup xem mã nguồn.
+- Không có phím xem mã nguồn (bỏ ngày 26/12/2026 theo quy tắc mới của anh).
 
 ### Lưu mật khẩu (`luu-mat-khau/index.html`)
 
@@ -87,7 +87,7 @@ Mục quá số ngày đổi bị tô nổi trên danh sách. Đổi giá trị 
 
 **Backup** tải `luu-mat-khau_backup_DDMMYYYY.json`. File chỉ chứa khối mã hóa, không có mật khẩu chữ thường. **Khôi phục** hỏi mật khẩu chủ, rồi hỏi xác nhận, rồi ghi đè. File sai hoặc sai mật khẩu chủ thì dữ liệu giữ nguyên. Hủy khôi phục hoặc hủy xóa thì dữ liệu giữ nguyên. Có thể khôi phục từ màn tạo kho hoặc màn khóa, không cần mở kho trước.
 
-**Ctrl+Alt+T** mở popup xem mã nguồn. Không có nút Hướng dẫn.
+Không có phím xem mã nguồn (bỏ ngày 26/12/2026). Không có nút Hướng dẫn.
 
 ### Theo dõi lương (`theo-doi-luong/index.html`)
 

@@ -106,11 +106,6 @@
     background: #eef2ff; border-radius: 10px; padding: 10px 12px; margin-top: 8px;
     font-weight: 800; word-break: break-all;
   }
-  .source-card { max-height: 85vh; display: flex; flex-direction: column; }
-  .source-card pre {
-    flex: 1 1 auto; min-height: 0; overflow: auto; background: #0f172a; color: #e2e8f0;
-    border-radius: 10px; padding: 10px; font-size: 0.68rem; white-space: pre-wrap; word-break: break-word;
-  }
   .build-info { margin-top: 16px; font-size: 0.78rem; color: var(--muted); }
   .hidden { display: none !important; }
   .hint { font-size: 0.85rem; color: var(--muted); margin: 6px 0 0; }
@@ -235,13 +230,6 @@
     </div>
   </div>
 
-  <div id="sourceOverlay" class="overlay hidden">
-    <div class="card source-card">
-      <h2>Mã nguồn Lưu mật khẩu</h2>
-      <pre id="sourceView"></pre>
-      <button id="btnCloseSource" class="btn btn-primary" type="button">Đóng</button>
-    </div>
-  </div>
 
 <script>
 (function () {
@@ -835,21 +823,6 @@
   document.getElementById("btnRefresh").addEventListener("click", function () {
     if (window.tkbHardRefresh) window.tkbHardRefresh();
     else location.reload();
-  });
-  document.getElementById("btnCloseSource").addEventListener("click", function () { hide("sourceOverlay"); });
-  document.addEventListener("keydown", function (e) {
-    if (e.ctrlKey && e.altKey && (e.key === "t" || e.key === "T")) {
-      e.preventDefault();
-      const ov = document.getElementById("sourceOverlay");
-      if (ov.classList.contains("hidden")) {
-        const pre = document.getElementById("sourceView");
-        if (!pre.dataset.loaded) {
-          pre.textContent = document.documentElement.outerHTML;
-          pre.dataset.loaded = "1";
-        }
-        show("sourceOverlay");
-      } else hide("sourceOverlay");
-    }
   });
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) hideSecret();
