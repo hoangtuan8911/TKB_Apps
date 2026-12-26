@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tạo tài khoản TKB_Apps</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #f8fafc; color: #0f172a; }
+  .topbar { display: flex; align-items: center; gap: 8px; padding: 10px; background: #1e293b; color: #fff; }
+  .topbar h1 { flex: 1; margin: 0; font-size: 1.1rem; }
+  .btn-refresh { width: 40px; height: 40px; border: none; border-radius: 10px; background: #b45309; color: #fff; font-size: 1.2rem; font-weight: 700; cursor: pointer; }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 16px; }
+  .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+  label { display: block; font-weight: 700; margin: 12px 0 4px; }
+  input { width: 100%; height: 44px; border: 1px solid #94a3b8; border-radius: 10px; padding: 0 12px; font-size: 1rem; }
+  .btn { width: 100%; margin-top: 14px; height: 46px; border: none; border-radius: 12px; background: #1d4ed8; color: #fff; font-size: 1rem; font-weight: 700; cursor: pointer; }
+  .btn:disabled { opacity: 0.5; }
+  .btn-copy { background: #047857; }
+  .rules { margin: 8px 0 0; padding-left: 18px; font-size: 0.9rem; }
+  .rules li.ok { color: #047857; } .rules li.bad { color: #b91c1c; }
+  .msg { min-height: 1.2em; color: #b91c1c; font-weight: 700; margin-top: 10px; }
+  textarea { width: 100%; min-height: 110px; border: 1px solid #94a3b8; border-radius: 10px; padding: 10px; font-family: ui-monospace, Menlo, monospace; font-size: 0.85rem; word-break: break-all; }
+  .hint { font-size: 0.9rem; color: #475569; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <h1>Tạo tài khoản TKB_Apps</h1>
+    <button id="btnRefresh" class="btn-refresh" type="button" aria-label="Làm mới" title="Làm mới">↻</button>
+  </header>
+  <div class="wrap">
+    <div class="card hint">
+      <b>Hướng dẫn:</b> gõ tên tài khoản và mật khẩu rồi bấm <b>Tạo chuỗi mã</b>. Trang này tạo chuỗi ngay trên máy, không gửi mật khẩu đi đâu.
+      Copy chuỗi mã gửi cho Claude, <b>không gửi mật khẩu</b>. Muốn đổi mật khẩu thì làm lại từ đầu.
+      Chuỗi mã sẽ nằm công khai trên GitHub, nên mật khẩu phải mạnh và không dùng lại ở chỗ khác.
+    </div>
+    <div class="card">
+      <label for="fldUser">Tên tài khoản</label>
+      <input id="fldUser" type="text" autocomplete="off" autocapitalize="none" spellcheck="false">
+      <label for="fldPw">Mật khẩu</label>
+      <input id="fldPw" type="password" autocomplete="new-password">
+      <label for="fldPw2">Nhập lại mật khẩu</label>
+      <input id="fldPw2" type="password" autocomplete="new-password">
+      <ul class="rules" id="rules">
+        <li data-r="len">Từ 12 ký tự trở lên</li>
+        <li data-r="letter">Có chữ</li>
+        <li data-r="digit">Có số</li>
+        <li data-r="special">Có ký tự đặc biệt (vd ! @ # $)</li>
+        <li data-r="same">Hai lần nhập giống nhau</li>
+      </ul>
+      <button id="btnMake" class="btn" type="button" disabled>Tạo chuỗi mã</button>
+      <p id="msg" class="msg" role="status"></p>
+    </div>
+    <div id="outCard" class="card hidden">
+      <label for="out">Chuỗi mã (gửi chuỗi này cho Claude)</label>
+      <textarea id="out" readonly></textarea>
+      <button id="btnCopy" class="btn btn-copy" type="button">Copy chuỗi mã</button>
+    </div>
+  </div>
+<script>
+(function () {
+  // Chuỗi: tkb1$<tên>$<số vòng>$<salt base64>$<mã băm base64>, PBKDF2-SHA256, salt 16 byte ngẫu nhiên.
+  const ITER = 600000;
+  const user = document.getElementById("fldUser");
+  const pw = document.getElementById("fldPw");
+  const pw2 = document.getElementById("fldPw2");
+  const btn = document.getElementById("btnMake");
+  function b64(bytes) { let s = ""; bytes.forEach(function (b) { s += String.fromCharCode(b); }); return btoa(s); }
+  function checks() {
+    const p = pw.value;
+    return {
+      len: p.length >= 12, letter: /[A-Za-z]/.test(p), digit: /\d/.test(p),
+      special: /[^A-Za-z0-9]/.test(p), same: p.length > 0 && p === pw2.value
+    };
+  }
+  function refresh() {
+    const c = checks();
+    document.querySelectorAll("#rules li").forEach(function (li) { li.className = c[li.getAttribute("data-r")] ? "ok" : "bad"; });
+    const name = user.value.trim();
+    btn.disabled = !(name && !/[$\s]/.test(name) && Object.keys(c).every(function (k) { return c[k]; }));
+    document.getElementById("msg").textContent = /[$\s]/.test(name) ? "Tên tài khoản không có khoảng trắng hoặc dấu $." : "";
+  }
+  [user, pw, pw2].forEach(function (el) { el.addEventListener("input", refresh); });
+  btn.addEventListener("click", function () {
+    btn.disabled = true;
+    document.getElementById("msg").textContent = "Đang tạo...";
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    crypto.subtle.importKey("raw", new TextEncoder().encode(pw.value), "PBKDF2", false, ["deriveBits"]).then(function (key) {
+      return crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: salt, iterations: ITER }, key, 256);
+    }).then(function (bits) {
+      document.getElementById("out").value = "tkb1$" + user.value.trim() + "$" + ITER + "$" + b64(salt) + "$" + b64(new Uint8Array(bits));
+      document.getElementById("outCard").classList.remove("hidden");
+      document.getElementById("msg").textContent = "";
+      pw.value = ""; pw2.value = "";
+      refresh();
+    }).catch(function () {
+      document.getElementById("msg").textContent = "Trình duyệt này không tạo được. Mở bằng Safari hoặc Chrome qua link https.";
+      refresh();
+    });
+  });
+  document.getElementById("btnCopy").addEventListener("click", function () {
+    const out = document.getElementById("out");
+    const done = function () { document.getElementById("msg").textContent = "Đã copy chuỗi mã."; };
+    if (navigator.clipboard) navigator.clipboard.writeText(out.value).then(done, function () { out.select(); });
+    else { out.select(); document.execCommand("copy"); done(); }
+  });
+  document.getElementById("btnRefresh").addEventListener("click", function () { location.reload(); });
+  refresh();
+})();
+</script>
+</body>
+</html>
