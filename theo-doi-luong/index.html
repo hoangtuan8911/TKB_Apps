@@ -191,6 +191,13 @@
   .pdf-table td.num, .pdf-table th.num { text-align: right; white-space: nowrap; }
   .pdf-table tr.ok td { background: #dcfce7; }
   .pdf-table tr.bad td { background: #fecaca; color: #7f1d1d; font-weight: 800; }
+  .um-item { padding: 8px 0; border-bottom: 1px solid #fde68a; }
+  .um-head { display: flex; justify-content: space-between; gap: 8px; }
+  .um-grp { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 8px; font-size: 0.78rem; }
+  .um-grp.grp-taxable { background: #dbeafe; } .um-grp.grp-nontax { background: #dcfce7; } .um-grp.grp-deduct { background: #fef9c3; } .um-grp.grp-other { background: #fce7f3; }
+  .um-pick { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-weight: 700; }
+  .um-pick select { flex: 1; height: 38px; border: 1px solid #94a3b8; border-radius: 8px; padding: 0 8px; font-size: 0.95rem; background: #fff; }
+  .um-remember { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
   .pdf-warn { background: #fef3c7; border: 1px solid #f59e0b; border-radius: 10px; padding: 8px 10px; margin-top: 10px; font-size: 0.88rem; }
   .set-h { margin: 14px 0 4px; font-size: 1rem; color: #1e3a8a; }
   .btn-outline { width: 100%; min-height: 44px; background: #fff; color: #1d4ed8; border: 2px solid #1d4ed8; margin: 4px 0 6px; }
@@ -444,6 +451,7 @@
     <div class="card guide-card">
       <h2>Có gì mới</h2>
       <ul>
+        <li><b>1.13.0:</b> Nhập từ PDF: khoản trên phiếu chưa khớp dòng nào thì có ô chọn dòng để điền, chỉ liệt kê dòng cùng nhóm với mục trên phiếu (I–IV); app nhớ lựa chọn cho các phiếu sau và vẫn đổi được.</li>
         <li><b>1.12.3:</b> Nhập từ PDF: dòng "Service allowance" trên phiếu tự vào Phụ cấp công việc (cộng với Job allowance nếu có cả hai).</li>
         <li><b>1.12.2:</b> bỏ phím Ctrl+Alt+T xem mã nguồn.</li>
         <li><b>1.12.1:</b> đổi chỗ nút ☰ và ↻; mục Người phụ thuộc trong Cài đặt bình thường chỉ xem, bấm Sửa để sửa, Xong để quay lại; thêm mục Có gì mới.</li>
@@ -468,7 +476,7 @@
         <li>Cuối phiếu tháng là thu nhập sau thuế tính được. Đúng thì chạm <b>Xác nhận nhanh</b>. Tháng đã xác nhận có số tháng màu xanh lá; số lệch màu đỏ.</li>
         <li>Nút <b>☰</b> góc phải trên cùng mở menu: Hướng dẫn, Có gì mới, Cài đặt, Chia sẻ, Tạo năm sau, Xuất Excel, Xuất PDF, Backup, Khôi phục. <b>Xuất PDF</b> tạo file PDF 1 trang A4 ngang (thẻ tóm tắt + bảng 12 tháng, bỏ dòng cả năm không có số) rồi mở bảng Chia sẻ; chọn Lưu vào Tệp để lưu. Chạy được cả khi mở app từ biểu tượng màn hình chính. Dòng nhỏ dưới tên app là số phiên bản và giờ cập nhật.</li>
         <li><b>Người phụ thuộc khi quyết toán:</b> vào Cài đặt, bấm <b>Sửa</b> ở mục Người phụ thuộc, khai tối đa 3 người rồi bấm <b>Xong</b>; mỗi người có tháng bắt đầu và tháng kết thúc (trống là vẫn còn). Quyết toán năm tính đủ các tháng đó, kể cả tháng phiếu chưa nhập. Chưa khai ai thì quyết toán cộng số đã nhập từng tháng.</li>
-        <li><b>Nhập từ PDF</b> (nút ngay sau ô tháng 12): chọn một hoặc nhiều file phiếu lương PDF (chọn nhiều file trong ứng dụng Tệp). Nhiều file thì app hiện một bảng chung, mỗi tháng một dòng, bấm <b>Điền tất cả</b> một lần; hai file cùng tháng thì lấy file chọn sau. Lần đầu gõ mật khẩu file; tick "Nhớ mật khẩu trên máy này" thì lần sau app tự mở (mật khẩu chỉ nằm trong trình duyệt này, không có trong Backup; xóa ở Cài đặt). App đọc chữ ngay trên máy, hiện bảng xem trước và phần so với tổng trên phiếu. Chạm <b>Điền vào app</b> thì số trên phiếu thay số đang có của tháng đó, và tháng chuyển trạng thái đã xác nhận (xanh lá) nếu thực nhận app tính khớp phiếu; lệch thì tháng màu đỏ. Tháng chưa có số: chạm số tháng sẽ hỏi <b>Nhập từ PDF</b> hay <b>Nhập tay</b>. Dòng nào trên phiếu chưa khớp dòng trong app thì app liệt kê ra, không điền.</li>
+        <li><b>Nhập từ PDF</b> (nút ngay sau ô tháng 12): chọn một hoặc nhiều file phiếu lương PDF (chọn nhiều file trong ứng dụng Tệp). Nhiều file thì app hiện một bảng chung, mỗi tháng một dòng, bấm <b>Điền tất cả</b> một lần; hai file cùng tháng thì lấy file chọn sau. Lần đầu gõ mật khẩu file; tick "Nhớ mật khẩu trên máy này" thì lần sau app tự mở (mật khẩu chỉ nằm trong trình duyệt này, không có trong Backup; xóa ở Cài đặt). App đọc chữ ngay trên máy, hiện bảng xem trước và phần so với tổng trên phiếu. Chạm <b>Điền vào app</b> thì số trên phiếu thay số đang có của tháng đó, và tháng chuyển trạng thái đã xác nhận (xanh lá) nếu thực nhận app tính khớp phiếu; lệch thì tháng màu đỏ. Tháng chưa có số: chạm số tháng sẽ hỏi <b>Nhập từ PDF</b> hay <b>Nhập tay</b>. Dòng nào trên phiếu chưa khớp dòng trong app thì app liệt kê ra, mỗi dòng có ô <b>Điền vào</b> chỉ gồm các dòng cùng nhóm với mục trên phiếu (I–IV); để <b>Không điền</b> thì bỏ qua. Tick <b>Nhớ lựa chọn</b> thì phiếu sau tự chọn sẵn, vẫn đổi được. Nhập nhiều file cùng lúc thì chỉ điền theo lựa chọn đã nhớ.</li>
         <li><b>Chia sẻ</b> gửi link app này (không kèm số liệu). Người nhận mở link sẽ có app trống của riêng họ.</li>
         <li>Dữ liệu lưu trên máy này. Backup thường xuyên để không mất.</li>
       </ol>
@@ -479,7 +487,7 @@
 <script>
 (function () {
   const APP_ID = "theo-doi-luong";
-  const APP_VERSION = "1.12.3"; // sửa nhỏ tăng số cuối, sửa lớn tăng số giữa
+  const APP_VERSION = "1.13.0"; // sửa nhỏ tăng số cuối, sửa lớn tăng số giữa
   const STORE_KEY = "tkb_theo_doi_luong_v1";
   const START_YEAR = 2026;
   const DEFAULT_USD_RATE = 26000;
@@ -559,7 +567,7 @@
   function emptyStore() {
     const years = {};
     years[String(START_YEAR)] = emptyYear();
-    return { app: APP_ID, version: 1, currentYear: START_YEAR, usdRate: DEFAULT_USD_RATE, years: years, taxRules: clone(DEFAULT_TAX_RULES), dependents: [] };
+    return { app: APP_ID, version: 1, currentYear: START_YEAR, usdRate: DEFAULT_USD_RATE, years: years, taxRules: clone(DEFAULT_TAX_RULES), dependents: [], slipMap: {} };
   }
   function currentUsdRate() {
     const rate = store && store.usdRate;
@@ -621,6 +629,7 @@
   function ensureTaxRules(data) {
     if (data && !data.taxRules) data.taxRules = clone(DEFAULT_TAX_RULES);
     if (data && !data.dependents) data.dependents = [];
+    if (data && !data.slipMap) data.slipMap = {};
     return data;
   }
 
@@ -646,6 +655,13 @@
     return l ? l.reduce(function (s, x) { return s + x; }, 0) : null;
   }
 
+  // Nhớ dòng anh đã chọn cho nhãn phiếu lương chưa khớp: { "nhãn chuẩn hóa|nhóm": key dòng app }.
+  function validSlipMap(m) {
+    return typeof m === "object" && !Array.isArray(m) && Object.keys(m).every(function (k) {
+      return typeof m[k] === "string" && INPUTS.some(function (r) { return r.key === m[k] && r.kind === "money"; });
+    });
+  }
+
   function validStore(data) {
     if (!data || data.app !== APP_ID || typeof data.years !== "object" || !data.years) return false;
     const keys = Object.keys(data.years);
@@ -654,6 +670,7 @@
     if (data.usdRate != null && !(typeof data.usdRate === "number" && Number.isFinite(data.usdRate) && data.usdRate > 0)) return false;
     if (data.taxRules != null && !validTaxRules(data.taxRules)) return false;
     if (data.dependents != null && !validDependents(data.dependents)) return false;
+    if (data.slipMap != null && !validSlipMap(data.slipMap)) return false;
     return keys.every(function (k) { return /^\d{4}$/.test(k) && validYear(data.years[k]); });
   }
 
@@ -1815,6 +1832,8 @@
     const out = { year: null, month: null, values: {}, checks: {}, unmatched: [] };
     let inPay = false;
     let done = false;
+    let section = null; // nhóm theo mục trên phiếu: I chịu thuế, II không chịu thuế, III đóng góp NV, IV khấu trừ khác
+    const SECTIONS = { "i": "taxable", "ii": "nontax", "iii": "deduct", "iv": "other" };
     lines.forEach(function (ln) {
       if (done) return;
       const key = normLabel(ln.label);
@@ -1826,7 +1845,9 @@
         }
         return;
       }
-      if (/^i\/\s*taxable payments/.test(key)) { inPay = true; return; }
+      if (/^i\/\s*taxable payments/.test(key)) { inPay = true; section = "taxable"; return; }
+      const sec = /^(i{1,3}|iv)\s*\//.exec(key);
+      if (inPay && sec) { section = SECTIONS[sec[1]]; return; }
       const num = parseSlipNumber(ln.value);
       if (key === "number of dependents") { out.values.nguoiPhuThuoc = num || null; return; }
       if (!inPay || num === undefined) return;
@@ -1842,7 +1863,7 @@
         out.values[k] = (num || out.values[k]) ? n(out.values[k]) + n(num) : null;
         return;
       }
-      if (num) out.unmatched.push({ label: cleanLabel(ln.label), value: num });
+      if (num) out.unmatched.push({ label: cleanLabel(ln.label), value: num, group: section, mapKey: key + "|" + (section || "") });
     });
     return out;
   }
@@ -1892,6 +1913,7 @@
       return readPdfLines(pdf).then(function (lines) {
         pdf.destroy();
         const res = parsePayslip(lines);
+        applySlipMap(res);
         if (!batch) { showPdfPreview(res); return; }
         res.file = batch.name;
         if (res.month === null) batch.failed.push(batch.name + ": không thấy Payroll cycle");
@@ -1946,7 +1968,7 @@
         list.map(function (r) {
           const yd = store.years[String(r.year)];
           const cur = yd ? yd.months[r.month].v : emptyMonth().v;
-          const net = calcMonth(Object.assign({}, cur, r.values), monthRule(r.year, r.month)).net;
+          const net = calcMonth(Object.assign({}, cur, pdfValues(r)), monthRule(r.year, r.month)).net;
           const slip = r.checks.net;
           const okRow = slip == null || slip === net;
           return "<tr class='" + (okRow ? "ok" : "bad") + "'><td>" + (r.month + 1) + "/" + r.year +
@@ -1957,8 +1979,12 @@
     }
     const notes = dupes.slice();
     list.forEach(function (r) {
-      if (r.unmatched.length) notes.push("Tháng " + (r.month + 1) + "/" + r.year + " có dòng chưa khớp, chưa điền: " +
-        r.unmatched.map(function (u) { return escHtml(u.label) + " " + formatMoney(u.value); }).join("; ") + ".");
+      const picked = r.unmatched.filter(function (u) { return u.pick; });
+      const left = r.unmatched.filter(function (u) { return !u.pick; });
+      if (picked.length) notes.push("Tháng " + (r.month + 1) + "/" + r.year + " điền theo lựa chọn đã nhớ: " +
+        picked.map(function (u) { return escHtml(u.label) + " → " + escHtml(INPUTS.find(function (x) { return x.key === u.pick; }).label); }).join("; ") + ".");
+      if (left.length) notes.push("Tháng " + (r.month + 1) + "/" + r.year + " có dòng chưa khớp, chưa điền: " +
+        left.map(function (u) { return escHtml(u.label) + " " + formatMoney(u.value); }).join("; ") + ". Nhập riêng phiếu này để chọn dòng.");
     });
     batch.failed.forEach(function (f) { notes.push("Bỏ qua " + escHtml(f) + "."); });
     if (notes.length) html += "<div class='pdf-warn'>" + notes.map(function (t) { return "<div>" + t + "</div>"; }).join("") + "</div>";
@@ -1978,42 +2004,89 @@
     document.getElementById("btnPdfApply").textContent = "Điền vào app";
     document.getElementById("btnPdfApply").classList.remove("hidden");
     const yearData = store.years[String(res.year)];
-    const current = yearData ? yearData.months[res.month].v : emptyMonth().v;
-    const merged = Object.assign({}, current, res.values);
-    const calc = calcMonth(merged, monthRule(res.year, res.month));
-    const filled = INPUTS.filter(function (r) { return res.values[r.key] != null; });
-    const blank = Object.keys(res.values).length - filled.length;
     document.getElementById("pdfTitle").textContent = "Phiếu lương tháng " + (res.month + 1) + "/" + res.year;
     let html = "<p class='hint'>Số trên phiếu sẽ thay số đang có của tháng " + (res.month + 1) + "/" + res.year + " trong app." +
       (yearData ? "" : " Năm " + res.year + " chưa có, app sẽ tạo.") + "</p>";
-    html += "<table class='pdf-table'><tr><th>Dòng trong app</th><th class='num'>Số</th></tr>" +
+    html += "<div id='pdfFilled'></div>";
+    if (res.unmatched.length) {
+      html += "<div class='pdf-warn'><b>Chưa khớp dòng nào trong app: chọn dòng để điền</b>" +
+        res.unmatched.map(function (u, i) {
+          return "<div class='um-item'><div class='um-head'><span>" + escHtml(u.label) + "</span><b>" + formatMoney(u.value) + "</b></div>" +
+            (u.group ? "<span class='um-grp grp-" + u.group + "'>Nhóm trên phiếu: " + escHtml(GROUP_NAMES[u.group]) + "</span>" : "") +
+            "<label class='um-pick'><span>Điền vào</span><select data-um='" + i + "'>" + pickOptions(u) + "</select></label></div>";
+        }).join("") +
+        "<label class='um-remember'><input type='checkbox' id='chkSlipRemember' checked> Nhớ lựa chọn cho các phiếu sau</label></div>";
+    }
+    html += "<div id='pdfCompare'></div>";
+    if (pdfTarget && (pdfTarget.year !== res.year || pdfTarget.month !== res.month)) {
+      html += "<div class='pdf-warn'>Phiếu là tháng " + (res.month + 1) + "/" + res.year + ", khác tháng anh chọn (" + (pdfTarget.month + 1) + "/" + pdfTarget.year +
+        "). Bấm Điền sẽ điền vào tháng " + (res.month + 1) + "/" + res.year + " theo phiếu.</div>";
+    }
+    document.getElementById("pdfBody").innerHTML = html;
+    renderPdfLive(res);
+    show("pdfOverlay");
+  }
+  // Bảng "Dòng trong app" và "So với phiếu", tính lại mỗi khi anh chọn dòng cho khoản chưa khớp.
+  function renderPdfLive(res) {
+    const yearData = store.years[String(res.year)];
+    const current = yearData ? yearData.months[res.month].v : emptyMonth().v;
+    const vals = pdfValues(res);
+    const calc = calcMonth(Object.assign({}, current, vals), monthRule(res.year, res.month));
+    const filled = INPUTS.filter(function (r) { return vals[r.key] != null; });
+    const blank = Object.keys(res.values).filter(function (k) { return res.values[k] == null && vals[k] == null; }).length;
+    let html = "<table class='pdf-table'><tr><th>Dòng trong app</th><th class='num'>Số</th></tr>" +
       filled.map(function (r) {
-        return "<tr class='grp-" + r.group + "'><td>" + escHtml(r.label) + "</td><td class='num'>" + escHtml(formatInputValue(r, res.values[r.key])) + "</td></tr>";
+        return "<tr class='grp-" + r.group + "'><td>" + escHtml(r.label) + "</td><td class='num'>" + escHtml(formatInputValue(r, vals[r.key])) + "</td></tr>";
       }).join("") + "</table>";
     if (blank > 0) html += "<p class='hint'>" + blank + " dòng trên phiếu để trống hoặc bằng 0, app để trống.</p>";
-    html += "<h3>So với phiếu</h3><table class='pdf-table'><tr><th></th><th class='num'>Phiếu</th><th class='num'>App tính</th></tr>" +
+    document.getElementById("pdfFilled").innerHTML = html;
+    document.getElementById("pdfCompare").innerHTML = "<h3>So với phiếu</h3><table class='pdf-table'><tr><th></th><th class='num'>Phiếu</th><th class='num'>App tính</th></tr>" +
       PDF_CHECKS.filter(function (c) { return res.checks[c.calc] != null; }).map(function (c) {
         const slip = res.checks[c.calc];
         return "<tr class='" + (slip === calc[c.calc] ? "ok" : "bad") + "'><td>" + c.label + "</td><td class='num'>" +
           formatMoney(slip) + "</td><td class='num'>" + formatMoney(calc[c.calc]) + "</td></tr>";
       }).join("") + "</table>";
-    if (pdfTarget && (pdfTarget.year !== res.year || pdfTarget.month !== res.month)) {
-      html += "<div class='pdf-warn'>Phiếu là tháng " + (res.month + 1) + "/" + res.year + ", khác tháng anh chọn (" + (pdfTarget.month + 1) + "/" + pdfTarget.year +
-        "). Bấm Điền sẽ điền vào tháng " + (res.month + 1) + "/" + res.year + " theo phiếu.</div>";
-    }
-    if (res.unmatched.length) {
-      html += "<div class='pdf-warn'><b>Chưa khớp dòng nào trong app, chưa điền:</b><table class='pdf-table'>" +
-        res.unmatched.map(function (u) {
-          return "<tr><td>" + escHtml(u.label) + "</td><td class='num'>" + formatMoney(u.value) + "</td></tr>";
-        }).join("") + "</table></div>";
-    }
-    document.getElementById("pdfBody").innerHTML = html;
-    show("pdfOverlay");
+  }
+  const GROUP_NAMES = { taxable: "I chịu thuế", nontax: "II không chịu thuế", deduct: "III khấu trừ cá nhân", other: "IV khấu trừ khác" };
+  const GROUP_TITLES = { taxable: "Thu nhập chịu thuế", nontax: "Thu nhập không chịu thuế", deduct: "Khấu trừ cá nhân", other: "Khấu trừ khác" };
+  // Danh sách dòng để chọn: chỉ dòng cùng nhóm với mục trên phiếu; không biết mục thì hiện mọi nhóm.
+  function pickOptions(u) {
+    const rows = INPUTS.filter(function (r) { return r.kind === "money" && (!u.group || r.group === u.group); });
+    let html = "<option value=''>— Không điền —</option>";
+    Object.keys(GROUP_TITLES).forEach(function (g) {
+      const list = rows.filter(function (r) { return r.group === g; });
+      if (!list.length) return;
+      const opts = list.map(function (r) { return "<option value='" + r.key + "'" + (u.pick === r.key ? " selected" : "") + ">" + escHtml(r.label) + "</option>"; }).join("");
+      html += u.group ? opts : "<optgroup label='" + GROUP_TITLES[g] + "'>" + opts + "</optgroup>";
+    });
+    return html;
+  }
+  // Số sẽ điền: số trên phiếu + các khoản chưa khớp anh đã chọn dòng (cộng vào số phiếu của dòng đó).
+  function pdfValues(res) {
+    const v = Object.assign({}, res.values);
+    res.unmatched.forEach(function (u) { if (u.pick) v[u.pick] = n(v[u.pick]) + u.value; });
+    return v;
+  }
+  // Lấy dòng đã nhớ cho từng khoản chưa khớp (chỉ khi dòng đó vẫn cùng nhóm).
+  function applySlipMap(res) {
+    res.unmatched.forEach(function (u) {
+      const k = store.slipMap[u.mapKey];
+      const row = INPUTS.find(function (r) { return r.key === k; });
+      u.pick = row && (!u.group || row.group === u.group) ? k : "";
+    });
   }
 
   function applyPdf() {
     const list = batch && batch.final ? batch.final : pdfResult ? [pdfResult] : [];
     if (!list.length) return;
+    // Phiếu lẻ: nhớ dòng anh chọn (bỏ nhớ nếu chọn "Không điền") khi ô Nhớ được tick.
+    const remember = document.getElementById("chkSlipRemember");
+    if (!batch && pdfResult && remember && remember.checked) {
+      pdfResult.unmatched.forEach(function (u) {
+        if (u.pick) store.slipMap[u.mapKey] = u.pick;
+        else delete store.slipMap[u.mapKey];
+      });
+    }
     list.forEach(applyPdfResult);
     store.currentYear = list[list.length - 1].year;
     saveStore();
@@ -2026,9 +2099,10 @@
     if (!store.years[String(res.year)]) store.years[String(res.year)] = emptyYear();
     const yearData = store.years[String(res.year)];
     const month = yearData.months[res.month];
-    Object.keys(res.values).forEach(function (key) {
-      if (month.v[key] !== res.values[key]) {
-        month.v[key] = res.values[key];
+    const vals = pdfValues(res);
+    Object.keys(vals).forEach(function (key) {
+      if (month.v[key] !== vals[key]) {
+        month.v[key] = vals[key];
         clearSkipFrom(yearData, key, res.month);
       }
     });
@@ -2545,6 +2619,12 @@
   });
   document.getElementById("btnAddMonthRule").addEventListener("click", function () { openRuleEdit("month", -1); });
   document.getElementById("btnAddYearRule").addEventListener("click", function () { openRuleEdit("year", -1); });
+  document.getElementById("pdfBody").addEventListener("change", function (e) {
+    const i = e.target.getAttribute("data-um");
+    if (i === null || !pdfResult) return;
+    pdfResult.unmatched[Number(i)].pick = e.target.value;
+    renderPdfLive(pdfResult);
+  });
   document.getElementById("btnDepDone").addEventListener("click", function () { depEditing = false; renderDeps(); });
   document.getElementById("btnNews").addEventListener("click", function () { show("newsOverlay"); });
   document.getElementById("btnCloseNews").addEventListener("click", function () { hide("newsOverlay"); });
