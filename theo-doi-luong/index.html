@@ -444,6 +444,7 @@
     <div class="card guide-card">
       <h2>Có gì mới</h2>
       <ul>
+        <li><b>1.12.3:</b> Nhập từ PDF: dòng "Service allowance" trên phiếu tự vào Phụ cấp công việc (cộng với Job allowance nếu có cả hai).</li>
         <li><b>1.12.2:</b> bỏ phím Ctrl+Alt+T xem mã nguồn.</li>
         <li><b>1.12.1:</b> đổi chỗ nút ☰ và ↻; mục Người phụ thuộc trong Cài đặt bình thường chỉ xem, bấm Sửa để sửa, Xong để quay lại; thêm mục Có gì mới.</li>
         <li><b>1.12.0:</b> Cài đặt có mục Người phụ thuộc (tối đa 3 người, từ tháng, đến tháng); quyết toán năm tính đủ các tháng đó.</li>
@@ -478,7 +479,7 @@
 <script>
 (function () {
   const APP_ID = "theo-doi-luong";
-  const APP_VERSION = "1.12.2"; // sửa nhỏ tăng số cuối, sửa lớn tăng số giữa
+  const APP_VERSION = "1.12.3"; // sửa nhỏ tăng số cuối, sửa lớn tăng số giữa
   const STORE_KEY = "tkb_theo_doi_luong_v1";
   const START_YEAR = 2026;
   const DEFAULT_USD_RATE = 26000;
@@ -1728,6 +1729,7 @@
     "gross dependent's healthcare insurance just pit": "baoHiemNguoiThan",
     "other taxable allowance": "thuNhapChiuThueKhac",
     "job allowance": "phuCapCongViecChiuThue",
+    "service allowance": "phuCapCongViecChiuThue",
     "gross non-taxable ot payment": "otKhongThue",
     "refund pit finalization": "refundLastYear",
     "paid mobile allowance": "dienThoai",
@@ -1834,7 +1836,12 @@
         if (check.calc === "net") done = true;
         return;
       }
-      if (PDF_MAP[key]) { out.values[PDF_MAP[key]] = num ? num : null; return; }
+      if (PDF_MAP[key]) {
+        // Hai nhãn cùng một dòng app (Job allowance, Service allowance): cộng dồn, không ghi đè.
+        const k = PDF_MAP[key];
+        out.values[k] = (num || out.values[k]) ? n(out.values[k]) + n(num) : null;
+        return;
+      }
       if (num) out.unmatched.push({ label: cleanLabel(ln.label), value: num });
     });
     return out;
