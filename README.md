@@ -1,6 +1,6 @@
 # TKB_Apps
 
-Hub các app dùng trên trình duyệt. Trang chủ là menu, mỗi app một nút. Hiện có ba app: **Các khoản chờ thu**, **Lưu mật khẩu** và **Theo dõi lương**. App **Bảng lương** đã xoá ngày 26/12/2026 theo lời Nick (Theo dõi lương thay thế). Dữ liệu nằm trên máy. Menu và từng app đều có **Backup** và **Khôi phục** bằng file JSON.
+Hub các app dùng trên trình duyệt. Trang chủ là menu, mỗi app một nút. Hiện có bốn app: **Các khoản chờ thu**, **Lưu mật khẩu**, **Theo dõi lương** và **Planner**. App **Bảng lương** đã xoá ngày 26/12/2026 theo lời Nick (Theo dõi lương thay thế). Dữ liệu nằm trên máy. Menu và từng app đều có **Backup** và **Khôi phục** bằng file JSON.
 
 ## Đăng nhập (26/12/2026)
 
@@ -18,6 +18,7 @@ Code ở `auth.js` (gốc repo, mọi trang nạp sau `cache-bust.js`): `window.
   - App chờ thu: https://hoangtuan8911.github.io/TKB_Apps/cho-thu/
   - App lưu mật khẩu: https://hoangtuan8911.github.io/TKB_Apps/luu-mat-khau/
   - App theo dõi lương: https://hoangtuan8911.github.io/TKB_Apps/theo-doi-luong/
+  - App Planner: https://hoangtuan8911.github.io/TKB_Apps/planner/
 
 Không cần cài thư viện. Không có bước build.
 
@@ -153,6 +154,17 @@ Không có phím xem mã nguồn (bỏ ở 1.12.2 theo quy tắc mới của anh
 
 > Bàn giao cho Cursor: thư mục `theo-doi-luong/` do Claude viết. Trong `index.html`, `emptyBangLuong(appId)` và `validBangLuong(data, appId)` (giữ tên cũ) dựng / kiểm tra dữ liệu Theo dõi lương, `appId` bắt buộc. Thư mục `bang-luong/` đã xoá 26/12/2026 theo lời Nick; lấy lại từ lịch sử git nếu cần.
 
+### Planner (`planner/index.html`) — 1.0.0, 30/12/2026
+
+Việc cần làm theo ngày, xem theo tuần (Thứ 2 → CN), dùng chung trên iPhone và máy tính. Nick chọn mẫu B: máy tính và iPhone cùng là danh sách dọc theo ngày (rộng tối đa 720px). Thanh trên màu tím `#6d28d9`, có nút **?** (Hướng dẫn), **↻**, **⌂**, dòng phiên bản bấm ra **Có gì mới**. Không logo (Nick để sau).
+
+- **Đăng nhập:** email + mật khẩu tài khoản Supabase của app Thu Chi (khác đăng nhập trang chủ). Phiên ở `localStorage` khóa `tkb_planner_session` (access/refresh token), tự làm mới token. Đăng xuất xoá phiên và dữ liệu trên máy; còn việc chưa gửi thì chặn đăng xuất.
+- **Dữ liệu:** Supabase project `tkb_app_data` (chung với Thu Chi), bảng `public.planner_tasks` (`id` uuid do máy tạo, `user_id` mặc định `auth.uid()`, `title`, `due` date hoặc null, `priority` 1 Cao / 2 Vừa / 3 Thấp, `note`, `done`, `done_at`, `deleted`, `created_at`, `updated_at`). RLS: mỗi tài khoản chỉ select/insert/update dòng của mình; không cấp delete, xoá = `deleted: true` để máy kia cũng biết. `anon` không có quyền. Trong code chỉ có khoá publishable (được công khai); không bao giờ đưa khoá secret / service_role vào repo.
+- **Đồng bộ:** gọi thẳng API Supabase bằng `fetch` (không thư viện). Mỗi thay đổi lưu ngay vào `localStorage` khóa `tkb_planner_v1` (`{ tasks, pending }`, `pending` là id chờ gửi), rồi `sync()`: tải hết dòng về → `PL.mergeTasks` (mỗi việc giữ bản có `updated_at` mới nhất) → upsert các việc trong hàng chờ (`Prefer: resolution=merge-duplicates`). Đồng bộ khi mở app, quay lại tab, có mạng lại, và 0,6 giây sau mỗi lần sửa. Lỗi mạng thì dòng đỏ "Chưa đồng bộ (n)".
+- **Màn hình:** khung **Quá hạn** (đỏ, việc chưa xong có hạn trước hôm nay, ghi "trễ N ngày", không lặp ở cột ngày) → 7 ngày (hôm nay viền tím) → khung **Không có hạn**. Trong ngày: chưa xong trước, Cao → Thấp, cùng mức theo giờ tạo. Chạm ô vuông = tick xong; chạm tên = sửa (có nút Xoá, hỏi xác nhận).
+- **Code:** hàm thuần ở `<script id="logic">` (đối tượng `PL`: `weekStart`, `weekDays`, `isOverdue`, `sortTasks`, `groupWeek`, `validateTask`, `mergeTasks`, ...). Test: `node planner/test/logic.test.mjs` (8 test, không cần cài gì). Giao diện và đồng bộ ở script thứ hai.
+- **Ngoài phạm vi bản 1.0:** nhắc giờ, việc lặp lại, kéo thả, nhãn, xuất file, Backup hub (dữ liệu nằm trên Supabase nên Planner không có trong `APPS`).
+
 ## Cấu trúc file
 
 ```
@@ -167,6 +179,9 @@ TKB_Apps/
 │   └── index.html          ← toàn bộ app Các khoản chờ thu (HTML + CSS + JS)
 ├── luu-mat-khau/
 │   └── index.html          ← toàn bộ app Lưu mật khẩu (HTML + CSS + JS)
+├── planner/
+│   ├── index.html          ← app Planner (HTML + CSS + JS, đồng bộ Supabase)
+│   └── test/logic.test.mjs ← test hàm thuần (node)
 ├── theo-doi-luong/
 │   ├── index.html          ← app Theo dõi lương (HTML + CSS + JS)
 │   ├── logo.png            ← logo TaKebong 192×192

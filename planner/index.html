@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="tkb-build" content="e3d4d2c">
+<meta name="tkb-built-at" content="28/12/2026 21:46">
+<meta name="tkb-root" content="../">
+<title>Planner</title>
+<script src="../cache-bust.js?v=e3d4d2c"></script>
+<script src="../auth.js?v=e3d4d2c"></script>
+<style>
+  :root {
+    --bg: #f5f3ff; --ink: #0f172a; --muted: #475569;
+    --card: #fff; --line: #cbd5e1; --accent: #6d28d9;
+    --overdue: #b91c1c; --overdue-bg: #fee2e2;
+    --p1: #dc2626; --p2: #f59e0b; --p3: #94a3b8;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg); color: var(--ink);
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 12;
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 10px; background: #6d28d9; color: #fff;
+  }
+  .topbar h1 { margin: 0; font-size: 1.05rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .topbar .titles { flex: 1; min-width: 0; }
+  .topbar .ver { display: block; max-width: 100%; padding: 0; border: none; background: none; font: inherit; font-size: 0.72rem; color: #ede9fe; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+  .btn-home, .btn-refresh, .btn-help {
+    width: 36px; height: 36px; padding: 0; border: none; border-radius: 10px;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 1.15rem; font-weight: 700; cursor: pointer;
+    text-decoration: none; flex: 0 0 36px;
+  }
+  .btn-home { background: #5b21b6; }
+  .btn-help { background: #0f766e; font-size: 1rem; }
+  .btn-refresh { background: #b45309; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 12px 12px 40px; }
+  .btn { border: none; border-radius: 10px; padding: 10px 12px; font-weight: 700; cursor: pointer; color: #fff; background: #64748b; font-size: 0.95rem; }
+  .btn-primary { background: var(--accent); }
+  .btn-add { background: #c2410c; }
+  .btn-danger { background: #b91c1c; }
+  .btn-light { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+  .nav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; }
+  .nav .wk { flex: 1 1 140px; font-weight: 800; text-align: center; }
+  .box { border-radius: 12px; padding: 8px; margin-bottom: 10px; }
+  .box h3 { margin: 0 0 6px; font-size: 0.95rem; }
+  .box.od { background: var(--overdue-bg); border: 1px solid #fca5a5; }
+  .box.od h3 { color: var(--overdue); }
+  .box.nd { background: #f8fafc; border: 1px solid var(--line); }
+  .day { background: #fff; border: 1px solid #ddd6fe; border-radius: 12px; padding: 8px; margin-bottom: 8px; }
+  .day h4 { margin: 0 0 6px; font-size: 0.9rem; color: var(--accent); }
+  .day.today { border: 2px solid var(--accent); background: #ede9fe; }
+  .empty { font-size: 0.85rem; color: #94a3b8; }
+  .task {
+    display: flex; gap: 8px; align-items: flex-start; background: #fff;
+    border: 1px solid var(--line); border-left: 5px solid var(--p); border-radius: 10px;
+    padding: 7px 8px; margin-bottom: 6px;
+  }
+  .task.pr1 { --p: var(--p1); } .task.pr2 { --p: var(--p2); } .task.pr3 { --p: var(--p3); }
+  .task .ck {
+    width: 24px; height: 24px; flex: 0 0 24px; border: 2px solid #94a3b8; border-radius: 6px;
+    background: #fff; color: #fff; font-weight: 800; cursor: pointer; padding: 0; line-height: 1;
+  }
+  .task .body { flex: 1; min-width: 0; cursor: pointer; }
+  .task .tt { font-weight: 600; overflow-wrap: anywhere; }
+  .task .meta { font-size: 0.78rem; color: var(--muted); overflow-wrap: anywhere; }
+  .task.done { opacity: 0.6; }
+  .task.done .tt { text-decoration: line-through; }
+  .task.done .ck { background: #16a34a; border-color: #16a34a; }
+  .task.late { background: #fff5f5; border-color: #fca5a5; border-left-color: var(--p); }
+  .task.late .meta { color: var(--overdue); font-weight: 700; }
+  .sync { font-size: 0.8rem; text-align: right; margin: 4px 0; color: #15803d; }
+  .sync.bad { color: var(--overdue); font-weight: 700; }
+  .foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-top: 14px; font-size: 0.8rem; color: var(--muted); }
+  .build-info { font-size: 0.78rem; color: var(--muted); }
+  .overlay {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+    display: flex; align-items: flex-start; justify-content: center;
+    padding: 16px 10px; z-index: 20; overflow: auto;
+  }
+  .card { width: min(520px, 100%); background: #fff; color: var(--ink); border-radius: 14px; padding: 16px; margin-top: 8px; }
+  .card h2 { margin: 0 0 10px; font-size: 1.1rem; }
+  label { display: block; font-size: 0.85rem; font-weight: 700; margin: 8px 0 4px; }
+  input, textarea { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-size: 1rem; font-family: inherit; background: #fff; color: var(--ink); }
+  input[type="text"], input[type="email"], input[type="password"], input[type="date"] { height: 44px; min-height: 44px; max-height: 44px; padding: 0 10px; line-height: 42px; }
+  input[type="date"] { display: block; -webkit-appearance: none; appearance: none; }
+  input[type="date"]::-webkit-date-and-time-value { text-align: left; margin: 0; min-height: 0; line-height: 42px; }
+  textarea { min-height: 70px; resize: vertical; }
+  .date-row { display: flex; gap: 6px; }
+  .date-row input { flex: 1; }
+  .seg { display: flex; gap: 6px; }
+  .seg button { flex: 1; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 10px 6px; font-weight: 700; font-size: 0.95rem; cursor: pointer; color: var(--ink); }
+  .seg button.on[data-p="1"] { background: #fee2e2; border-color: var(--p1); color: #b91c1c; }
+  .seg button.on[data-p="2"] { background: #fef3c7; border-color: var(--p2); color: #92400e; }
+  .seg button.on[data-p="3"] { background: #f1f5f9; border-color: var(--p3); color: #334155; }
+  .row-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .row-btns .grow { flex: 1; }
+  .err { color: var(--overdue); font-weight: 700; min-height: 1.2em; margin: 8px 0 0; }
+  .help h3 { margin: 14px 0 4px; font-size: 0.95rem; color: var(--accent); }
+  .help ul { margin: 0; padding-left: 1.2rem; }
+  .help li { margin: 3px 0; }
+  .help .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <a id="btnHome" class="btn-home" href="../?v=e3d4d2c" aria-label="Trang chủ" title="Trang chủ">⌂</a>
+    <div class="titles">
+      <h1>Planner</h1>
+      <button type="button" class="ver" id="appVer" title="Có gì mới"></button>
+    </div>
+    <button id="btnHelp" class="btn-help" type="button" aria-label="Hướng dẫn" title="Hướng dẫn">?</button>
+    <button id="btnRefresh" class="btn-refresh" type="button" aria-label="Làm mới" title="Làm mới">↻</button>
+  </header>
+
+  <div class="wrap">
+    <section id="loginView" class="hidden">
+      <div class="card" style="margin:8px auto">
+        <h2>Đăng nhập</h2>
+        <p style="margin:0;color:var(--muted);font-size:0.9rem">Dùng email và mật khẩu tài khoản Thu Chi.</p>
+        <form id="loginForm">
+          <label for="fldEmail">Email</label>
+          <input id="fldEmail" type="email" autocomplete="username" required>
+          <label for="fldPass">Mật khẩu</label>
+          <input id="fldPass" type="password" autocomplete="current-password" required>
+          <p class="err" id="loginErr"></p>
+          <div class="row-btns"><button class="btn btn-primary grow" type="submit" id="btnLogin">Đăng nhập</button></div>
+        </form>
+      </div>
+    </section>
+
+    <section id="mainView" class="hidden">
+      <div class="nav">
+        <button class="btn" id="btnPrev" type="button" aria-label="Tuần trước">◀</button>
+        <div class="wk" id="weekLabel"></div>
+        <button class="btn" id="btnNext" type="button" aria-label="Tuần sau">▶</button>
+        <button class="btn btn-primary" id="btnToday" type="button">Hôm nay</button>
+        <button class="btn btn-add" id="btnAdd" type="button">＋ Thêm việc</button>
+      </div>
+      <div id="overdueBox" class="box od hidden"><h3 id="overdueTitle"></h3><div id="overdueList"></div></div>
+      <div id="dayList"></div>
+      <div id="nodueBox" class="box nd hidden"><h3 id="nodueTitle"></h3><div id="nodueList"></div></div>
+      <div class="sync" id="syncLine"></div>
+      <div class="foot">
+        <span id="whoLine"></span>
+        <button class="btn btn-light" id="btnLogout" type="button">Đăng xuất</button>
+      </div>
+    </section>
+    <div id="buildInfo" class="build-info">Cập nhật lúc 28/12/2026 21:46</div>
+  </div>
+
+  <div id="taskOverlay" class="overlay hidden">
+    <div class="card">
+      <h2 id="taskTitle">Thêm việc</h2>
+      <form id="taskForm">
+        <label for="fldTitle">Tên việc</label>
+        <input id="fldTitle" type="text" maxlength="200" autocomplete="off">
+        <label for="fldDue">Ngày hạn</label>
+        <div class="date-row">
+          <input id="fldDue" type="date">
+          <button class="btn btn-light" id="btnNoDue" type="button">Bỏ hạn</button>
+        </div>
+        <label>Ưu tiên</label>
+        <div class="seg" id="fldPriority">
+          <button type="button" data-p="1">Cao</button>
+          <button type="button" data-p="2">Vừa</button>
+          <button type="button" data-p="3">Thấp</button>
+        </div>
+        <label for="fldNote">Ghi chú</label>
+        <textarea id="fldNote" maxlength="2000" placeholder="Không bắt buộc"></textarea>
+        <p class="err" id="taskErr"></p>
+        <div class="row-btns">
+          <button class="btn btn-primary grow" type="submit">Lưu</button>
+          <button class="btn" type="button" id="btnTaskCancel">Huỷ</button>
+          <button class="btn btn-danger hidden" type="button" id="btnTaskDelete">Xoá</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="confirmOverlay" class="overlay hidden">
+    <div class="card">
+      <h2>Xoá việc?</h2>
+      <p id="confirmText"></p>
+      <div class="row-btns">
+        <button id="btnConfirmOk" class="btn btn-danger" type="button">Xoá</button>
+        <button id="btnConfirmCancel" class="btn" type="button">Huỷ</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="newsOverlay" class="overlay hidden">
+    <div class="card">
+      <h2>Có gì mới</h2>
+      <ul>
+        <li><b>1.0.0 (30/12/2026):</b> bản đầu. Việc cần làm theo tuần, ưu tiên, tick xong, khung Quá hạn và Không có hạn, đồng bộ iPhone và máy tính qua tài khoản Thu Chi.</li>
+      </ul>
+      <div class="row-btns"><button id="btnCloseNews" class="btn btn-primary" type="button">Đóng</button></div>
+    </div>
+  </div>
+
+  <div id="helpOverlay" class="overlay hidden">
+    <div class="card help">
+      <h2>Hướng dẫn Planner</h2>
+      <h3>Đăng nhập</h3>
+      <ul>
+        <li>Dùng <b>email và mật khẩu tài khoản Thu Chi</b> (khác mật khẩu trang chủ TKB_Apps).</li>
+        <li>Đăng nhập 1 lần, máy nhớ. Bấm <b>Đăng xuất</b> ở cuối trang khi dùng máy lạ.</li>
+      </ul>
+      <h3>Xem theo tuần</h3>
+      <ul>
+        <li><b>◀ ▶</b> đổi tuần, <b>Hôm nay</b> về tuần hiện tại. Ngày hôm nay có viền tím.</li>
+        <li>Trong mỗi ngày: việc chưa xong ở trên, xếp theo ưu tiên.</li>
+      </ul>
+      <h3>Thêm, sửa, xoá</h3>
+      <ul>
+        <li><b>＋ Thêm việc</b>: nhập tên, ngày hạn (mặc định hôm nay), ưu tiên, ghi chú. Bấm <b>Bỏ hạn</b> nếu việc không có hạn.</li>
+        <li>Chạm vào tên việc để sửa. Nút <b>Xoá</b> nằm trong khung sửa.</li>
+        <li>Chạm ô vuông bên trái để <b>tick xong</b>, chạm lại để bỏ tick.</li>
+      </ul>
+      <h3>Màu</h3>
+      <ul>
+        <li><span class="dot" style="background:var(--p1)"></span>Cao <span class="dot" style="background:var(--p2);margin-left:8px"></span>Vừa <span class="dot" style="background:var(--p3);margin-left:8px"></span>Thấp</li>
+        <li><b style="color:var(--overdue)">Quá hạn</b>: việc chưa xong mà hạn đã qua, gom ở khung đỏ trên cùng, ghi số ngày trễ.</li>
+      </ul>
+      <h3>Đồng bộ</h3>
+      <ul>
+        <li>Việc lưu ngay trên máy rồi gửi lên mây. Mở app, bấm <b>↻</b> hoặc quay lại tab thì tải bản mới.</li>
+        <li>Dòng chữ <b style="color:var(--overdue)">Chưa đồng bộ</b> nghĩa là đang mất mạng; có mạng lại app tự gửi.</li>
+        <li>Hai máy cùng sửa một việc thì giữ bản sửa sau cùng.</li>
+      </ul>
+      <div class="row-btns"><button id="btnCloseHelp" class="btn btn-primary" type="button">Đóng</button></div>
+    </div>
+  </div>
+
+<script id="logic">
+// Hàm thuần của Planner (không đụng giao diện) — test ở planner/test/logic.test.mjs.
+var PL = (function () {
+  function pad(n) { return n < 10 ? "0" + n : String(n); }
+  // Ngày theo giờ máy, dạng YYYY-MM-DD (không dùng toISOString vì lệch múi giờ).
+  function toISO(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  // "2026-12-31" → Date lúc 0h giờ máy; ngày không có thật (31/02) → null.
+  function parseISO(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ""));
+    if (!m) return null;
+    var d = new Date(+m[1], +m[2] - 1, +m[3]);
+    return toISO(d) === s ? d : null;
+  }
+  function addDays(iso, n) { var d = parseISO(iso); d.setDate(d.getDate() + n); return toISO(d); }
+  // Thứ 2 của tuần chứa ngày iso.
+  function weekStart(iso) { var d = parseISO(iso); return addDays(iso, -((d.getDay() + 6) % 7)); }
+  function weekDays(startIso) { var out = []; for (var i = 0; i < 7; i++) out.push(addDays(startIso, i)); return out; }
+  function formatDate(iso) { var p = iso.split("-"); return p[2] + "/" + p[1] + "/" + p[0]; }
+  function weekLabel(startIso) {
+    var a = startIso.split("-"), b = addDays(startIso, 6).split("-");
+    return a[2] + "/" + a[1] + " – " + b[2] + "/" + b[1] + "/" + b[0];
+  }
+  function daysLate(due, today) { return Math.round((parseISO(today) - parseISO(due)) / 86400000); }
+  function isOverdue(t, today) { return !t.deleted && !t.done && !!t.due && t.due < today; }
+  // Chưa xong trước; Cao (1) → Thấp (3); cùng mức theo giờ tạo.
+  function sortTasks(list) {
+    return list.slice().sort(function (x, y) {
+      return (x.done - y.done) || (x.priority - y.priority) || String(x.created_at).localeCompare(String(y.created_at));
+    });
+  }
+  // Chia việc cho 1 tuần: quá hạn và không hạn ở khung riêng, còn lại vào đúng ngày.
+  function groupWeek(tasks, startIso, today) {
+    var days = {}, overdue = [], nodue = [];
+    weekDays(startIso).forEach(function (d) { days[d] = []; });
+    tasks.forEach(function (t) {
+      if (t.deleted) return;
+      if (isOverdue(t, today)) overdue.push(t);
+      else if (!t.due) nodue.push(t);
+      else if (days[t.due]) days[t.due].push(t);
+    });
+    Object.keys(days).forEach(function (d) { days[d] = sortTasks(days[d]); });
+    overdue.sort(function (x, y) { return x.due.localeCompare(y.due) || (x.priority - y.priority); });
+    return { overdue: overdue, nodue: sortTasks(nodue), days: days };
+  }
+  // Kiểm tra form; trả { ok, error, value } (value đã cắt khoảng trắng).
+  function validateTask(f) {
+    var title = String(f.title || "").trim();
+    var due = f.due ? String(f.due) : null;
+    var priority = Number(f.priority);
+    if (!title) return { ok: false, error: "Chưa nhập tên việc." };
+    if (title.length > 200) return { ok: false, error: "Tên việc dài quá 200 ký tự." };
+    if (due && !parseISO(due)) return { ok: false, error: "Ngày hạn không đúng." };
+    if (!(priority === 1 || priority === 2 || priority === 3)) return { ok: false, error: "Mức ưu tiên không đúng." };
+    var note = String(f.note || "");
+    if (note.length > 2000) return { ok: false, error: "Ghi chú dài quá 2000 ký tự." };
+    return { ok: true, error: "", value: { title: title, due: due, priority: priority, note: note } };
+  }
+  // Gộp bản trên máy với bản tải về: mỗi việc giữ bản sửa sau cùng (updated_at).
+  // Bản mây mới hơn hoặc bằng → lấy bản mây, bỏ khỏi hàng chờ; bản máy mới hơn → giữ, vẫn trong hàng chờ.
+  function mergeTasks(local, remote, pending) {
+    var map = {}, wait = {};
+    local.forEach(function (t) { map[t.id] = t; });
+    pending.forEach(function (id) { wait[id] = true; });
+    remote.forEach(function (r) {
+      var l = map[r.id];
+      if (!l || new Date(r.updated_at) >= new Date(l.updated_at)) { map[r.id] = r; delete wait[r.id]; }
+    });
+    return { tasks: Object.keys(map).map(function (k) { return map[k]; }), pending: Object.keys(wait) };
+  }
+  return { toISO: toISO, parseISO: parseISO, addDays: addDays, weekStart: weekStart, weekDays: weekDays,
+    formatDate: formatDate, weekLabel: weekLabel, daysLate: daysLate, isOverdue: isOverdue,
+    sortTasks: sortTasks, groupWeek: groupWeek, validateTask: validateTask, mergeTasks: mergeTasks };
+})();
+</script>
+
+<script>
+(function () {
+  const APP_VERSION = "1.0.0";
+  const STORE_KEY = "tkb_planner_v1";        // { tasks, pending }
+  const SESSION_KEY = "tkb_planner_session"; // phiên Supabase
+  // Project Supabase chung với Thu Chi. Khoá publishable được phép công khai; quyền do RLS (mỗi tài khoản chỉ thấy việc của mình).
+  const SB_URL = "https://inggulkounwcukvjorho.supabase.co";
+  const SB_KEY = "sb_publishable_mO7RqSGFy-reqqxpT9b2Pg_et44782l";
+  const TABLE = "planner_tasks";
+
+  let tasks = [], pending = [], session = null;
+  let viewStart = PL.weekStart(PL.toISO(new Date()));
+  let editingId = null, editPriority = 2, syncing = false, syncAgain = false, syncTimer = null;
+
+  const $ = (id) => document.getElementById(id);
+  function show(id) { $(id).classList.remove("hidden"); }
+  function hide(id) { $(id).classList.add("hidden"); }
+  function esc(s) {
+    return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  }
+  function today() { return PL.toISO(new Date()); }
+  function clock(d) { return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
+
+  // ---- lưu trên máy ----
+  function loadLocal() {
+    try {
+      const s = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+      if (s && Array.isArray(s.tasks)) { tasks = s.tasks; pending = Array.isArray(s.pending) ? s.pending : []; }
+    } catch (e) { /* hỏng thì coi như trống, mây sẽ tải lại */ }
+    try { session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch (e) { session = null; }
+  }
+  function saveLocal() { localStorage.setItem(STORE_KEY, JSON.stringify({ tasks: tasks, pending: pending })); }
+  function saveSession() {
+    if (session) localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    else localStorage.removeItem(SESSION_KEY);
+  }
+
+  // ---- Supabase qua fetch (không dùng thư viện) ----
+  function keepSession(data) {
+    session = { access_token: data.access_token, refresh_token: data.refresh_token,
+      expires_at: Date.now() + (data.expires_in || 3600) * 1000, email: data.user && data.user.email };
+    saveSession();
+  }
+  async function authCall(grant, body) {
+    const res = await fetch(SB_URL + "/auth/v1/token?grant_type=" + grant, {
+      method: "POST", headers: { apikey: SB_KEY, "Content-Type": "application/json" }, body: JSON.stringify(body)
+    });
+    const data = await res.json().catch(() => ({}));
+    return { ok: res.ok, status: res.status, data: data };
+  }
+  async function token() {
+    if (!session) throw new Error("login");
+    if (Date.now() < session.expires_at - 60000) return session.access_token;
+    const r = await authCall("refresh_token", { refresh_token: session.refresh_token });
+    if (r.ok) { keepSession(r.data); return session.access_token; }
+    if (r.status === 400 || r.status === 401) { logout(); throw new Error("login"); }
+    throw new Error("net");
+  }
+  async function rest(method, query, body) {
+    const t = await token();
+    const headers = { apikey: SB_KEY, Authorization: "Bearer " + t, "Content-Type": "application/json" };
+    if (method === "POST") headers.Prefer = "resolution=merge-duplicates,return=minimal";
+    const res = await fetch(SB_URL + "/rest/v1/" + TABLE + query, { method: method, headers: headers, body: body ? JSON.stringify(body) : undefined });
+    if (res.status === 401) { logout(); throw new Error("login"); }
+    if (!res.ok) throw new Error("http " + res.status);
+    return method === "GET" ? res.json() : null;
+  }
+  function row(t) {
+    return { id: t.id, title: t.title, due: t.due, priority: t.priority, note: t.note, done: t.done,
+      done_at: t.done_at, deleted: t.deleted, created_at: t.created_at, updated_at: t.updated_at };
+  }
+
+  // Tải về → gộp → gửi những việc trong hàng chờ.
+  async function sync() {
+    if (!session) return;
+    if (syncing) { syncAgain = true; return; }
+    syncing = true;
+    try {
+      const remote = await rest("GET", "?select=*&order=updated_at.asc");
+      const m = PL.mergeTasks(tasks, remote, pending);
+      tasks = m.tasks; pending = m.pending; saveLocal(); render();
+      if (pending.length) {
+        const sent = pending.map((id) => tasks.find((t) => t.id === id)).filter(Boolean);
+        await rest("POST", "", sent.map(row));
+        // Chỉ bỏ khỏi hàng chờ những việc không bị sửa thêm trong lúc gửi.
+        pending = pending.filter((id) => {
+          const s = sent.find((t) => t.id === id), now = tasks.find((t) => t.id === id);
+          return !(s && now && s.updated_at === now.updated_at);
+        });
+        saveLocal();
+      }
+      setSync("Đã đồng bộ " + clock(new Date()), false);
+    } catch (e) {
+      if (e.message !== "login") setSync("Chưa đồng bộ (" + pending.length + ")", true);
+    } finally {
+      syncing = false;
+      if (syncAgain) { syncAgain = false; sync(); }
+    }
+  }
+  function syncSoon() { clearTimeout(syncTimer); syncTimer = setTimeout(sync, 600); }
+  function setSync(text, bad) { const el = $("syncLine"); el.textContent = "● " + text; el.classList.toggle("bad", !!bad); }
+
+  // ---- sửa dữ liệu (lưu máy trước, rồi gửi) ----
+  function touch(t) {
+    t.updated_at = new Date().toISOString();
+    if (pending.indexOf(t.id) < 0) pending.push(t.id);
+    saveLocal(); render();
+    setSync("Chưa đồng bộ (" + pending.length + ")", true);
+    syncSoon();
+  }
+  function toggleDone(id) {
+    const t = tasks.find((x) => x.id === id);
+    if (!t) return;
+    t.done = !t.done; t.done_at = t.done ? new Date().toISOString() : null;
+    touch(t);
+  }
+
+  // ---- vẽ ----
+  function taskHtml(t, late) {
+    const meta = [];
+    if (late) meta.push("hạn " + PL.formatDate(t.due).slice(0, 5) + ", trễ " + PL.daysLate(t.due, today()) + " ngày");
+    if (t.note) meta.push(esc(t.note));
+    return '<div class="task pr' + t.priority + (t.done ? " done" : "") + (late ? " late" : "") + '">' +
+      '<button class="ck" type="button" data-ck="' + t.id + '" aria-label="Tick xong">' + (t.done ? "✓" : "") + "</button>" +
+      '<div class="body" data-edit="' + t.id + '"><div class="tt">' + esc(t.title) + "</div>" +
+      (meta.length ? '<div class="meta">' + meta.join(" · ") + "</div>" : "") + "</div></div>";
+  }
+  const DOW = ["Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7", "CN"];
+  function render() {
+    const td = today();
+    const g = PL.groupWeek(tasks, viewStart, td);
+    $("weekLabel").textContent = PL.weekLabel(viewStart);
+    $("overdueTitle").textContent = "Quá hạn (" + g.overdue.length + ")";
+    $("overdueList").innerHTML = g.overdue.map((t) => taskHtml(t, true)).join("");
+    $("overdueBox").classList.toggle("hidden", !g.overdue.length);
+    $("nodueTitle").textContent = "Không có hạn (" + g.nodue.length + ")";
+    $("nodueList").innerHTML = g.nodue.map((t) => taskHtml(t, false)).join("");
+    $("nodueBox").classList.toggle("hidden", !g.nodue.length);
+    $("dayList").innerHTML = PL.weekDays(viewStart).map((d, i) => {
+      const list = g.days[d];
+      return '<div class="day' + (d === td ? " today" : "") + '"><h4>' + DOW[i] + " " + PL.formatDate(d).slice(0, 5) +
+        (d === td ? " · Hôm nay" : "") + "</h4>" +
+        (list.length ? list.map((t) => taskHtml(t, false)).join("") : '<div class="empty">Trống</div>') + "</div>";
+    }).join("");
+  }
+  function showView() {
+    if (session) {
+      hide("loginView"); show("mainView");
+      $("whoLine").textContent = "Đang đăng nhập: " + (session.email || "");
+      render();
+    } else { show("loginView"); hide("mainView"); }
+  }
+
+  // ---- popup thêm / sửa ----
+  function setPriority(p) {
+    editPriority = p;
+    document.querySelectorAll("#fldPriority button").forEach((b) => b.classList.toggle("on", Number(b.dataset.p) === p));
+  }
+  function openTask(id) {
+    const t = id ? tasks.find((x) => x.id === id) : null;
+    editingId = t ? t.id : null;
+    $("taskTitle").textContent = t ? "Sửa việc" : "Thêm việc";
+    $("fldTitle").value = t ? t.title : "";
+    $("fldDue").value = t ? (t.due || "") : today();
+    $("fldNote").value = t ? t.note : "";
+    setPriority(t ? t.priority : 2);
+    $("taskErr").textContent = "";
+    $("btnTaskDelete").classList.toggle("hidden", !t);
+    show("taskOverlay");
+    if (!t) $("fldTitle").focus();
+  }
+  function saveTask(ev) {
+    ev.preventDefault();
+    const v = PL.validateTask({ title: $("fldTitle").value, due: $("fldDue").value, priority: editPriority, note: $("fldNote").value });
+    if (!v.ok) { $("taskErr").textContent = v.error; return; }
+    let t = editingId && tasks.find((x) => x.id === editingId);
+    if (!t) {
+      t = { id: crypto.randomUUID(), done: false, done_at: null, deleted: false, created_at: new Date().toISOString() };
+      tasks.push(t);
+    }
+    Object.assign(t, v.value);
+    hide("taskOverlay");
+    touch(t);
+  }
+
+  function logout() {
+    session = null; saveSession();
+    tasks = []; pending = []; localStorage.removeItem(STORE_KEY);
+    showView();
+  }
+
+  // ---- gắn sự kiện ----
+  $("appVer").textContent = "v" + APP_VERSION + " · " + $("buildInfo").textContent.replace("Cập nhật lúc", "cập nhật").trim() + " · Có gì mới";
+  $("appVer").addEventListener("click", () => show("newsOverlay"));
+  $("btnCloseNews").addEventListener("click", () => hide("newsOverlay"));
+  $("btnHelp").addEventListener("click", () => show("helpOverlay"));
+  $("btnCloseHelp").addEventListener("click", () => hide("helpOverlay"));
+  $("btnRefresh").addEventListener("click", () => { if (window.tkbHardRefresh) window.tkbHardRefresh(); else location.reload(); });
+
+  $("loginForm").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    $("loginErr").textContent = ""; $("btnLogin").disabled = true;
+    try {
+      const r = await authCall("password", { email: $("fldEmail").value.trim(), password: $("fldPass").value });
+      if (!r.ok) { $("loginErr").textContent = r.status === 400 ? "Sai email hoặc mật khẩu." : "Không đăng nhập được (lỗi " + r.status + ")."; return; }
+      keepSession(r.data); $("fldPass").value = "";
+      showView(); sync();
+    } catch (e) { $("loginErr").textContent = "Không kết nối được. Kiểm tra mạng rồi thử lại."; }
+    finally { $("btnLogin").disabled = false; }
+  });
+  $("btnLogout").addEventListener("click", () => {
+    // Đăng xuất xoá dữ liệu trên máy: còn việc chưa gửi thì chặn lại để không mất.
+    if (pending.length) { setSync("Còn " + pending.length + " việc chưa đồng bộ. Có mạng rồi hãy đăng xuất.", true); return; }
+    logout();
+  });
+
+  $("btnPrev").addEventListener("click", () => { viewStart = PL.addDays(viewStart, -7); render(); });
+  $("btnNext").addEventListener("click", () => { viewStart = PL.addDays(viewStart, 7); render(); });
+  $("btnToday").addEventListener("click", () => { viewStart = PL.weekStart(today()); render(); });
+  $("btnAdd").addEventListener("click", () => openTask(null));
+  $("mainView").addEventListener("click", (ev) => {
+    const ck = ev.target.closest("[data-ck]");
+    if (ck) { toggleDone(ck.dataset.ck); return; }
+    const ed = ev.target.closest("[data-edit]");
+    if (ed) openTask(ed.dataset.edit);
+  });
+
+  $("fldPriority").addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (b) setPriority(Number(b.dataset.p)); });
+  $("btnNoDue").addEventListener("click", () => { $("fldDue").value = ""; });
+  $("taskForm").addEventListener("submit", saveTask);
+  $("btnTaskCancel").addEventListener("click", () => hide("taskOverlay"));
+  $("btnTaskDelete").addEventListener("click", () => {
+    const t = tasks.find((x) => x.id === editingId);
+    if (!t) return;
+    $("confirmText").textContent = "Xoá \"" + t.title + "\"? Máy kia cũng sẽ không còn thấy việc này.";
+    show("confirmOverlay");
+  });
+  $("btnConfirmCancel").addEventListener("click", () => hide("confirmOverlay"));
+  $("btnConfirmOk").addEventListener("click", () => {
+    const t = tasks.find((x) => x.id === editingId);
+    hide("confirmOverlay"); hide("taskOverlay");
+    if (t) { t.deleted = true; touch(t); }
+  });
+
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { render(); sync(); } });
+  window.addEventListener("online", sync);
+
+  loadLocal();
+  showView();
+  sync();
+})();
+</script>
+</body>
+</html>
