@@ -114,6 +114,7 @@ h1 { font-size: 18px; margin: 0; user-select: none; white-space: nowrap; line-he
 }
 .home-btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 .apps-btn { font-size: 14px; }
+.home-b { gap: 5px; font-size: 14px; }
 .cloud-line {
   display: flex;
   align-items: center;
@@ -727,5 +728,5 @@ input.ai, select.ai { background: var(--warn-bg); border-color: var(--warn); }
 @media (max-width: 560px) {
   .brand-logo { display: none; }
   .brand h1 { font-size: 15px; white-space: normal; }
-  .apps-btn { padding-left: 8px; padding-right: 8px; font-size: 13px; }
+  .apps-btn, .home-b { padding-left: 8px; padding-right: 8px; font-size: 13px; }
 }

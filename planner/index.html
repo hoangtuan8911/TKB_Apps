@@ -41,6 +41,7 @@
   }
   .btn-home { background: #5b21b6; }
   .btn-apps { width: auto; flex: none; padding: 0 10px; font-size: 0.85rem; }
+  #btnHome { width: auto; flex: none; padding: 0 10px; gap: 5px; font-size: 0.85rem; }
   .btn-help { background: #0f766e; font-size: 1rem; }
   .btn-refresh { background: #b45309; }
   .wrap { max-width: 720px; margin: 0 auto; padding: 12px 12px calc(96px + env(safe-area-inset-bottom)); }
@@ -195,7 +196,7 @@
 </head>
 <body>
   <header class="topbar">
-    <a id="btnHome" class="btn-home" href="https://laihoangtuan.com/" aria-label="Home" title="Home">⌂</a>
+    <a id="btnHome" class="btn-home" href="https://laihoangtuan.com/" aria-label="Home" title="Home"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg><span>Home</span></a>
     <a id="btnApps" class="btn-home btn-apps" href="../" aria-label="TKB Apps" title="TKB Apps">Apps</a>
     <div class="titles">
       <h1>Planner</h1>
@@ -354,6 +355,7 @@
     <div class="card">
       <h2>Có gì mới</h2>
       <ul>
+        <li><b>1.5.1 (01/01/2027):</b> nút Home đổi sang icon ngôi nhà kèm chữ Home cho dễ nhìn.</li>
         <li><b>1.5.0 (31/12/2026):</b> dùng tài khoản chung của trang: đăng nhập 1 lần ở Home là vào, không còn đăng nhập riêng trong Planner. Dữ liệu trên máy tách theo tài khoản.</li>
         <li><b>1.4.9 (31/12/2026):</b> thêm nút <b>Apps</b> cạnh nút ⌂: Apps về trang chọn app TKB Apps, ⌂ về trang CV laihoangtuan.com.</li>
         <li><b>1.4.8 (31/12/2026):</b> nút ⌂ về trang chủ laihoangtuan.com (trang CV); nút này luôn hiện, kể cả khi chưa đăng nhập.</li>
@@ -786,7 +788,7 @@ var PL = (function () {
 
 <script>
 (function () {
-  const APP_VERSION = "1.5.0";
+  const APP_VERSION = "1.5.1";
   let STORE_KEY = "tkb_planner_v1";          // { tasks, pending }; có đuôi __<id tài khoản> (đăng nhập chung)
   const OLD_SESSION_KEY = "tkb_planner_session"; // phiên riêng cũ, chỉ để biết dữ liệu cũ trên máy của ai
   const SSO = window.TKB_SSO;                // đăng nhập chung TKB (tkb-sso.js)

@@ -11,6 +11,13 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.4.1",
+    date: "2027-01-01",
+    items: [
+      "Nút Home đổi sang icon ngôi nhà kèm chữ Home cho dễ nhìn.",
+    ],
+  },
+  {
     version: "1.4.0",
     date: "2026-12-31",
     items: [
