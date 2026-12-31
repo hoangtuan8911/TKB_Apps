@@ -48,23 +48,32 @@
   }
   .inner { width: 100%; max-width: 480px; }
   .sub { color: var(--muted); font-size: 0.92rem; margin: 0 0 16px; }
-  .app-list { display: flex; flex-direction: column; gap: 10px; }
+  /* Menu dạng widget (mẫu B): ô lớn cho Theo dõi lương, các app khác chia 2 cột; nền màu của từng app. */
+  .app-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .app-btn, .btn {
     display: flex; align-items: center; justify-content: center;
     width: 100%; border: none; border-radius: 14px;
     padding: 16px 18px; font-size: 1.05rem; font-weight: 700;
     cursor: pointer; text-decoration: none; color: #fff;
   }
-  /* Mỗi nút mang màu thanh trên của app đó: nền nhạt, dải và chữ màu đậm. */
+  /* Mỗi ô mang màu thanh trên của app đó. */
   .app-btn {
-    justify-content: flex-start; background: var(--tint); color: var(--app);
-    border-left: 8px solid var(--app); box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    position: relative; flex-direction: column; align-items: flex-start; justify-content: flex-end;
+    min-height: 118px; padding: 14px 16px; border-radius: 22px; color: #fff;
+    background: linear-gradient(135deg, var(--app), var(--app2));
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
   }
-  #btnChoThu { --app: #115e59; --tint: #ccfbf1; }
-  #btnLuuMatKhau { --app: #3730a3; --tint: #e0e7ff; }
-  #btnTheoDoiLuong { --app: #1d4ed8; --tint: #dbeafe; }
-  #btnPlanner { --app: #6d28d9; --tint: #ede9fe; }
-  #btnChiPhi { --app: #15803d; --tint: #dcfce7; }
+  .app-btn .ic { position: absolute; top: 12px; left: 16px; font-size: 1.8rem; line-height: 1; }
+  .app-btn b { font-size: 1.02rem; line-height: 1.25; }
+  .app-btn small { font-size: 0.78rem; font-weight: 500; opacity: 0.92; margin-top: 3px; }
+  .app-btn.big { grid-column: span 2; min-height: 130px; }
+  .app-btn.big .ic { top: auto; left: auto; right: 18px; bottom: 28px; font-size: 3.2rem; }
+  .app-btn.big b { font-size: 1.15rem; }
+  #btnChoThu { --app: #115e59; --app2: #2f8f88; }
+  #btnLuuMatKhau { --app: #3730a3; --app2: #5b51c9; }
+  #btnTheoDoiLuong { --app: #1d4ed8; --app2: #4a7bea; }
+  #btnPlanner { --app: #6d28d9; --app2: #8f55e6; }
+  #btnChiPhi { --app: #15803d; --app2: #3fa363; }
   .backup-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
   .backup-row .btn { flex: 1 1 140px; padding: 14px 16px; font-size: 1rem; background: #fff; color: #334155; border: 2px solid var(--line); }
   .btn { background: #64748b; }
@@ -137,11 +146,11 @@
       <div id="hubMain">
       <p class="sub">Chọn một app để mở.</p>
       <div class="app-list" id="appList">
-        <a class="app-btn" id="btnChoThu" href="cho-thu/?v=39edf72">Các khoản chờ thu</a>
-        <a class="app-btn" id="btnLuuMatKhau" href="luu-mat-khau/?v=39edf72">Lưu mật khẩu</a>
-        <a class="app-btn" id="btnTheoDoiLuong" href="theo-doi-luong/?v=39edf72">Theo dõi lương</a>
-        <a class="app-btn" id="btnPlanner" href="planner/?v=39edf72">Planner</a>
-        <a class="app-btn" id="btnChiPhi" href="chi-phi-cong-tac/?v=39edf72">Chi phí công tác</a>
+        <a class="app-btn big" id="btnTheoDoiLuong" href="theo-doi-luong/?v=39edf72"><span class="ic">📊</span><b>Theo dõi lương</b><small>Lương, thuế, quyết toán</small></a>
+        <a class="app-btn" id="btnPlanner" href="planner/?v=39edf72"><span class="ic">📅</span><b>Planner</b><small>Việc theo ngày, ngày nghỉ</small></a>
+        <a class="app-btn" id="btnChiPhi" href="chi-phi-cong-tac/?v=39edf72"><span class="ic">🧳</span><b>Chi phí công tác</b><small>Chi phí chuyến đi</small></a>
+        <a class="app-btn" id="btnChoThu" href="cho-thu/?v=39edf72"><span class="ic">💰</span><b>Các khoản chờ thu</b><small>Theo dõi khoản cần thu</small></a>
+        <a class="app-btn" id="btnLuuMatKhau" href="luu-mat-khau/?v=39edf72"><span class="ic">🔐</span><b>Lưu mật khẩu</b><small>Kho mật khẩu mã hóa</small></a>
       </div>
       <div class="backup-row">
         <button id="btnBackup" class="btn btn-backup" type="button">Backup</button>
