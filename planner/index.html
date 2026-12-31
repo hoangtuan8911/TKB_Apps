@@ -20,7 +20,7 @@
     --p1: #dc2626; --p2: #f59e0b; --p3: #94a3b8;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; min-height: 100%; }
+  html, body { margin: 0; min-height: 100%; touch-action: manipulation; } /* chặn bấm đúp phóng to, vẫn zoom 2 ngón được */
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     background: var(--bg); color: var(--ink);
@@ -105,7 +105,13 @@
   .evrow small { color: var(--muted); display: block; }
   .day h4 .tag.ev { background: #fce7f3; color: #9d174d; }
   #fldSpKind { flex-wrap: wrap; } #fldSpKind button { flex: 1 1 40%; }
-  #fldSpKind button.on, #fldEvCal button.on { background: #ede9fe; border-color: var(--accent); color: var(--accent); }
+  #fldSpKind button.on, #fldEvCal button.on, #fldListKind button.on { background: #ede9fe; border-color: var(--accent); color: var(--accent); }
+  .lrow { display: flex; gap: 8px; align-items: center; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 6px 8px; margin: 6px 0; }
+  .lrow.mine { cursor: pointer; } .lrow.off.mine { border-color: #fca5a5; background: #fff5f5; } .lrow.ev.mine { border-color: #fbcfe8; background: #fdf2f8; }
+  .lrow .ld { flex: 0 0 auto; min-width: 82px; font-size: 0.8rem; font-weight: 800; color: var(--accent); }
+  .lrow span.t { flex: 1; overflow-wrap: anywhere; } .lrow small { color: var(--muted); display: block; }
+  .lrow .bi { display: inline-block; font-size: 0.68rem; font-weight: 800; border-radius: 99px; padding: 0 6px; background: #e2e8f0; color: #475569; margin-left: 4px; }
+  .lsec { margin: 12px 0 2px; font-size: 0.85rem; font-weight: 800; color: var(--muted); }
   .chk { display: flex; align-items: center; gap: 8px; } .chk input { width: 20px; height: 20px; }
   .hint { font-size: 0.78rem; color: var(--muted); margin: 4px 0 0; }
   .overlay {
@@ -284,8 +290,7 @@
   <div id="offOverlay" class="overlay hidden">
     <div class="card">
       <h2>Ngày đặc biệt</h2>
-      <p style="margin:0;color:var(--muted);font-size:0.9rem">Ngày nghỉ công ty (nghỉ Tết, nghỉ bù) và sự kiện (sinh nhật, kỷ niệm) hiện trên lịch. Hai máy thấy chung. Chạm 1 sự kiện để sửa.</p>
-      <div id="offList"></div>
+      <p style="margin:0;color:var(--muted);font-size:0.9rem">Ngày nghỉ công ty (nghỉ Tết, nghỉ bù) và sự kiện (sinh nhật, kỷ niệm) hiện trên lịch. Hai máy thấy chung. Xem, sửa, xoá ở ☰ Khác → Các sự kiện.</p>
       <form id="offForm">
         <label>Loại</label>
         <div class="seg" id="fldSpKind"><button type="button" data-k="off">🏖️ Ngày nghỉ</button><button type="button" data-k="birthday">🎂 Sinh nhật</button><button type="button" data-k="anniv">💍 Kỷ niệm</button><button type="button" data-k="other">⭐ Khác</button></div>
@@ -325,6 +330,7 @@
     <div class="card">
       <h2>Khác</h2>
       <button type="button" class="menu-it" id="btnLunar" aria-pressed="true">🌙 Ngày âm trên lịch <span class="st" id="lunarState">Bật</span></button>
+      <button type="button" class="menu-it" id="btnList">📋 Các sự kiện <small>›</small></button>
       <button type="button" class="menu-it" id="btnNews">ℹ️ Có gì mới <small id="newsVer"></small></button>
       <div class="who"><span id="whoLine"></span><button class="btn btn-light" id="btnLogout" type="button">Đăng xuất</button></div>
       <div class="row-btns"><button class="btn btn-primary grow" type="button" id="btnMoreClose">Đóng</button></div>
@@ -332,10 +338,24 @@
   </div>
 
 
+  <div id="listOverlay" class="overlay hidden">
+    <div class="card">
+      <h2>Các sự kiện</h2>
+      <div class="seg" id="fldListKind"><button type="button" data-l="off">🏖️ Ngày nghỉ</button><button type="button" data-l="ev">📅 Sự kiện</button></div>
+      <p class="hint" id="listHint"></p>
+      <div id="spList"></div>
+      <div class="row-btns">
+        <button class="btn btn-primary grow" type="button" id="btnListAdd">＋ Thêm</button>
+        <button class="btn" type="button" id="btnListClose">Đóng</button>
+      </div>
+    </div>
+  </div>
+
   <div id="newsOverlay" class="overlay hidden">
     <div class="card">
       <h2>Có gì mới</h2>
       <ul>
+        <li><b>1.4.2 (31/12/2026):</b> khung thêm Ngày đặc biệt bỏ danh sách cho gọn; xem, sửa, xoá ở ☰ Khác → Các sự kiện (12 tháng tới, lọc Ngày nghỉ gồm cả ngày lễ Việt Nam, hoặc Sự kiện). Bấm đúp không còn phóng to app.</li>
         <li><b>1.4.1 (31/12/2026):</b> gộp Ngày nghỉ và Sự kiện vào 1 nút "🎉 Ngày đặc biệt" ở thanh dưới: 1 danh sách chung (sắp tới lên trước), 1 khung thêm có chọn loại. Ngày nghỉ, sự kiện mới lấy sẵn ngày đang chọn trên lịch; đổi Từ ngày thì Đến ngày đổi theo.</li>
         <li><b>1.4.0 (31/12/2026):</b> bố cục mới: thanh dưới (Tuần, Tháng, ＋ Thêm việc, Ngày nghỉ, Khác), thanh trên gọn còn ⌂ ? ↻, ô thêm nhanh nằm trong khung tiến độ; ô lịch chia chỗ cố định nên icon không đè chữ âm. Thêm <b>Sự kiện</b> (sinh nhật, kỷ niệm) theo lịch dương hoặc âm, lặp hằng năm, có số tuổi/số năm; đồng bộ 2 máy.</li>
         <li><b>1.3.2 (31/12/2026):</b> app nhớ chế độ Tuần hoặc Tháng anh chọn lần trước (mỗi máy nhớ riêng); mở app vẫn về hôm nay.</li>
@@ -359,7 +379,7 @@
       </ul>
       <h3>Thanh dưới cùng</h3>
       <ul>
-        <li><b>📋 Tuần</b>, <b>🗓️ Tháng</b>: đổi kiểu xem. <b>＋ Thêm việc</b>: mở khung thêm việc. <b>🎉 Ngày đặc biệt</b>: ngày nghỉ công ty và sự kiện. <b>☰ Khác</b>: bật/tắt ngày âm, Có gì mới, Đăng xuất.</li>
+        <li><b>📋 Tuần</b>, <b>🗓️ Tháng</b>: đổi kiểu xem. <b>＋ Thêm việc</b>: mở khung thêm việc. <b>🎉 Ngày đặc biệt</b>: ngày nghỉ công ty và sự kiện. <b>☰ Khác</b>: bật/tắt ngày âm, Các sự kiện, Có gì mới, Đăng xuất.</li>
       </ul>
       <h3>Xem theo tuần</h3>
       <ul>
@@ -377,7 +397,7 @@
         <li><b>🎉 Ngày đặc biệt</b> ở thanh dưới, chọn loại 🎂 Sinh nhật, 💍 Kỷ niệm hoặc ⭐ Khác: nhập tên, lịch Dương hoặc Âm, ngày, tháng, năm, lặp hằng năm hay 1 lần. Ngày, tháng mặc định là ngày đang chọn trên lịch.</li>
         <li>Nhập <b>năm</b> (năm sinh, năm cưới) thì lịch ghi số tuổi hoặc số năm, ví dụ "Sinh nhật Vy · 9 tuổi". Sự kiện 1 lần thì bắt buộc có năm.</li>
         <li>Âm lịch: tháng nhuận không tính; sự kiện ngày 30 mà năm đó tháng chỉ có 29 ngày thì hiện ngày 29. Dương lịch: 29/2 năm không nhuận hiện ngày 28/2.</li>
-        <li>Danh sách chung ngày nghỉ và sự kiện: sắp tới lên trước, có ngày lần tới. Chạm 1 sự kiện để sửa, ✕ để xoá. Hai máy thấy chung.</li>
+        <li><b>☰ Khác → 📋 Các sự kiện</b>: danh sách 12 tháng tới, chọn <b>Ngày nghỉ</b> (ngày lễ nghỉ có sẵn, nghỉ bù và ngày nghỉ anh thêm) hoặc <b>Sự kiện</b> (sự kiện anh thêm và các ngày lễ khác). Mục "Có sẵn" chỉ để xem. Chạm sự kiện của anh để sửa, ✕ để xoá. Hai máy thấy chung.</li>
       </ul>
       <h3>Thêm, sửa, xoá</h3>
       <ul>
@@ -700,6 +720,28 @@ var PL = (function () {
     for (var i = 0, d = fromIso; i < 400; i++, d = addDays(d, 1)) if (eventsOn([e], d).length) return d;
     return null;
   }
+  // Danh sách "Các sự kiện": từ fromIso trong `days` ngày.
+  // off: ngày lễ nghỉ có sẵn (kể cả nghỉ bù) + ngày nghỉ anh thêm (1 dòng mỗi khoảng); ev: ngày lễ không nghỉ có sẵn + sự kiện anh thêm.
+  // past: ngày nghỉ anh thêm đã qua và sự kiện 1 lần đã qua (để còn xoá được).
+  function listSpecial(offs, events, fromIso, days) {
+    var toIso = addDays(fromIso, days - 1), off = [], ev = [], past = { off: [], ev: [] };
+    offs.forEach(function (o) {
+      if (o.deleted) return;
+      if (o.end_date < fromIso) past.off.push({ date: o.start_date, end: o.end_date, icon: "🏖️", name: o.name, label: "", builtin: false, id: o.id, src: "off" });
+      else if (o.start_date <= toIso) off.push({ date: o.start_date, end: o.end_date, icon: "🏖️", name: o.name, label: "", builtin: false, id: o.id, src: "off" });
+    });
+    for (var i = 0, d = fromIso; i < days; i++, d = addDays(d, 1)) {
+      holidaysOn(d).forEach(function (h) { (h.off ? off : ev).push({ date: d, end: d, icon: h.icon, name: h.name, label: "", builtin: true, src: "hol" }); });
+      eventsOn(events, d).forEach(function (e) { ev.push({ date: d, end: d, icon: e.icon, name: e.name, label: e.label, builtin: false, id: e.id, src: "ev" }); });
+    }
+    events.forEach(function (e) {
+      if (!e.deleted && !nextEventDate(e, fromIso)) past.ev.push({ date: "", end: "", icon: EV_ICON[e.kind] || "⭐", name: e.name, label: "", builtin: false, id: e.id, src: "ev" });
+    });
+    var byDate = function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : (a.builtin === b.builtin ? 0 : a.builtin ? -1 : 1); };
+    off.sort(byDate); ev.sort(byDate);
+    past.off.sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+    return { off: off, ev: ev, past: past };
+  }
   // Gộp bản trên máy với bản tải về: mỗi việc giữ bản sửa sau cùng (updated_at).
   // Bản mây mới hơn hoặc bằng → lấy bản mây, bỏ khỏi hàng chờ; bản máy mới hơn → giữ, vẫn trong hàng chờ.
   function mergeTasks(local, remote, pending) {
@@ -718,13 +760,13 @@ var PL = (function () {
     validateTask: validateTask, moveOverdueToToday: moveOverdueToToday, todayProgress: todayProgress,
     monthGrid: monthGrid, countByDay: countByDay, subtaskCount: subtaskCount, mergeTasks: mergeTasks,
     solarToLunar: solarToLunar, holidaysOn: holidaysOn, weekendOf: weekendOf,
-    lunarLabel: lunarLabel, validateDayOff: validateDayOff, daysOffOn: daysOffOn, splitDayOff: splitDayOff, validateEvent: validateEvent, eventsOn: eventsOn, nextEventDate: nextEventDate };
+    lunarLabel: lunarLabel, validateDayOff: validateDayOff, daysOffOn: daysOffOn, splitDayOff: splitDayOff, validateEvent: validateEvent, eventsOn: eventsOn, nextEventDate: nextEventDate, listSpecial: listSpecial };
 })();
 </script>
 
 <script>
 (function () {
-  const APP_VERSION = "1.4.1";
+  const APP_VERSION = "1.4.2";
   const STORE_KEY = "tkb_planner_v1";        // { tasks, pending }
   const SESSION_KEY = "tkb_planner_session"; // phiên Supabase
   // Project Supabase chung với Thu Chi. Khoá publishable được phép công khai; quyền do RLS (mỗi tài khoản chỉ thấy việc của mình).
@@ -1013,22 +1055,23 @@ var PL = (function () {
   function evDateText(e) {
     return e.day + "/" + e.month + (e.cal === "lunar" ? " âm" : "") + (e.year != null ? "/" + e.year : "") + " · " + (e.yearly ? "hằng năm" : "1 lần");
   }
-  // Sắp xếp: sắp tới trước (gần nhất lên đầu), đã qua xếp sau (mới nhất lên đầu).
+  // Danh sách "Các sự kiện" (☰ Khác): 12 tháng tới, lọc Ngày nghỉ / Sự kiện. Mục có sẵn chỉ để xem.
+  let listKind = "off", editFromList = false;
+  function listRow(x) {
+    const dt = x.date ? DOW[(PL.parseISO(x.date).getDay() + 6) % 7].replace("Thứ ", "T") + " " + PL.formatDate(x.date) : "";
+    const range = x.end && x.end !== x.date ? "<small>đến " + PL.formatDate(x.end) + "</small>" : "";
+    const ev = x.src === "ev" ? events.find((e) => e.id === x.id) : null;
+    const sub = x.builtin ? '<span class="bi">Có sẵn</span>' : ev ? "<small>" + evDateText(ev) + (ev.note ? " · " + esc(ev.note) : "") + "</small>" : "";
+    const del = x.builtin ? "" : '<button type="button" class="btn btn-light" ' + (x.src === "off" ? "data-offdel" : "data-evdel") + '="' + x.id + '" aria-label="Xoá">✕</button>';
+    return '<div class="lrow ' + (x.src === "off" || (x.src === "hol" && listKind === "off") ? "off" : "ev") + (x.builtin ? "" : " mine") + '"' + (ev ? ' data-evedit="' + ev.id + '"' : "") + '>' +
+      (dt ? '<span class="ld">' + dt + range + "</span>" : "") + '<span class="t">' + x.icon + " <b>" + esc(x.name) + "</b>" + (x.label ? " · " + x.label : "") + sub + "</span>" + del + "</div>";
+  }
   function renderOffs() {
-    const td = today(), items = [];
-    offs.filter((o) => !o.deleted).forEach((o) => {
-      items.push({ up: o.end_date >= td, key: o.start_date, html: '<div class="offrow"><span>🏖️ <b>' + esc(o.name) + "</b><small>Ngày nghỉ · " + PL.formatDate(o.start_date) +
-        (o.end_date !== o.start_date ? " – " + PL.formatDate(o.end_date) : "") + '</small></span><button type="button" class="btn btn-light" data-offdel="' + o.id + '" aria-label="Xoá ngày nghỉ">✕</button></div>' });
-    });
-    events.filter((e) => !e.deleted).forEach((e) => {
-      const nx = PL.nextEventDate(e, td), lb = nx ? PL.eventsOn([e], nx)[0].label : "";
-      items.push({ up: !!nx, key: nx || (e.year + "-" + String(e.month).padStart(2, "0") + "-" + String(e.day).padStart(2, "0")),
-        html: '<div class="evrow" data-evedit="' + e.id + '"><span>' + (EV_ICONS[e.kind] || "⭐") + " <b>" + esc(e.name) + "</b><small>" + evDateText(e) +
-          (nx ? " · lần tới " + PL.formatDate(nx) + (lb ? " (" + lb + ")" : "") : " · đã qua") + (e.note ? " · " + esc(e.note) : "") +
-          '</small></span><button type="button" class="btn btn-light" data-evdel="' + e.id + '" aria-label="Xoá sự kiện">✕</button></div>' });
-    });
-    items.sort((a, b) => (a.up === b.up ? (a.up ? a.key.localeCompare(b.key) : b.key.localeCompare(a.key)) : (a.up ? -1 : 1)));
-    $("offList").innerHTML = items.length ? items.map((x) => x.html).join("") : '<p class="empty">Chưa có ngày nghỉ hay sự kiện nào.</p>';
+    document.querySelectorAll("#fldListKind button").forEach((b) => b.classList.toggle("on", b.dataset.l === listKind));
+    const r = PL.listSpecial(offs, events, today(), 365), now = r[listKind], past = r.past[listKind];
+    $("listHint").textContent = listKind === "off" ? "12 tháng tới: ngày lễ nghỉ (có sẵn, kể cả nghỉ bù) và ngày nghỉ anh thêm." : "12 tháng tới: sự kiện anh thêm và các ngày lễ khác (có sẵn). Chạm sự kiện của anh để sửa.";
+    $("spList").innerHTML = (now.length ? now.map(listRow).join("") : '<p class="empty">Không có mục nào trong 12 tháng tới.</p>') +
+      (past.length ? '<div class="lsec">Đã qua</div>' + past.map(listRow).join("") : "");
   }
   function setSpKind(k) {
     evKind = k;
@@ -1084,9 +1127,10 @@ var PL = (function () {
     try { localStorage.setItem(LUNAR_KEY, showLunar ? "1" : "0"); } catch (e) { /* máy không cho lưu thì chỉ đổi lần này */ }
     render();
   });
-  $("btnDaysOff").addEventListener("click", () => { fillSpForm(null); renderOffs(); show("offOverlay"); });
+  $("btnDaysOff").addEventListener("click", () => { editFromList = false; fillSpForm(null); show("offOverlay"); });
   $("btnOffClose").addEventListener("click", () => hide("offOverlay"));
-  $("btnEvCancelEdit").addEventListener("click", () => fillSpForm(null, evKind));
+  function backToList() { if (editFromList) { editFromList = false; hide("offOverlay"); renderOffs(); show("listOverlay"); } }
+  $("btnEvCancelEdit").addEventListener("click", () => { fillSpForm(null, evKind); backToList(); });
   $("fldSpKind").addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (b && !b.disabled) { setSpKind(b.dataset.k); $("offErr").textContent = ""; } });
   $("fldEvCal").addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (b) setEvCal(b.dataset.c); });
   // Đổi "Từ ngày" thì "Đến ngày" theo cùng (nếu chưa chỉnh riêng hoặc nhỏ hơn), để mở ô Đến ngày là đúng tháng đó.
@@ -1107,8 +1151,11 @@ var PL = (function () {
       let e = editingEvId && events.find((x) => x.id === editingEvId);
       if (!e) { e = { id: crypto.randomUUID(), deleted: false, created_at: stamp() }; events.push(e); }
       Object.assign(e, v.value, { updated_at: stamp() });
+      const added = !editingEvId;
       fillSpForm(null, evKind);
+      if (added) $("offNote").textContent = "Đã thêm \"" + e.name + "\".";
       markChanged([e.id], pendingEvents);
+      backToList();
       return;
     }
     const v = PL.validateDayOff({ name: $("fldOffName").value, start: $("fldOffStart").value, end: $("fldOffEnd").value });
@@ -1120,28 +1167,33 @@ var PL = (function () {
       offs.push(o); return o.id;
     });
     $("fldOffName").value = ""; $("offErr").textContent = "";
-    if (sp.skipped.length) $("offNote").textContent = "Đã bỏ " + sp.skipped.length + " ngày trùng: " + sp.skipped.map((d) => d.slice(8) + "/" + d.slice(5, 7)).join(", ") + ".";
+    $("offNote").textContent = "Đã thêm \"" + v.value.name + "\".";
+    if (sp.skipped.length) $("offNote").textContent += " Đã bỏ " + sp.skipped.length + " ngày trùng: " + sp.skipped.map((d) => d.slice(8) + "/" + d.slice(5, 7)).join(", ") + ".";
     markChanged(ids, pendingOffs);
   });
-  $("offList").addEventListener("click", (ev) => {
+  $("btnList").addEventListener("click", () => { hide("moreOverlay"); renderOffs(); show("listOverlay"); });
+  $("btnListClose").addEventListener("click", () => hide("listOverlay"));
+  $("btnListAdd").addEventListener("click", () => { hide("listOverlay"); editFromList = false; fillSpForm(null, listKind === "off" ? "off" : "birthday"); show("offOverlay"); });
+  $("fldListKind").addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (b) { listKind = b.dataset.l; renderOffs(); } });
+  $("spList").addEventListener("click", (ev) => {
     const od = ev.target.closest("[data-offdel]"), ed = ev.target.closest("[data-evdel]"), row = ev.target.closest("[data-evedit]");
     if (od) {
       const o = offs.find((x) => x.id === od.dataset.offdel);
       if (!o) return;
-      hide("offOverlay");
+      hide("listOverlay");
       askConfirm("Xoá ngày nghỉ?", "Xoá \"" + o.name + "\"? Máy kia cũng sẽ không còn thấy ngày nghỉ này.", "Xoá", () => {
-        o.deleted = true; o.updated_at = stamp(); markChanged([o.id], pendingOffs); show("offOverlay");
+        o.deleted = true; o.updated_at = stamp(); markChanged([o.id], pendingOffs); show("listOverlay");
       });
     } else if (ed) {
       const e = events.find((x) => x.id === ed.dataset.evdel);
       if (!e) return;
-      hide("offOverlay");
+      hide("listOverlay");
       askConfirm("Xoá sự kiện?", "Xoá \"" + e.name + "\"? Máy kia cũng sẽ không còn thấy sự kiện này.", "Xoá", () => {
-        e.deleted = true; e.updated_at = stamp(); if (editingEvId === e.id) fillSpForm(null, "off"); markChanged([e.id], pendingEvents); show("offOverlay");
+        e.deleted = true; e.updated_at = stamp(); markChanged([e.id], pendingEvents); show("listOverlay");
       });
     } else if (row) {
       const e = events.find((x) => x.id === row.dataset.evedit);
-      if (e) { fillSpForm(e); $("fldOffName").focus(); }
+      if (e) { hide("listOverlay"); editFromList = true; fillSpForm(e); show("offOverlay"); $("fldOffName").focus(); }
     }
   });
   $("btnCloseHelp").addEventListener("click", () => hide("helpOverlay"));

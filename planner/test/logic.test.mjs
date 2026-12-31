@@ -304,5 +304,26 @@ test("T27 nextEventDate", () => {
   assert.equal(PL.nextEventDate(once, "2026-12-31"), null);                    // 1 lần, đã qua
 });
 
+test("T28 listSpecial", () => {
+  const offs = [{ id: "o1", name: "Tết cty", start_date: "2027-02-04", end_date: "2027-02-05", deleted: false },
+    { id: "o2", name: "Cũ", start_date: "2026-12-01", end_date: "2026-12-02", deleted: false },
+    { id: "o3", name: "Đã xoá", start_date: "2027-03-01", end_date: "2027-03-01", deleted: true }];
+  const evs = [{ id: "e1", name: "Sinh nhật Vy", kind: "birthday", cal: "solar", month: 1, day: 1, year: 2018, yearly: true, deleted: false },
+    { id: "e2", name: "Họp lớp", kind: "other", cal: "solar", month: 3, day: 5, year: 2026, yearly: false, deleted: false }];
+  const r = PL.listSpecial(offs, evs, "2026-12-31", 365);
+  const off = plain(r.off.map((x) => x.date + " " + x.name + (x.builtin ? " *" : "")));
+  assert.equal(off[0], "2027-01-01 Tết Dương lịch *");
+  assert.ok(off.includes("2027-02-04 Tết cty"));
+  assert.ok(off.includes("2027-02-06 Mùng 1 Tết *") && off.includes("2027-02-09 Nghỉ bù lễ Mùng 1 Tết *"));
+  assert.ok(off.includes("2027-04-16 Giỗ Tổ Hùng Vương *") && off.includes("2027-09-02 Quốc khánh *"));
+  assert.ok(!off.some((x) => x.includes("Valentine") || x.includes("Đã xoá") || x.includes("Cũ")));
+  assert.equal(off.indexOf("2027-02-04 Tết cty") < off.indexOf("2027-02-06 Mùng 1 Tết *"), true); // theo ngày
+  const ev = plain(r.ev.map((x) => x.date + " " + x.name + (x.label ? " · " + x.label : "") + (x.builtin ? " *" : "")));
+  assert.ok(ev.includes("2027-01-01 Sinh nhật Vy · 9 tuổi") && ev.includes("2027-02-14 Valentine *") && ev.includes("2027-09-15 Trung thu *"));
+  assert.ok(!ev.some((x) => x.includes("Tết Dương lịch")));
+  assert.deepEqual(plain(r.past.off.map((x) => x.id)), ["o2"]);
+  assert.deepEqual(plain(r.past.ev.map((x) => x.id)), ["e2"]);
+});
+
 console.log(`\n${pass} đạt, ${fail} lỗi`);
 if (fail) process.exit(1);
