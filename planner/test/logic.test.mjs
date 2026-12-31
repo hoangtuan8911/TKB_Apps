@@ -162,5 +162,28 @@ test("T14 subtaskCount", () => {
   assert.equal(PL.subtaskCount(T({})), "");
 });
 
+test("T15 dương → âm", () => {
+  const L = (iso) => { const r = PL.solarToLunar(iso); return r.d + "/" + r.m + "/" + r.y + (r.leap ? " nhuận" : ""); };
+  assert.equal(L("2026-02-17"), "1/1/2026");
+  assert.equal(L("2027-02-06"), "1/1/2027");
+  assert.equal(L("2027-01-30"), "23/12/2026");
+  assert.equal(L("2027-02-20"), "15/1/2027");
+  assert.equal(L("2026-09-25"), "15/8/2026");
+});
+test("T16 holidaysOn", () => {
+  const H = (iso) => plain(PL.holidaysOn(iso));
+  assert.deepEqual(H("2027-02-05"), [{ icon: "🎆", name: "Giao thừa", off: false }]); // tháng Chạp 2026 thiếu → 29 Tết
+  assert.deepEqual(H("2027-02-06"), [{ icon: "🧧", name: "Mùng 1 Tết", off: true }]);
+  assert.equal(H("2026-09-02")[0].off, true);
+  assert.equal(H("2027-02-14")[0].name, "Valentine"); assert.equal(H("2027-02-14")[0].off, false);
+  assert.equal(H("2026-04-26")[0].name, "Giỗ Tổ Hùng Vương"); // 10/3 âm 2026
+  assert.deepEqual(H("2026-12-30"), []);
+});
+test("T18 weekendOf", () => {
+  assert.equal(PL.weekendOf("2027-01-02"), "sat");
+  assert.equal(PL.weekendOf("2027-01-03"), "sun");
+  assert.equal(PL.weekendOf("2026-12-31"), "");
+});
+
 console.log(`\n${pass} đạt, ${fail} lỗi`);
 if (fail) process.exit(1);
