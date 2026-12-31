@@ -325,5 +325,23 @@ test("T28 listSpecial", () => {
   assert.deepEqual(plain(r.past.ev.map((x) => x.id)), ["e2"]);
 });
 
+test("T29 biểu tượng", () => {
+  const all = PL.ICON_GROUPS.flatMap((g) => g[1]);
+  assert.equal(all.length, 40); assert.equal(new Set(all).size, 40);
+  assert.equal(PL.defaultIcon("off"), "🏖️"); assert.equal(PL.defaultIcon("birthday"), "🎂"); assert.equal(PL.defaultIcon("anniv"), "💍"); assert.equal(PL.defaultIcon("other"), "⭐");
+  assert.equal(PL.validateDayOff({ name: "Tết", start: "2027-02-04", end: "2027-02-05", icon: "🧧" }).value.icon, "🧧");
+  assert.equal(PL.validateDayOff({ name: "Tết", start: "2027-02-04", end: "2027-02-05" }).value.icon, "");
+  assert.equal(PL.validateDayOff({ name: "Tết", start: "2027-02-04", end: "2027-02-05", icon: "<b>" }).ok, false);
+  const base = { name: "Vy", kind: "birthday", cal: "solar", month: 1, day: 1, year: "", yearly: true, note: "" };
+  assert.equal(PL.validateEvent({ ...base, icon: "🎈" }).value.icon, "🎈");
+  assert.equal(PL.validateEvent({ ...base, icon: "x" }).ok, false);
+  const ev = [{ id: "a", name: "Vy", kind: "birthday", cal: "solar", month: 1, day: 1, year: null, yearly: true, icon: "🎈", deleted: false },
+    { id: "b", name: "Cưới", kind: "anniv", cal: "solar", month: 1, day: 1, year: null, yearly: true, icon: "", deleted: false }];
+  assert.deepEqual(plain(PL.eventsOn(ev, "2027-01-01").map((x) => x.icon)), ["🎈", "💍"]);
+  const r = PL.listSpecial([{ id: "o", name: "Tết cty", start_date: "2027-02-04", end_date: "2027-02-05", icon: "🧧", deleted: false },
+    { id: "p", name: "Nghỉ", start_date: "2027-03-01", end_date: "2027-03-01", deleted: false }], [], "2026-12-31", 365);
+  assert.equal(r.off.find((x) => x.id === "o").icon, "🧧"); assert.equal(r.off.find((x) => x.id === "p").icon, "🏖️");
+});
+
 console.log(`\n${pass} đạt, ${fail} lỗi`);
 if (fail) process.exit(1);

@@ -154,7 +154,7 @@ Không có phím xem mã nguồn (bỏ ở 1.12.2 theo quy tắc mới của anh
 
 > Bàn giao cho Cursor: thư mục `theo-doi-luong/` do Claude viết. Trong `index.html`, `emptyBangLuong(appId)` và `validBangLuong(data, appId)` (giữ tên cũ) dựng / kiểm tra dữ liệu Theo dõi lương, `appId` bắt buộc. Thư mục `bang-luong/` đã xoá 26/12/2026 theo lời Nick; lấy lại từ lịch sử git nếu cần.
 
-### Planner (`planner/index.html`) — 1.4.2, 31/12/2026
+### Planner (`planner/index.html`) — 1.4.3, 31/12/2026
 
 Việc cần làm theo ngày, xem theo tuần (Thứ 2 → CN), dùng chung trên iPhone và máy tính. Nick chọn mẫu B: máy tính và iPhone cùng là danh sách dọc theo ngày (rộng tối đa 720px). Thanh trên màu tím `#6d28d9`, có nút **?** (Hướng dẫn), **↻**, **⌂**, dòng phiên bản bấm ra **Có gì mới**. Không logo (Nick để sau).
 
@@ -171,6 +171,7 @@ Việc cần làm theo ngày, xem theo tuần (Thứ 2 → CN), dùng chung trê
 - **Sự kiện (1.4.0):** bảng Supabase `public.planner_events` (`id`, `user_id`, `name`, `kind` birthday|anniv|other, `cal` solar|lunar, `month`, `day`, `year` null được, `yearly`, `note`, `deleted`, `created_at`, `updated_at`; RLS và quyền như `planner_tasks`; ràng buộc: 1 lần phải có năm, âm tối đa ngày 30). `PL.validateEvent`, `PL.eventsOn` (âm bỏ tháng nhuận, ngày 30 thiếu thì hiện 29; dương 29/2 năm thường hiện 28/2; năm gốc → "N tuổi"/"N năm", trước năm gốc không hiện). Đồng bộ trong `sync()` (bảng thứ 3), `localStorage` thêm `events`, `pendingEvents`.
 - **Ngày đặc biệt (1.4.1, Nick chọn cách 2):** nút thanh dưới `#btnDaysOff` = "🎉 Ngày đặc biệt", mở `#offOverlay`: 1 danh sách chung ngày nghỉ + sự kiện (sắp tới trước theo `PL.nextEventDate`, đã qua xếp sau) và 1 form `#offForm` có ô Loại (`#fldSpKind`: off / birthday / anniv / other); chọn Ngày nghỉ hiện `#offFields`, loại khác hiện `#evFields`. Ngày mặc định = ngày đang chọn ở lịch tháng (xem tuần: hôm nay nếu trong tuần, không thì Thứ 2). Đổi Từ ngày thì Đến ngày theo (trừ khi Đến ngày đã chỉnh riêng và vẫn sau Từ ngày). Bỏ mục Sự kiện trong ☰ Khác.
 - **Các sự kiện (1.4.2):** khung thêm Ngày đặc biệt không còn danh sách. ☰ Khác → 📋 Các sự kiện (`#listOverlay`, `#spList`): `PL.listSpecial(offs, events, hôm nay, 365)` — lọc Ngày nghỉ (lễ nghỉ có sẵn + nghỉ bù + ngày nghỉ Nick thêm) / Sự kiện (sự kiện Nick thêm + lễ không nghỉ có sẵn), xếp theo ngày, mục "Có sẵn" chỉ xem; nhóm "Đã qua" cho ngày nghỉ đã qua và sự kiện 1 lần đã qua. Chạm sự kiện để sửa (sửa xong quay về danh sách), ✕ để xoá. `html, body { touch-action: manipulation }` chặn bấm đúp phóng to.
+- **Biểu tượng (1.4.3):** cột `icon` (text ≤16, mặc định '') thêm vào `planner_days_off` và `planner_events`. `PL.ICON_GROUPS` (40 emoji, 4 nhóm), `PL.defaultIcon(kind)` (🏖️ / 🎂 / 💍 / ⭐); icon trống = theo loại. Form Ngày đặc biệt có `#btnIcon` + `#iconGrid`; chưa chọn thì icon theo loại, đã chọn thì giữ khi đổi loại. Ô tháng có icon ngày nghỉ Nick thêm.
 - **Ngoài phạm vi (tới 1.1.0):** nhắc giờ, thói quen, mục tiêu, việc lặp lại, thống kê, kéo thả, nhãn, xuất file, Backup hub (dữ liệu nằm trên Supabase nên Planner không có trong `APPS`).
 
 ## Cấu trúc file
