@@ -245,5 +245,54 @@ test("T23 nghỉ bù lễ rơi vào T7, CN", () => {
   assert.equal(h.off, true);
 });
 
+test("T24 validateEvent", () => {
+  const base = { name: "Sinh nhật Vy", kind: "birthday", cal: "solar", month: 1, day: 1, year: "", yearly: true, note: "" };
+  let v = PL.validateEvent(base);
+  assert.equal(v.ok, true); assert.equal(v.value.year, null);
+  assert.equal(PL.validateEvent({ ...base, name: " " }).ok, false);
+  assert.equal(PL.validateEvent({ ...base, kind: "x" }).ok, false);
+  assert.equal(PL.validateEvent({ ...base, month: 13 }).ok, false);
+  assert.equal(PL.validateEvent({ ...base, month: 4, day: 31 }).ok, false);          // tháng 4 không có 31
+  assert.equal(PL.validateEvent({ ...base, month: 2, day: 29 }).ok, true);           // hằng năm không năm: cho 29/2
+  assert.equal(PL.validateEvent({ ...base, month: 2, day: 29, year: 2027 }).ok, false); // 2027 không nhuận
+  assert.equal(PL.validateEvent({ ...base, yearly: false }).ok, false);              // 1 lần cần năm
+  assert.equal(PL.validateEvent({ ...base, year: "1899" }).ok, false);
+  assert.equal(PL.validateEvent({ ...base, cal: "lunar", day: 30 }).ok, true);
+  assert.equal(PL.validateEvent({ ...base, cal: "lunar", day: 31 }).ok, false);
+  v = PL.validateEvent({ ...base, year: "2018", note: "  quà " });
+  assert.equal(v.value.year, 2018); assert.equal(v.value.note, "quà");
+});
+test("T25 eventsOn lịch dương", () => {
+  const ev = [{ id: "a", name: "Sinh nhật Vy", kind: "birthday", cal: "solar", month: 1, day: 1, year: 2018, yearly: true, deleted: false },
+    { id: "b", name: "Cưới", kind: "anniv", cal: "solar", month: 1, day: 1, year: null, yearly: true, deleted: false },
+    { id: "c", name: "Họp lớp", kind: "other", cal: "solar", month: 3, day: 5, year: 2027, yearly: false, deleted: false },
+    { id: "d", name: "Đã xoá", kind: "other", cal: "solar", month: 1, day: 1, year: null, yearly: true, deleted: true },
+    { id: "e", name: "Bé 29/2", kind: "birthday", cal: "solar", month: 2, day: 29, year: 2024, yearly: true, deleted: false }];
+  const on = (d) => plain(PL.eventsOn(ev, d).map((x) => x.id + ":" + x.icon + ":" + x.label));
+  assert.deepEqual(on("2027-01-01"), ["a:🎂:9 tuổi", "b:💍:"]);
+  assert.deepEqual(on("2018-01-01"), ["a:🎂:", "b:💍:"]);     // năm gốc: không ghi 0 tuổi
+  assert.deepEqual(on("2017-01-01"), ["b:💍:"]);              // trước năm gốc: không hiện
+  assert.deepEqual(on("2027-03-05"), ["c:⭐:"]);
+  assert.deepEqual(on("2028-03-05"), []);                     // 1 lần: năm khác không hiện
+  assert.deepEqual(on("2027-02-28"), ["e:🎂:3 tuổi"]);        // 2027 không nhuận → 28/2
+  assert.deepEqual(on("2028-02-28"), []);
+  assert.deepEqual(on("2028-02-29"), ["e:🎂:4 tuổi"]);
+});
+test("T26 eventsOn lịch âm", () => {
+  const ev = [{ id: "g", name: "Giỗ ông", kind: "other", cal: "lunar", month: 3, day: 10, year: null, yearly: true, deleted: false },
+    { id: "h", name: "Đoan ngọ nhà", kind: "other", cal: "lunar", month: 5, day: 15, year: null, yearly: true, deleted: false },
+    { id: "k", name: "Cuối năm", kind: "other", cal: "lunar", month: 12, day: 30, year: null, yearly: true, deleted: false },
+    { id: "s", name: "Sinh nhật âm", kind: "birthday", cal: "lunar", month: 1, day: 30, year: 2020, yearly: true, deleted: false },
+    { id: "o", name: "1 lần âm", kind: "anniv", cal: "lunar", month: 3, day: 10, year: 2027, yearly: false, deleted: false }];
+  const on = (d) => plain(PL.eventsOn(ev, d).map((x) => x.id + ":" + x.label));
+  assert.deepEqual(on("2027-04-16"), ["g:", "o:"]);           // 10/3 âm 2027
+  assert.deepEqual(on("2028-04-04"), ["g:"]);                 // 10/3 âm 2028, sự kiện 1 lần không hiện
+  assert.deepEqual(on("2028-06-07"), ["h:"]);                 // 15/5 âm 2028
+  assert.deepEqual(on("2028-07-07"), []);                     // 15/5 nhuận: bỏ qua
+  assert.deepEqual(on("2027-02-05"), ["k:"]);                 // tháng Chạp 2026 chỉ 29 ngày → hiện 29
+  assert.deepEqual(on("2027-03-07"), ["s:7 tuổi"]);           // 30/1 âm 2027 có thật
+  assert.deepEqual(on("2027-03-06"), []);                     // 29/1: tháng có ngày 30 nên không hiện
+});
+
 console.log(`\n${pass} đạt, ${fail} lỗi`);
 if (fail) process.exit(1);
