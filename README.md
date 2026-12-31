@@ -1,14 +1,17 @@
 # TKB_Apps
 
-Hub các app dùng trên trình duyệt. Trang chủ là menu, mỗi app một nút. Hiện có các app: **Theo dõi lương**, **Thu Chi Gia Đình**, **Planner**, **Chi phí công tác** và **Các khoản chờ thu**. App **Bảng lương** đã xoá ngày 26/12/2026 theo lời Nick (Theo dõi lương thay thế). App **Lưu mật khẩu** đã xoá ngày 31/12/2026 theo lời Nick. Dữ liệu nằm trên máy. Menu và từng app đều có **Backup** và **Khôi phục** bằng file JSON.
+Hub các app dùng trên trình duyệt. Trang chủ là menu, mỗi app một nút. Hiện có các app: **Theo dõi lương**, **Thu Chi Gia Đình**, **Planner**, **Chi phí công tác** và **Các khoản chờ thu**. App **Bảng lương** đã xoá ngày 26/12/2026 theo lời Nick (Theo dõi lương thay thế). App **Lưu mật khẩu** đã xoá ngày 31/12/2026 theo lời Nick. Mọi app dùng tài khoản chung, dữ liệu riêng từng tài khoản trên Supabase (bản trên máy là bản đệm). Menu và từng app vẫn có **Backup** và **Khôi phục** bằng file JSON.
 
-## Đăng nhập (26/12/2026)
+## Tài khoản chung (31/12/2026)
 
-Chỉ khóa **trang chủ**: mở trang chủ mà máy chưa đăng nhập thì chỉ thấy ô Tài khoản, Mật khẩu, nút Đăng nhập (menu, Backup, Khôi phục ẩn). Đăng nhập đúng 1 lần thì máy nhớ (`localStorage` khóa `tkb_login_v1`, chỉ lưu tên và mã băm, không lưu mật khẩu), đi được mọi app; trang chủ có nút **Đăng xuất** và dòng "Đang đăng nhập: …". Mở app lẻ bằng link riêng mà chưa đăng nhập thì app vẫn chạy. Từ 31/12/2026 nút ⌂ luôn hiện và về trang CV https://laihoangtuan.com/ (không còn ẩn khi chưa đăng nhập).
+Một tài khoản cho cả trang CV (laihoangtuan.com) và mọi app (app.laihoangtuan.com). Thay cho đăng nhập mã băm `nicklai` cũ (đã xoá `auth.js`, `tao-tai-khoan.html`).
 
-Code ở `auth.js` (gốc repo, mọi trang nạp sau `cache-bust.js`): `window.TKB_AUTH` có `enabled`, `loggedIn`, `login(user, pw)` (PBKDF2-SHA256 bằng Web Crypto), `logout`, `user`; tự ẩn `#btnHome` khi chưa đăng nhập. Tài khoản là chuỗi `ACCOUNT` (`tkb1$tên$số vòng$salt$mã băm`). Để `""` thì không khóa gì. Tạo / đổi mật khẩu: Nick mở `tao-tai-khoan.html` (không có nút trên menu), trang tạo chuỗi ngay trên máy, gửi chuỗi (không gửi mật khẩu) để dán vào `ACCOUNT`. Đổi chuỗi thì mọi máy phải đăng nhập lại.
-
-Đây không phải bảo mật thật: repo công khai nên ai cũng xem được code và chuỗi mã băm; dữ liệu vẫn nằm trong trình duyệt từng máy, đăng nhập không mã hóa thêm.
+- **`tkb-sso.js`** (gốc repo, mọi trang nạp): `window.TKB_SSO`. Gọi thẳng API Supabase `tkb_app_data`, không thư viện. Phiên ở cookie `tkb_sso`, domain `.laihoangtuan.com` (chỉ access/refresh token, hạn, id, email, tên hiển thị). `requireLogin()` chưa đăng nhập thì sang `https://laihoangtuan.com/dang-nhap/?next=...`. `claimLocal(base, email)`: dữ liệu cũ trên máy (khoá không đuôi) chuyển sang khoá `base__<id tài khoản>`, mỗi khoá cũ chỉ giao 1 tài khoản, khoá cũ giữ làm bản lưu. `cloudStore(app, base)`: đồng bộ app lưu máy lên bảng `app_data`. `logVisit(page)`: đếm lượt.
+- **Trang Đăng nhập, Cài đặt tài khoản** nằm ở repo CV: `dang-nhap/`, `tai-khoan/`. Cài đặt: đổi tên hiển thị, đổi mật khẩu, đăng xuất, xoá tài khoản (Edge Function `xoa-tai-khoan`, admin không tự xoá được).
+- **Supabase**: `profiles` (tên hiển thị, trigger tạo khi đăng ký), `app_data` (Chờ thu, Theo dõi lương), `page_visits` + `log_visit()` (trang, thời điểm, mã máy ngẫu nhiên, tài khoản; không IP; 1 lượt/máy/trang/30 phút), `is_admin()` (đúng 1 tài khoản admin), `admin_users()`, `admin_visits()`, `admin_user_pages()`, `admin_visitor_count()`. Mọi bảng RLS theo tài khoản.
+- **Trang Admin** `admin/`: chỉ admin mở được.
+- Thu Chi, Planner, Chi phí công tác bỏ đăng nhập riêng, dùng phiên chung. Gemini đọc ảnh (Thu Chi) chỉ admin dùng được (kiểm ở hàm `doc-anh`).
+- Test: `node test/sso.test.mjs`.
 
 ## Cách mở
 
@@ -182,8 +185,10 @@ TKB_Apps/
 ├── index.html              ← menu chính. Sửa nút app ở đây.
 ├── README.md               ← file này
 ├── cache-bust.js           ← Làm mới + lấy HTML mới từ mạng
-├── auth.js                 ← đăng nhập trang chủ (chuỗi ACCOUNT)
-├── tao-tai-khoan.html      ← trang tạo chuỗi tài khoản (không có trên menu)
+├── tkb-sso.js              ← đăng nhập chung, đồng bộ, đếm lượt (window.TKB_SSO)
+├── admin/index.html        ← trang Admin
+├── test/sso.test.mjs       ← test tkb-sso.js (node)
+├── supabase/functions/     ← Edge Function xoa-tai-khoan
 ├── build-info.json         ← SHA và giờ cập nhật, workflow ghi sau mỗi push main
 ├── cho-thu/
 │   └── index.html          ← toàn bộ app Các khoản chờ thu (HTML + CSS + JS)

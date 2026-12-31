@@ -12,7 +12,7 @@
 <meta name="tkb-root" content="./">
 <title>TKB_Apps</title>
 <script src="./cache-bust.js?v=730161f"></script>
-<script src="./auth.js?v=730161f"></script>
+<script src="./tkb-sso.js?v=730161f"></script>
 <style>
   :root { --bg: #f8fafc; --ink: #0f172a; --muted: #475569; --line: #cbd5e1; }
   * { box-sizing: border-box; }
@@ -120,6 +120,8 @@
   .login-foot { text-align: center; color: #64748b; font-size: 0.85rem; margin-top: 14px; }
   .logout-row .btn { width: 100%; margin-top: 12px; padding: 14px 16px; font-size: 1rem; background: #fff; color: #b91c1c; border: 2px solid #fca5a5; }
   .who { text-align: center; color: #64748b; font-size: 0.85rem; margin: 8px 0 0; }
+  .acct-links { display: flex; justify-content: center; gap: 18px; margin-top: 10px; font-weight: 600; }
+  #btnGoLogin { display: block; text-align: center; text-decoration: none; margin-top: 12px; }
   .build-info {
     margin-top: 22px; font-size: 0.78rem; color: #64748b; user-select: none;
   }
@@ -133,19 +135,13 @@
   </header>
   <div class="wrap">
     <div class="inner">
-      <!-- Đăng nhập (auth.js): chỉ hiện khi đã đặt tài khoản và máy này chưa đăng nhập -->
+      <!-- Đăng nhập chung (tkb-sso.js): chưa đăng nhập thì mời sang trang đăng nhập ở Home -->
       <div id="loginBox" class="hidden">
-        <form id="loginForm" class="card login-card" autocomplete="on">
+        <div class="card login-card">
           <h2>Đăng nhập</h2>
-          <label for="fldLoginUser">Tài khoản</label>
-          <input id="fldLoginUser" type="text" autocomplete="username" autocapitalize="none" spellcheck="false">
-          <label for="fldLoginPw">Mật khẩu</label>
-          <input id="fldLoginPw" type="password" autocomplete="current-password">
-          <p class="note">Đăng nhập 1 lần, máy này tự nhớ.</p>
-          <p id="loginErr" class="err"></p>
-          <button id="btnLogin" class="btn" type="submit">Đăng nhập</button>
-        </form>
-        <p class="login-foot">Mở app lẻ bằng link riêng vẫn dùng được app đó, không cần đăng nhập.</p>
+          <p class="note">Đăng nhập 1 lần ở trang Home là dùng được mọi app. Chưa có tài khoản thì chọn Đăng ký.</p>
+          <a id="btnGoLogin" class="btn" href="#">Đăng nhập / Đăng ký</a>
+        </div>
       </div>
       <div id="hubMain">
       <p class="sub">Chọn một app để mở.</p>
@@ -162,8 +158,9 @@
         <input id="restoreFile" type="file" accept="application/json,.json" class="hidden">
       </div>
       <div id="logoutRow" class="logout-row hidden">
-        <button id="btnLogout" class="btn" type="button">Đăng xuất</button>
         <p id="whoLine" class="who"></p>
+        <div class="acct-links"><a id="lnkAccount" href="#">⚙️ Tài khoản</a><a id="lnkAdmin" class="hidden" href="admin/">📊 Admin</a></div>
+        <button id="btnLogout" class="btn" type="button">Đăng xuất</button>
       </div>
       </div>
       <p id="pageMsg" class="msg" role="status"></p>
@@ -207,6 +204,8 @@
 
   let confirmAction = null;
 
+  // Dữ liệu trên máy tách theo tài khoản (đăng nhập chung). Khoá giống khoá app dùng (tkb-sso.js cloudStore).
+  function userKey(base) { return window.TKB_SSO && window.TKB_SSO.user() ? window.TKB_SSO.claimLocal(base).key : base; }
   function pad(n) { return n < 10 ? "0" + n : String(n); }
   function backupDate() {
     const d = new Date();
@@ -262,7 +261,7 @@
 
   function readAppData(app) {
     try {
-      const raw = localStorage.getItem(app.storageKey);
+      const raw = localStorage.getItem(userKey(app.storageKey));
       if (!raw) return JSON.parse(JSON.stringify(app.empty));
       const data = JSON.parse(raw);
       if (app.valid(data)) return data;
@@ -328,7 +327,9 @@
       }
       askConfirm("Khôi phục", "Thay dữ liệu các app có trong file này?", function () {
         pending.forEach(function (row) {
-          localStorage.setItem(row.app.storageKey, JSON.stringify(row.data));
+          const key = userKey(row.app.storageKey);
+          localStorage.setItem(key, JSON.stringify(row.data));
+          localStorage.setItem(key + "_dirty", "1"); // app gửi bản khôi phục lên máy chủ lần mở tới
         });
         setPageMsg("");
       });
@@ -358,39 +359,27 @@
     else location.reload();
   });
 
-  // Đăng nhập trang chủ (auth.js). Chưa đặt tài khoản thì menu mở như cũ.
-  const auth = window.TKB_AUTH;
+  // Đăng nhập chung (tkb-sso.js).
+  const SSO = window.TKB_SSO;
   function renderLogin() {
-    const locked = auth && auth.enabled() && !auth.loggedIn();
-    document.getElementById("loginBox").classList.toggle("hidden", !locked);
-    document.getElementById("hubMain").classList.toggle("hidden", !!locked);
-    const showOut = !!auth && auth.enabled() && !locked;
-    document.getElementById("logoutRow").classList.toggle("hidden", !showOut);
-    document.getElementById("whoLine").textContent = showOut ? "Đang đăng nhập: " + auth.user() : "";
+    const u = SSO && SSO.user();
+    document.getElementById("loginBox").classList.toggle("hidden", !!u);
+    document.getElementById("hubMain").classList.toggle("hidden", !u);
+    document.getElementById("logoutRow").classList.toggle("hidden", !u);
+    document.getElementById("whoLine").textContent = u ? "Xin chào, " + u.name : "";
   }
-  document.getElementById("loginForm").addEventListener("submit", function (e) {
-    e.preventDefault();
-    const err = document.getElementById("loginErr");
-    const btn = document.getElementById("btnLogin");
-    const pw = document.getElementById("fldLoginPw");
-    btn.disabled = true;
-    err.textContent = "";
-    btn.textContent = "Đang kiểm tra...";
-    auth.login(document.getElementById("fldLoginUser").value, pw.value).then(function (ok) {
-      pw.value = "";
-      if (!ok) err.textContent = "Sai tài khoản hoặc mật khẩu.";
-      renderLogin();
-    }).catch(function () {
-      err.textContent = "Trình duyệt này không kiểm tra được. Mở bằng Safari hoặc Chrome qua link https.";
-    }).then(function () {
-      btn.disabled = false;
-      btn.textContent = "Đăng nhập";
+  if (SSO) {
+    document.getElementById("btnGoLogin").href = SSO.loginUrl(location.href);
+    document.getElementById("lnkAccount").href = SSO.loginUrl().replace("/dang-nhap/", "/tai-khoan/");
+    document.getElementById("btnLogout").addEventListener("click", function () {
+      SSO.logout().then(renderLogin);
     });
-  });
-  document.getElementById("btnLogout").addEventListener("click", function () {
-    auth.logout();
-    renderLogin();
-  });
+    if (SSO.user()) {
+      SSO.profile().then(renderLogin, function () { renderLogin(); });
+      SSO.isAdmin().then(function (a) { document.getElementById("lnkAdmin").classList.toggle("hidden", !a); });
+    }
+    SSO.logVisit("apps");
+  }
   renderLogin();
 })();
 </script>

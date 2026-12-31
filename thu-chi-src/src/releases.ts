@@ -11,6 +11,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.4.0",
+    date: "2026-12-31",
+    items: [
+      "Dùng tài khoản chung của trang: đăng nhập 1 lần ở Home là vào Thu Chi, không còn đăng nhập Mây riêng.",
+      "Mỗi tài khoản một sổ riêng. Sổ đang có trên máy được giữ cho tài khoản đăng nhập đầu tiên trên máy đó.",
+      "Nút 📷 đọc ảnh chỉ hiện với tài khoản admin.",
+    ],
+  },
+  {
     version: "1.3.2",
     date: "2026-12-31",
     items: [

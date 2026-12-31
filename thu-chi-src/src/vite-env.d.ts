@@ -11,3 +11,18 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv;
 }
+
+/** tkb-sso.js (gốc TKB_Apps): đăng nhập chung cho mọi app. */
+interface TkbSso {
+  session(): { uid: string; email: string } | null;
+  user(): { id: string; email: string; name: string } | null;
+  token(): Promise<string>;
+  logout(): Promise<void>;
+  requireLogin(): boolean;
+  loginUrl(next?: string): string;
+  isAdmin(): Promise<boolean>;
+  logVisit(page: string): Promise<void>;
+}
+interface Window {
+  TKB_SSO?: TkbSso;
+}

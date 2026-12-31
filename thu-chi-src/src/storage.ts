@@ -2,11 +2,43 @@ import { freshData } from "./defaults";
 import { normalize } from "./migrate";
 import type { AppData } from "./types";
 
-export const STORAGE_KEY = "tcgd_v2";
-const LEGACY_KEY = "tcgd_v1";
-const BROKEN_KEY = "tcgd_v2_broken";
-const UNDO_KEY = "tcgd_v2_undo";
-const REV_KEY = "tcgd_v2_rev";
+const BASE_KEY = "tcgd_v2";
+// Mỗi tài khoản một sổ riêng trên máy (đăng nhập chung TKB, 31/12/2026): khoá có đuôi "__<id tài khoản>".
+// Sổ cũ trên máy (khoá không đuôi) được chuyển cho tài khoản đầu tiên đăng nhập trên máy đó, rồi giữ lại làm bản lưu.
+export const CLAIM_KEY = "tcgd_claimed_by";
+export let STORAGE_KEY = BASE_KEY;
+let LEGACY_KEY = "tcgd_v1";
+let BROKEN_KEY = "tcgd_v2_broken";
+let UNDO_KEY = "tcgd_v2_undo";
+let REV_KEY = "tcgd_v2_rev";
+let legacyMirror = false;
+
+/** Gọi trước khi mở App. Đổi mọi khoá sang khoá riêng của tài khoản, chuyển sổ cũ nếu máy chưa giao cho ai. */
+export function setStorageUser(uid: string, extraKeys: string[] = []): void {
+  const suffix = "__" + uid;
+  const pairs: [string, string][] = [BASE_KEY, "tcgd_v2_undo", "tcgd_v2_rev", ...extraKeys].map((key) => [key, key + suffix]);
+  STORAGE_KEY = BASE_KEY + suffix;
+  LEGACY_KEY = "tcgd_v1" + suffix;
+  BROKEN_KEY = "tcgd_v2_broken" + suffix;
+  UNDO_KEY = "tcgd_v2_undo" + suffix;
+  REV_KEY = "tcgd_v2_rev" + suffix;
+  try {
+    const claimed = localStorage.getItem(CLAIM_KEY);
+    const hasOld = localStorage.getItem(BASE_KEY) !== null || localStorage.getItem("tcgd_v1") !== null;
+    if (!claimed && hasOld && localStorage.getItem(STORAGE_KEY) === null) {
+      for (const [from, to] of pairs) {
+        const value = localStorage.getItem(from);
+        if (value !== null) localStorage.setItem(to, value);
+      }
+      const v1 = localStorage.getItem("tcgd_v1");
+      if (v1 !== null) localStorage.setItem(LEGACY_KEY, v1);
+      localStorage.setItem(CLAIM_KEY, uid);
+    }
+    legacyMirror = localStorage.getItem(CLAIM_KEY) === uid;
+  } catch {
+    legacyMirror = false;
+  }
+}
 
 export interface LoadResult {
   data: AppData;
@@ -118,10 +150,24 @@ export function loadMirror(): Promise<StoredBook | null> {
           resolve(null);
           return;
         }
-        const get = db.transaction(MIRROR_STORE, "readonly").objectStore(MIRROR_STORE).get(STORAGE_KEY);
+        const store = db.transaction(MIRROR_STORE, "readonly").objectStore(MIRROR_STORE);
+        const get = store.get(STORAGE_KEY);
         get.onsuccess = () => {
-          db.close();
-          resolve(storedBookFromMirror(get.result));
+          if (get.result !== undefined || !legacyMirror || STORAGE_KEY === BASE_KEY) {
+            db.close();
+            resolve(storedBookFromMirror(get.result));
+            return;
+          }
+          // Tài khoản nhận sổ cũ của máy: bản IndexedDB cũ nằm ở khoá không đuôi.
+          const old = store.get(BASE_KEY);
+          old.onsuccess = () => {
+            db.close();
+            resolve(storedBookFromMirror(old.result));
+          };
+          old.onerror = () => {
+            db.close();
+            resolve(null);
+          };
         };
         get.onerror = () => {
           db.close();

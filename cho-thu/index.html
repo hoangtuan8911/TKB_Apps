@@ -11,7 +11,7 @@
 <meta name="tkb-root" content="../">
 <title>Các khoản chờ thu</title>
 <script src="../cache-bust.js?v=730161f"></script>
-<script src="../auth.js?v=730161f"></script>
+<script src="../tkb-sso.js?v=730161f"></script>
 <style>
   :root {
     --bg: #ecfdf5; --ink: #0f172a; --muted: #475569;
@@ -290,6 +290,7 @@
     <div class="card">
       <h2>Có gì mới</h2>
       <ul>
+        <li><b>1.3.0:</b> dùng tài khoản chung của trang (đăng nhập ở Home). Dữ liệu lưu theo tài khoản trên máy chủ, mở trên máy khác cũng thấy. Dữ liệu cũ trên máy được đưa lên tài khoản đầu tiên đăng nhập trên máy đó.</li>
         <li><b>1.2.6:</b> thêm nút <b>Apps</b> cạnh nút ⌂: Apps về trang chọn app TKB Apps, ⌂ về trang CV laihoangtuan.com.</li>
         <li><b>1.2.5:</b> nút ⌂ về trang chủ laihoangtuan.com (trang CV); nút này luôn hiện, kể cả khi chưa đăng nhập.</li>
         <li><b>1.2.4:</b> hiện số phiên bản và mục Có gì mới (chạm dòng phiên bản dưới tên app).</li>
@@ -317,9 +318,13 @@
 
 <script>
 (function () {
-  const STORE_KEY = "tkb_cho_thu_v1";
+  // Đăng nhập chung TKB: dữ liệu riêng từng tài khoản, lưu trên máy và đồng bộ lên Supabase (bảng app_data).
+  const SSO = window.TKB_SSO;
+  if (!SSO || !SSO.requireLogin()) return;
+  const cloud = SSO.cloudStore("cho-thu", "tkb_cho_thu_v1");
+  const STORE_KEY = cloud.key;
   const APP_ID = "cho-thu";
-  const APP_VERSION = "1.2.6";
+  const APP_VERSION = "1.3.0";
 
   let items = [];
   // Mặc định chỉ hiện khoản đang chờ và quá hạn; khoản đã thu ẩn.
@@ -418,6 +423,11 @@
   }
   function saveItems() {
     localStorage.setItem(STORE_KEY, JSON.stringify({ app: APP_ID, version: 2, items: items }));
+    cloud.saved();
+  }
+  // Lấy bản mới trên máy chủ (sửa ở máy khác), hoặc gửi bản trên máy chưa gửi.
+  function syncCloud() {
+    cloud.sync(function () { items = loadItems(); render(); }).catch(function () { /* mất mạng thì lần sau đồng bộ */ });
   }
 
   function newId() {
@@ -907,6 +917,9 @@
   bindMoneyInput(document.getElementById("fldAmount"));
   bindMoneyInput(document.getElementById("fldActual"));
   render();
+  syncCloud();
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") syncCloud(); });
+  SSO.logVisit("cho-thu");
 
   document.getElementById("btnAdd").addEventListener("click", function () { openForm(null); });
   document.getElementById("btnSave").addEventListener("click", saveForm);

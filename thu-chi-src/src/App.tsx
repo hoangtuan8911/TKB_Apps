@@ -73,7 +73,7 @@ import {
   type AccountInput,
   type Result,
 } from "./mutate";
-import { cloudConfig, currentEmail, pullBook, pushBook, readDirty, readReceiptImage, readStamp, signIn, signOut, signUp, writeDirty, writeStamp } from "./cloud";
+import { cloudConfig, currentEmail, pullBook, pushBook, readDirty, readReceiptImage, readStamp, signOut, sso, writeDirty, writeStamp } from "./cloud";
 import { fillFromReceipt, shrinkImage } from "./receipt";
 import { RELEASES, VERSION, shortStamp } from "./releases";
 import { cloudStatus, planSync } from "./cloudSync";
@@ -191,6 +191,11 @@ export function App() {
   const saveErrorRef = useRef(saveError);
   saveErrorRef.current = saveError;
   const [cloudEmail, setCloudEmail] = useState<string | null>(null);
+  // Đọc ảnh bằng Gemini chỉ cho admin (lời Nick 31/12/2026, mỗi lần đọc tốn phí của Nick).
+  const [isAdmin, setIsAdmin] = useState(false);
+  useEffect(() => {
+    void sso()?.isAdmin().then(setIsAdmin);
+  }, []);
   const [cloudOnline, setCloudOnline] = useState(() => navigator.onLine);
   const [cloudSyncing, setCloudSyncing] = useState(() => cloudConfig() !== null);
   const [cloudFailed, setCloudFailed] = useState(false);
@@ -940,7 +945,7 @@ export function App() {
             <small>{monthRangeLabel(month)}</small>
           </b>
           <button type="button" aria-label={tr("Tháng sau", "Next month")} onClick={() => setMonth((value) => shiftMonth(value, 1))}>▶</button>
-          {cloudConfig() !== null && (
+          {cloudConfig() !== null && isAdmin && (
             <button
               type="button"
               className="cam-btn"
@@ -1587,21 +1592,9 @@ export function App() {
             <CloudSheet
               email={cloudEmail}
               onClose={pop}
-              onSignedIn={() => {
-                void (async () => {
-                  setCloudEmail(await currentEmail());
-                  pop();
-                  cloudReady.current = true;
-                  const error = await syncFromCloud();
-                  if (error) push({ kind: "msg", text: error });
-                })();
-              }}
               onSignedOut={() => {
-                setCloudEmail(null);
-                setSyncedAt(null);
-                setCloudFailed(false);
-                setCloudSyncing(false);
-                pop();
+                // Đăng xuất chung: về trang Apps, trang đó sẽ mời đăng nhập lại.
+                window.location.replace("../");
               }}
             />
           )}
@@ -2291,12 +2284,7 @@ function CloudMark({ mode }: { mode: "on" | "off" | "sync" }) {
   );
 }
 
-function CloudSheet({ email, onClose, onSignedIn, onSignedOut }: { email: string | null; onClose: () => void; onSignedIn: () => void; onSignedOut: () => void }) {
-  const [mode] = useState<"in" | "up">("in");
-  const [address, setAddress] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+function CloudSheet({ email, onClose, onSignedOut }: { email: string | null; onClose: () => void; onSignedOut: () => void }) {
   if (!cloudConfig()) {
     return (
       <>
@@ -2325,42 +2313,14 @@ function CloudSheet({ email, onClose, onSignedIn, onSignedOut }: { email: string
       </>
     );
   }
-  async function submit() {
-    if (password.length < 6) {
-      setError(tr("Mật khẩu cần ít nhất 6 ký tự.", "The password needs at least 6 characters."));
-      return;
-    }
-    setBusy(true);
-    setError(null);
-    if (mode === "in") {
-      const message = await signIn(address, password);
-      setBusy(false);
-      if (message) setError(message);
-      else onSignedIn();
-      return;
-    }
-    const created = await signUp(address, password);
-    setBusy(false);
-    if (created.error) {
-      setError(created.error);
-      return;
-    }
-    if (created.needsConfirm) {
-      setError(tr("Đã tạo tài khoản. Mở email để xác nhận rồi đăng nhập, hoặc tắt Confirm email trên Supabase.", "Account created. Open the email to confirm, then sign in, or turn off Confirm email in Supabase."));
-      return;
-    }
-    onSignedIn();
-  }
+  // Đăng nhập chung TKB ở trang Home: mở trang đăng nhập, xong quay lại Thu Chi.
   return (
     <>
-      <h3>{mode === "in" ? tr("Đăng nhập mây", "Sign in to the cloud") : tr("Tạo tài khoản mây", "Create a cloud account")}</h3>
-      <label>Email</label>
-      <input type="email" autoComplete="username" value={address} onChange={(event) => setAddress(event.target.value)} />
-      <label>{tr("Mật khẩu", "Password")}</label>
-      <input type="password" autoComplete={mode === "in" ? "current-password" : "new-password"} value={password} onChange={(event) => setPassword(event.target.value)} />
-      {error && <p className="err">{error}</p>}
+      <h3>{tr("Đăng nhập", "Sign in")}</h3>
+      <p>{tr("Đăng nhập bằng tài khoản chung của trang để đồng bộ sổ.", "Sign in with the site account to sync the ledger.")}</p>
       <div className="btns">
-        <button type="button" className="b1" disabled={busy} onClick={() => void submit()}>{busy ? tr("Đang làm…", "Working…") : mode === "in" ? tr("Đăng nhập", "Sign in") : tr("Tạo", "Create")}</button>
+        <button type="button" className="b1" onClick={() => { const auth = sso(); if (auth) window.location.href = auth.loginUrl(window.location.href); }}>{tr("Đăng nhập", "Sign in")}</button>
+        <button type="button" className="b2" onClick={onClose}>{tr("Đóng", "Close")}</button>
       </div>
     </>
   );

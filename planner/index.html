@@ -11,7 +11,7 @@
 <meta name="tkb-root" content="../">
 <title>Planner</title>
 <script src="../cache-bust.js?v=730161f"></script>
-<script src="../auth.js?v=730161f"></script>
+<script src="../tkb-sso.js?v=730161f"></script>
 <style>
   :root {
     --bg: #f5f3ff; --ink: #0f172a; --muted: #475569;
@@ -206,21 +206,6 @@
   </header>
 
   <div class="wrap">
-    <section id="loginView" class="hidden">
-      <div class="card" style="margin:8px auto">
-        <h2>Đăng nhập</h2>
-        <p style="margin:0;color:var(--muted);font-size:0.9rem">Dùng email và mật khẩu tài khoản Thu Chi.</p>
-        <form id="loginForm">
-          <label for="fldEmail">Email</label>
-          <input id="fldEmail" type="email" autocomplete="username" required>
-          <label for="fldPass">Mật khẩu</label>
-          <input id="fldPass" type="password" autocomplete="current-password" required>
-          <p class="err" id="loginErr"></p>
-          <div class="row-btns"><button class="btn btn-primary grow" type="submit" id="btnLogin">Đăng nhập</button></div>
-        </form>
-      </div>
-    </section>
-
     <section id="mainView" class="hidden">
       <div class="nav">
         <button class="btn" id="btnPrev" type="button" aria-label="Trước">◀</button>
@@ -369,6 +354,7 @@
     <div class="card">
       <h2>Có gì mới</h2>
       <ul>
+        <li><b>1.5.0 (31/12/2026):</b> dùng tài khoản chung của trang: đăng nhập 1 lần ở Home là vào, không còn đăng nhập riêng trong Planner. Dữ liệu trên máy tách theo tài khoản.</li>
         <li><b>1.4.9 (31/12/2026):</b> thêm nút <b>Apps</b> cạnh nút ⌂: Apps về trang chọn app TKB Apps, ⌂ về trang CV laihoangtuan.com.</li>
         <li><b>1.4.8 (31/12/2026):</b> nút ⌂ về trang chủ laihoangtuan.com (trang CV); nút này luôn hiện, kể cả khi chưa đăng nhập.</li>
         <li><b>1.4.7 (31/12/2026):</b> chạm nhãn ngày nghỉ hoặc sự kiện của anh ở khung ngày dưới lịch (xem tuần hoặc tháng) để mở khung sửa; khung sửa có thêm nút Xoá.</li>
@@ -395,8 +381,8 @@
       <h2>Hướng dẫn Planner</h2>
       <h3>Đăng nhập</h3>
       <ul>
-        <li>Dùng <b>email và mật khẩu tài khoản Thu Chi</b> (khác mật khẩu trang chủ TKB_Apps).</li>
-        <li>Đăng nhập 1 lần, máy nhớ. Bấm <b>☰ Khác → Đăng xuất</b> khi dùng máy lạ.</li>
+        <li>Dùng <b>tài khoản chung của trang</b>: đăng nhập 1 lần ở Home (laihoangtuan.com) là vào mọi app.</li>
+        <li>Bấm <b>☰ Khác → Đăng xuất</b> khi dùng máy lạ: thoát khỏi mọi trang.</li>
       </ul>
       <h3>Thanh dưới cùng</h3>
       <ul>
@@ -800,9 +786,10 @@ var PL = (function () {
 
 <script>
 (function () {
-  const APP_VERSION = "1.4.9";
-  const STORE_KEY = "tkb_planner_v1";        // { tasks, pending }
-  const SESSION_KEY = "tkb_planner_session"; // phiên Supabase
+  const APP_VERSION = "1.5.0";
+  let STORE_KEY = "tkb_planner_v1";          // { tasks, pending }; có đuôi __<id tài khoản> (đăng nhập chung)
+  const OLD_SESSION_KEY = "tkb_planner_session"; // phiên riêng cũ, chỉ để biết dữ liệu cũ trên máy của ai
+  const SSO = window.TKB_SSO;                // đăng nhập chung TKB (tkb-sso.js)
   // Project Supabase chung với Thu Chi. Khoá publishable được phép công khai; quyền do RLS (mỗi tài khoản chỉ thấy việc của mình).
   const SB_URL = "https://inggulkounwcukvjorho.supabase.co";
   const SB_KEY = "sb_publishable_mO7RqSGFy-reqqxpT9b2Pg_et44782l";
@@ -842,34 +829,21 @@ var PL = (function () {
     } catch (e) { /* hỏng thì coi như trống, mây sẽ tải lại */ }
     try { showLunar = localStorage.getItem(LUNAR_KEY) !== "0"; } catch (e) { showLunar = true; }
     try { mode = localStorage.getItem(VIEW_KEY) === "month" ? "month" : "week"; } catch (e) { mode = "week"; }
-    try { session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch (e) { session = null; }
+    session = SSO.session();
+  }
+  // Đăng nhập chung: dữ liệu trên máy tách theo tài khoản. Dữ liệu cũ (trước 1.5.0) giao cho đúng tài khoản đã đăng nhập Planner trên máy.
+  function useAccountStore() {
+    let oldEmail = "";
+    try { oldEmail = (JSON.parse(localStorage.getItem(OLD_SESSION_KEY) || "null") || {}).email || ""; } catch (e) { oldEmail = ""; }
+    STORE_KEY = SSO.claimLocal("tkb_planner_v1", oldEmail || "-").key;
+    try { localStorage.removeItem(OLD_SESSION_KEY); } catch (e) { /* bỏ qua */ }
   }
   function saveLocal() { localStorage.setItem(STORE_KEY, JSON.stringify({ tasks: tasks, pending: pending, offs: offs, pendingOffs: pendingOffs, events: events, pendingEvents: pendingEvents })); }
-  function saveSession() {
-    if (session) localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-    else localStorage.removeItem(SESSION_KEY);
-  }
 
   // ---- Supabase qua fetch (không dùng thư viện) ----
-  function keepSession(data) {
-    session = { access_token: data.access_token, refresh_token: data.refresh_token,
-      expires_at: Date.now() + (data.expires_in || 3600) * 1000, email: data.user && data.user.email };
-    saveSession();
-  }
-  async function authCall(grant, body) {
-    const res = await fetch(SB_URL + "/auth/v1/token?grant_type=" + grant, {
-      method: "POST", headers: { apikey: SB_KEY, "Content-Type": "application/json" }, body: JSON.stringify(body)
-    });
-    const data = await res.json().catch(() => ({}));
-    return { ok: res.ok, status: res.status, data: data };
-  }
   async function token() {
-    if (!session) throw new Error("login");
-    if (Date.now() < session.expires_at - 60000) return session.access_token;
-    const r = await authCall("refresh_token", { refresh_token: session.refresh_token });
-    if (r.ok) { keepSession(r.data); return session.access_token; }
-    if (r.status === 400 || r.status === 401) { logout(); throw new Error("login"); }
-    throw new Error("net");
+    try { return await SSO.token(); }
+    catch (e) { if (e.message === "login") logout(); throw e; }
   }
   async function rest(table, method, query, body) {
     const t = await token();
@@ -1027,10 +1001,11 @@ var PL = (function () {
   }
   function showView() {
     if (session) {
-      hide("loginView"); show("mainView");
-      $("whoLine").textContent = "Đang đăng nhập: " + (session.email || "");
+      show("mainView");
+      const u = SSO.user();
+      $("whoLine").textContent = "Đang đăng nhập: " + (u ? u.name : "");
       render();
-    } else { show("loginView"); hide("mainView"); }
+    } else { hide("mainView"); SSO.requireLogin(); }
   }
   function askConfirm(title, text, okLabel, fn) {
     $("confirmTitle").textContent = title; $("confirmText").textContent = text; $("btnConfirmOk").textContent = okLabel;
@@ -1166,11 +1141,11 @@ var PL = (function () {
     document.querySelectorAll("#fldSpKind button").forEach((b) => { b.disabled = b.dataset.k !== "off"; });
   }
 
+  // Đăng xuất chung (mọi trang). Dữ liệu trên máy của tài khoản này giữ lại, lần sau đăng nhập dùng tiếp.
   function logout() {
-    session = null; saveSession();
-    tasks = []; pending = []; offs = []; pendingOffs = []; events = []; pendingEvents = []; localStorage.removeItem(STORE_KEY);
+    session = null;
     hide("moreOverlay");
-    showView();
+    SSO.logout().then(() => location.replace("../"));
   }
 
   // ---- gắn sự kiện ----
@@ -1297,19 +1272,8 @@ var PL = (function () {
   $("btnCloseHelp").addEventListener("click", () => hide("helpOverlay"));
   $("btnRefresh").addEventListener("click", () => { if (window.tkbHardRefresh) window.tkbHardRefresh(); else location.reload(); });
 
-  $("loginForm").addEventListener("submit", async (ev) => {
-    ev.preventDefault();
-    $("loginErr").textContent = ""; $("btnLogin").disabled = true;
-    try {
-      const r = await authCall("password", { email: $("fldEmail").value.trim(), password: $("fldPass").value });
-      if (!r.ok) { $("loginErr").textContent = r.status === 400 ? "Sai email hoặc mật khẩu." : "Không đăng nhập được (lỗi " + r.status + ")."; return; }
-      keepSession(r.data); $("fldPass").value = "";
-      showView(); sync();
-    } catch (e) { $("loginErr").textContent = "Không kết nối được. Kiểm tra mạng rồi thử lại."; }
-    finally { $("btnLogin").disabled = false; }
-  });
   $("btnLogout").addEventListener("click", () => {
-    // Đăng xuất xoá dữ liệu trên máy: còn việc chưa gửi thì chặn lại để không mất.
+    // Còn việc chưa gửi thì chặn đăng xuất, gửi xong rồi hãy thoát.
     if (pendCount()) { hide("moreOverlay"); setSync("Còn " + pendCount() + " mục chưa đồng bộ. Có mạng rồi hãy đăng xuất.", true); return; }
     logout();
   });
@@ -1397,9 +1361,12 @@ var PL = (function () {
   // Vẽ lại mỗi phút để việc qua giờ tự lên khung Quá hạn.
   setInterval(() => { if (session && document.visibilityState === "visible") render(); }, 60000);
 
+  if (!SSO || !SSO.requireLogin()) return;
+  useAccountStore();
   loadLocal();
   showView();
   sync();
+  SSO.logVisit("planner");
 })();
 </script>
 </body>

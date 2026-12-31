@@ -35,9 +35,18 @@ function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 }
 
+// Chỉ tài khoản admin (Nick) dùng được, vì mỗi lần đọc ảnh tốn phí của Nick (lời Nick 31/12/2026).
+const ADMIN_ID = "fc1368f6-86d7-4fb2-b1dd-2780787e84a5";
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ error: "Chỉ nhận POST." }, 405);
+
+  const sbUrl = Deno.env.get("SUPABASE_URL") ?? "";
+  const sbKey = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+  const me = await fetch(`${sbUrl}/auth/v1/user`, { headers: { apikey: sbKey, Authorization: req.headers.get("Authorization") ?? "" } });
+  const who = me.ok ? await me.json() : null;
+  if (!who || who.id !== ADMIN_ID) return json({ error: "Tính năng đọc ảnh chỉ dành cho admin." }, 403);
 
   const key = Deno.env.get("GEMINI_API_KEY");
   if (!key) return json({ error: "Chưa dán khóa GEMINI_API_KEY vào Supabase Secrets." }, 500);

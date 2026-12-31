@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Admin — TKB_Apps</title>
+<meta name="robots" content="noindex">
+<script src="../tkb-sso.js"></script>
+<style>
+  :root { --bg: #f1f5f9; --card: #fff; --ink: #0f172a; --mut: #64748b; --line: #e2e8f0; --blue: #1d4ed8; --green: #15803d; --amber: #b45309; --red: #b91c1c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .topbar { position: sticky; top: 0; display: flex; align-items: center; gap: 8px; padding: 10px 14px; padding-top: max(10px, env(safe-area-inset-top)); background: linear-gradient(90deg, #1e3a8a, #1d4ed8); color: #fff; z-index: 5; }
+  .topbar h1 { font-size: 1.05rem; margin: 0; flex: 1; }
+  .topbar a, .topbar button { color: #fff; background: rgba(255,255,255,.16); border: 0; border-radius: 10px; padding: 7px 11px; font: 600 14px inherit; text-decoration: none; cursor: pointer; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 14px; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .stat { background: var(--card); border-radius: 14px; padding: 12px 14px; border-left: 5px solid var(--blue); }
+  .stat b { display: block; font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+  .stat small { color: var(--mut); }
+  .stat.g { border-color: var(--green); } .stat.a { border-color: var(--amber); }
+  section { background: var(--card); border-radius: 14px; padding: 14px; margin-top: 14px; }
+  section h2 { font-size: 1rem; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  section h2 select { margin-left: auto; font: inherit; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--line); }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: .8rem; color: var(--mut); text-transform: uppercase; letter-spacing: .03em; }
+  td.n, th.n { text-align: right; }
+  tr.top td { background: #eff6ff; font-weight: 700; }
+  .bar { height: 6px; background: #dbeafe; border-radius: 3px; margin-top: 4px; }
+  .bar i { display: block; height: 100%; background: var(--blue); border-radius: 3px; }
+  .muted { color: var(--mut); font-size: .85rem; }
+  .warn { color: var(--red); }
+  .scroll { overflow-x: auto; }
+  tr.user { cursor: pointer; } tr.user:hover td { background: #f8fafc; }
+  .badge { display: inline-block; font-size: .75rem; padding: 1px 7px; border-radius: 999px; background: #e2e8f0; }
+  .badge.google { background: #dbeafe; } .badge.apple { background: #e5e7eb; } .badge.email { background: #dcfce7; }
+  .overlay { position: fixed; inset: 0; background: rgba(15,23,42,.5); display: grid; place-items: center; padding: 14px; z-index: 20; }
+  .overlay .card { background: #fff; border-radius: 16px; padding: 18px; width: 100%; max-width: 460px; max-height: 85vh; overflow: auto; }
+  .overlay h3 { margin: 0 0 8px; }
+  .overlay h4 { margin: 12px 0 4px; color: var(--blue); }
+  .overlay p { margin: 0; }
+  .btn { margin-top: 14px; width: 100%; padding: 11px; border: 0; border-radius: 11px; background: var(--blue); color: #fff; font: 600 15px inherit; cursor: pointer; }
+  .hidden { display: none !important; }
+  .ver { text-align: center; margin-top: 16px; color: var(--mut); font-size: .8rem; cursor: pointer; }
+  #msg { margin-top: 12px; }
+  @media (max-width: 560px) { .cards { grid-template-columns: 1fr 1fr; } .cards .stat:last-child { grid-column: span 2; } .hide-s { display: none; } }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a href="https://laihoangtuan.com/" title="Về Home">⌂ Home</a>
+  <a href="../" title="Về trang Apps">Apps</a>
+  <h1>📊 Admin</h1>
+  <button id="btnHelp" type="button" title="Hướng dẫn">?</button>
+  <button id="btnReload" type="button" title="Tải lại trang">↻</button>
+</header>
+<div class="wrap">
+  <p id="msg" class="muted">Đang tải…</p>
+  <div id="main" class="hidden">
+    <div class="cards">
+      <div class="stat"><b id="sUsers">0</b><small>Người dùng</small></div>
+      <div class="stat g"><b id="sVisits">0</b><small>Lượt truy cập (<span class="lblDays">30</span> ngày)</small></div>
+      <div class="stat a"><b id="sVisitors">0</b><small>Máy truy cập (<span class="lblDays">30</span> ngày)</small></div>
+    </div>
+
+    <section>
+      <h2>Trang nào được vào nhiều
+        <select id="selDays"><option value="1">Hôm nay</option><option value="7">7 ngày</option><option value="30" selected>30 ngày</option><option value="90">90 ngày</option><option value="365">1 năm</option></select>
+      </h2>
+      <div class="scroll"><table><thead><tr><th>Trang</th><th class="n">Lượt</th><th class="n">Máy</th></tr></thead><tbody id="tPages"></tbody></table></div>
+      <p class="muted">1 lượt = 1 máy mở 1 trang; cùng máy mở lại trong 30 phút không tính thêm. Cột Máy cộng theo từng ngày.</p>
+    </section>
+
+    <section>
+      <h2>Lượt theo ngày</h2>
+      <div class="scroll"><table><thead><tr><th>Ngày</th><th class="n">Lượt</th><th class="n">Máy</th></tr></thead><tbody id="tDays"></tbody></table></div>
+    </section>
+
+    <section>
+      <h2>Người dùng</h2>
+      <div class="scroll"><table><thead><tr><th>Tên / Email</th><th class="hide-s">Cách đăng nhập</th><th class="hide-s">Ngày đăng ký</th><th>Lần vào gần nhất</th><th class="n">Lượt</th></tr></thead><tbody id="tUsers"></tbody></table></div>
+      <p class="muted">Chạm 1 người để xem họ đã vào trang nào. Admin không xem được dữ liệu trong app của người khác ở đây.</p>
+    </section>
+    <p class="ver" id="ver"></p>
+  </div>
+</div>
+
+<div id="userBox" class="overlay hidden"><div class="card">
+  <h3 id="uName"></h3>
+  <p class="muted" id="uEmail"></p>
+  <div class="scroll"><table><thead><tr><th>Trang</th><th class="n">Lượt</th><th>Gần nhất</th></tr></thead><tbody id="tUserPages"></tbody></table></div>
+  <button class="btn" type="button" data-close>Đóng</button>
+</div></div>
+
+<div id="helpBox" class="overlay hidden"><div class="card">
+  <h3>Hướng dẫn trang Admin</h3>
+  <h4>📈 Số tổng</h4><p>Số người dùng đã đăng ký, số lượt và số máy đã mở trang trong khoảng ngày đang chọn.</p>
+  <h4>🏆 Trang nào được vào nhiều</h4><p>Xếp từ nhiều tới ít. Dòng tô xanh là trang được vào nhiều nhất. Đổi khoảng ngày ở ô bên phải.</p>
+  <h4>👥 Người dùng</h4><p>Email, tên hiển thị, cách đăng nhập (email, Google, Apple), lần vào gần nhất. Chạm 1 người để xem trang họ đã vào. Người <span class="warn">chưa vào lần nào</span> tô đỏ.</p>
+  <h4>🔒 Dữ liệu thu</h4><p>Chỉ ghi trang, thời điểm, mã máy ngẫu nhiên và tài khoản nếu đã đăng nhập. Không ghi IP, không ghi vị trí.</p>
+  <button class="btn" type="button" data-close>Đã hiểu</button>
+</div></div>
+
+<div id="newsBox" class="overlay hidden"><div class="card">
+  <h3>Có gì mới</h3>
+  <ul id="newsList"></ul>
+  <button class="btn" type="button" data-close>Đóng</button>
+</div></div>
+
+<script>
+(function () {
+  "use strict";
+  var VERSION = "1.0.0", UPDATED = "31/12/2026";
+  var NEWS = [["1.0.0", "Trang Admin: số người dùng, lượt truy cập từng trang, theo ngày, danh sách người dùng và trang họ đã vào."]];
+  var PAGES = { cv: "🏠 Trang CV (Home)", apps: "🧩 Trang Apps", "dang-nhap": "🔑 Đăng nhập", "tai-khoan": "⚙️ Cài đặt tài khoản",
+    "theo-doi-luong": "📊 Theo dõi lương", "thu-chi": "👛 Thu Chi Gia Đình", planner: "📅 Planner", "chi-phi-cong-tac": "🧳 Chi phí công tác", "cho-thu": "💰 Các khoản chờ thu" };
+  var PROVIDERS = { email: "Email", google: "Google", apple: "Apple" };
+  var S = window.TKB_SSO;
+  var $ = function (id) { return document.getElementById(id); };
+  var allVisits = [];
+
+  function num(x) { return Number(x || 0).toLocaleString("en-US"); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function pageName(p) { return PAGES[p] || p; }
+  function when(t) {
+    if (!t) return "";
+    var d = new Date(t), p = function (n) { return n < 10 ? "0" + n : n; };
+    return p(d.getDate()) + "/" + p(d.getMonth() + 1) + "/" + d.getFullYear() + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+  function dateVN(iso) { var a = String(iso).split("-"); return a[2] + "/" + a[1] + "/" + a[0]; }
+  function open(id) { $(id).classList.remove("hidden"); }
+  document.querySelectorAll("[data-close]").forEach(function (b) { b.addEventListener("click", function () { b.closest(".overlay").classList.add("hidden"); }); });
+  $("btnReload").addEventListener("click", function () { location.reload(); });
+  $("btnHelp").addEventListener("click", function () { open("helpBox"); });
+  $("ver").textContent = "v" + VERSION + " · cập nhật " + UPDATED;
+  $("ver").addEventListener("click", function () {
+    $("newsList").innerHTML = NEWS.map(function (n) { return "<li><b>" + n[0] + "</b> " + n[1] + "</li>"; }).join("");
+    open("newsBox");
+  });
+
+  function renderVisits(days) {
+    var since = new Date(Date.now() - (days - 1) * 86400000);
+    var p2 = function (n) { return n < 10 ? "0" + n : n; };
+    var sinceIso = since.getFullYear() + "-" + p2(since.getMonth() + 1) + "-" + p2(since.getDate());
+    var rows = allVisits.filter(function (r) { return r.day >= sinceIso; });
+    var byPage = {}, byDay = {}, total = 0;
+    rows.forEach(function (r) {
+      total += Number(r.visits);
+      byPage[r.page] = byPage[r.page] || { visits: 0, visitors: 0 };
+      byPage[r.page].visits += Number(r.visits); byPage[r.page].visitors += Number(r.visitors);
+      byDay[r.day] = byDay[r.day] || { visits: 0, visitors: 0 };
+      byDay[r.day].visits += Number(r.visits); byDay[r.day].visitors += Number(r.visitors);
+    });
+    var pages = Object.keys(byPage).sort(function (a, b) { return byPage[b].visits - byPage[a].visits; });
+    var max = pages.length ? byPage[pages[0]].visits : 1;
+    $("tPages").innerHTML = pages.length ? pages.map(function (p, i) {
+      var v = byPage[p];
+      return "<tr" + (i === 0 ? " class='top'" : "") + "><td>" + esc(pageName(p)) + "<div class='bar'><i style='width:" + Math.round(v.visits / max * 100) + "%'></i></div></td><td class='n'>" + num(v.visits) + "</td><td class='n'>" + num(v.visitors) + "</td></tr>";
+    }).join("") : "<tr><td colspan='3' class='muted'>Chưa có lượt nào.</td></tr>";
+    var dayKeys = Object.keys(byDay).sort().reverse();
+    $("tDays").innerHTML = dayKeys.length ? dayKeys.map(function (d) {
+      return "<tr><td>" + dateVN(d) + "</td><td class='n'>" + num(byDay[d].visits) + "</td><td class='n'>" + num(byDay[d].visitors) + "</td></tr>";
+    }).join("") : "<tr><td colspan='3' class='muted'>Chưa có lượt nào.</td></tr>";
+    $("sVisits").textContent = num(total);
+    $("sVisitors").textContent = "…";
+    S.rpc("admin_visitor_count", { p_days: days }).then(function (n) { $("sVisitors").textContent = num(n); }, function () { $("sVisitors").textContent = "?"; });
+    document.querySelectorAll(".lblDays").forEach(function (el) { el.textContent = days === 1 ? "hôm nay" : days; });
+  }
+
+  function renderUsers(users) {
+    $("sUsers").textContent = num(users.length);
+    $("tUsers").innerHTML = users.map(function (u, i) {
+      var prov = u.provider || "email";
+      return "<tr class='user' data-i='" + i + "'><td><b>" + esc(u.display_name || "(chưa có tên)") + "</b><br><span class='muted'>" + esc(u.email) + "</span></td>" +
+        "<td class='hide-s'><span class='badge " + esc(prov) + "'>" + esc(PROVIDERS[prov] || prov) + "</span></td>" +
+        "<td class='hide-s'>" + when(u.created_at) + "</td>" +
+        "<td" + (u.last_visit ? "" : " class='warn'") + ">" + (u.last_visit ? when(u.last_visit) : "Chưa vào") + "</td>" +
+        "<td class='n'>" + num(u.visits) + "</td></tr>";
+    }).join("");
+    document.querySelectorAll("tr.user").forEach(function (tr) {
+      tr.addEventListener("click", function () {
+        var u = users[Number(tr.dataset.i)];
+        $("uName").textContent = u.display_name || "(chưa có tên)";
+        $("uEmail").textContent = u.email;
+        $("tUserPages").innerHTML = "<tr><td colspan='3' class='muted'>Đang tải…</td></tr>";
+        open("userBox");
+        S.rpc("admin_user_pages", { p_user: u.user_id }).then(function (rows) {
+          $("tUserPages").innerHTML = rows.length ? rows.map(function (r) {
+            return "<tr><td>" + esc(pageName(r.page)) + "</td><td class='n'>" + num(r.visits) + "</td><td>" + when(r.last_visit) + "</td></tr>";
+          }).join("") : "<tr><td colspan='3' class='muted'>Chưa vào trang nào.</td></tr>";
+        }, function () { $("tUserPages").innerHTML = "<tr><td colspan='3' class='warn'>Không tải được.</td></tr>"; });
+      });
+    });
+  }
+
+  if (!S) { $("msg").textContent = "Không tải được phần đăng nhập. Bấm ↻."; return; }
+  if (!S.requireLogin()) return;
+  S.isAdmin().then(function (ok) {
+    if (!ok) { $("msg").textContent = "Trang này chỉ dành cho admin."; return; }
+    return Promise.all([S.rpc("admin_users"), S.rpc("admin_visits", { p_days: 366 })]).then(function (res) {
+      allVisits = res[1] || [];
+      renderUsers(res[0] || []);
+      renderVisits(Number($("selDays").value));
+      $("selDays").addEventListener("change", function () { renderVisits(Number(this.value)); });
+      $("msg").classList.add("hidden");
+      $("main").classList.remove("hidden");
+    });
+  }).catch(function () { $("msg").textContent = "Không tải được số liệu. Bấm ↻ để thử lại."; $("msg").classList.add("warn"); });
+})();
+</script>
+</body>
+</html>
