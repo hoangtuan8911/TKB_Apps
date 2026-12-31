@@ -40,6 +40,8 @@
     text-decoration: none; flex: 0 0 36px;
   }
   .btn-home { background: #334155; }
+  /* Trang chủ: nút ⌂ Home về trang CV, có chữ cho dễ thấy. */
+  #btnHome { width: auto; flex: none; padding: 0 12px; font-size: 0.95rem; background: #3b82f6; }
   .btn-refresh { background: #475569; }
   .wrap {
     min-height: calc(100vh - 52px); min-height: calc(100dvh - 52px);
@@ -74,6 +76,16 @@
   #btnTheoDoiLuong { --app: #1d4ed8; --app2: #4a7bea; }
   #btnPlanner { --app: #6d28d9; --app2: #8f55e6; }
   #btnChiPhi { --app: #15803d; --app2: #3fa363; }
+  #btnThuChi { --app: #c2410c; --app2: #ea7a3b; }
+  /* Máy tính: rộng ra, 3 cột đều. */
+  @media (min-width: 900px) {
+    .inner { max-width: 1040px; }
+    .app-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .app-btn, .app-btn.big { grid-column: auto; min-height: 150px; }
+    .app-btn.big .ic { top: 12px; left: 16px; right: auto; bottom: auto; font-size: 1.8rem; }
+    .app-btn.big b { font-size: 1.02rem; }
+    .backup-row { max-width: 420px; }
+  }
   .backup-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
   .backup-row .btn { flex: 1 1 140px; padding: 14px 16px; font-size: 1rem; background: #fff; color: #334155; border: 2px solid var(--line); }
   .btn { background: #64748b; }
@@ -116,7 +128,7 @@
 </head>
 <body>
   <header class="topbar">
-    <a id="btnHome" class="btn-home" href="./?v=c943116" aria-label="Trang chủ" title="Trang chủ">⌂</a>
+    <a id="btnHome" class="btn-home" href="https://laihoangtuan.com/" aria-label="Home" title="Home">⌂ Home</a>
     <h1>TKB_Apps</h1>
     <button id="btnRefresh" class="btn-refresh" type="button" aria-label="Làm mới" title="Làm mới">↻</button>
   </header>
@@ -140,6 +152,7 @@
       <p class="sub">Chọn một app để mở.</p>
       <div class="app-list" id="appList">
         <a class="app-btn big" id="btnTheoDoiLuong" href="theo-doi-luong/?v=c943116"><span class="ic">📊</span><b>Theo dõi lương</b><small>Lương, thuế, quyết toán</small></a>
+        <a class="app-btn" id="btnThuChi" href="thu-chi/"><span class="ic">👛</span><b>Thu Chi Gia Đình</b><small>Thu chi hằng tháng</small></a>
         <a class="app-btn" id="btnPlanner" href="planner/?v=c943116"><span class="ic">📅</span><b>Planner</b><small>Việc theo ngày, ngày nghỉ</small></a>
         <a class="app-btn" id="btnChiPhi" href="chi-phi-cong-tac/?v=c943116"><span class="ic">🧳</span><b>Chi phí công tác</b><small>Chi phí chuyến đi</small></a>
         <a class="app-btn" id="btnChoThu" href="cho-thu/?v=c943116"><span class="ic">💰</span><b>Các khoản chờ thu</b><small>Theo dõi khoản cần thu</small></a>
@@ -434,7 +447,6 @@
     const showOut = !!auth && auth.enabled() && !locked;
     document.getElementById("logoutRow").classList.toggle("hidden", !showOut);
     document.getElementById("whoLine").textContent = showOut ? "Đang đăng nhập: " + auth.user() : "";
-    document.getElementById("btnHome").style.display = locked ? "none" : "";
   }
   document.getElementById("loginForm").addEventListener("submit", function (e) {
     e.preventDefault();

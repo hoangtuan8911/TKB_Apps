@@ -98,7 +98,7 @@
 </head>
 <body>
   <header class="topbar">
-    <a id="btnHome" class="btn-home" href="../?v=c943116" aria-label="Trang chủ" title="Trang chủ">⌂</a>
+    <a id="btnHome" class="btn-home" href="https://laihoangtuan.com/" aria-label="Home" title="Home">⌂</a>
     <div class="titles">
       <h1>Chi phí công tác</h1>
       <button type="button" class="ver" id="appVer" title="Có gì mới"></button>
@@ -270,6 +270,7 @@
     <div class="card">
       <h2>Có gì mới</h2>
       <ul>
+        <li><b>1.0.1 (31/12/2026):</b> nút ⌂ về trang chủ laihoangtuan.com (trang CV); nút này luôn hiện, kể cả khi chưa đăng nhập.</li>
         <li><b>1.0.0 (31/12/2026):</b> bản đầu trên TKB_Apps, làm lại từ app Chi phí công tác cũ. Lưu trên Supabase, đồng bộ iPhone và máy tính qua tài khoản Thu Chi. Thanh dưới có nút ＋ để thêm khoản; tổng kết ai trả ai nằm trên cùng. Số tiền có dấu phẩy phần nghìn khi gõ. Gõ tên khoản thì hiện gợi ý từ các khoản đã nhập. Đã chép sẵn 2 bảng và 31 khoản của app cũ.</li>
       </ul>
       <div class="row-btns"><button id="btnCloseNews" class="btn btn-primary" type="button">Đóng</button></div>
@@ -308,7 +309,7 @@
         <li><b>📄 Xuất PDF</b> (trong ☰ Khác): bảng đối soát theo ngày, tổng hợp từng người, còn phải thanh toán.</li>
       </ul>
       <h3>Nút trên cùng</h3>
-      <ul><li><b>⌂</b> về menu TKB_Apps, <b>?</b> hướng dẫn này, <b>↻</b> tải bản mới. Chạm dòng phiên bản để xem Có gì mới.</li></ul>
+      <ul><li><b>⌂</b> về trang chủ laihoangtuan.com, <b>?</b> hướng dẫn này, <b>↻</b> tải bản mới. Chạm dòng phiên bản để xem Có gì mới.</li></ul>
       <div class="row-btns"><button id="btnCloseHelp" class="btn btn-primary" type="button">Đóng</button></div>
     </div>
   </div>
@@ -489,7 +490,7 @@ var CT = (function () {
 
 <script>
 (function () {
-  const APP_VERSION = "1.0.0";
+  const APP_VERSION = "1.0.1";
   const STORE_KEY = "tkb_ctac_v1";          // { books, items, pendBooks, pendItems }
   const SESSION_KEY = "tkb_ctac_session";   // phiên Supabase
   const CUR_KEY = "tkb_ctac_cur";           // bảng đang chọn (mỗi máy nhớ riêng)

@@ -54,11 +54,4 @@
     user: function () { var a = account(); return a ? a.user : ""; }
   };
 
-  // Chưa đăng nhập: ẩn nút ⌂ (về trang chủ) ở mọi trang.
-  function hideHome() {
-    var home = document.getElementById("btnHome");
-    if (home && !loggedIn()) home.style.display = "none";
-  }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", hideHome);
-  else hideHome();
 })();

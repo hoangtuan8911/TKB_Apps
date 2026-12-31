@@ -4,7 +4,7 @@ Hub các app dùng trên trình duyệt. Trang chủ là menu, mỗi app một n
 
 ## Đăng nhập (26/12/2026)
 
-Chỉ khóa **trang chủ**: mở trang chủ mà máy chưa đăng nhập thì chỉ thấy ô Tài khoản, Mật khẩu, nút Đăng nhập (menu, Backup, Khôi phục ẩn). Đăng nhập đúng 1 lần thì máy nhớ (`localStorage` khóa `tkb_login_v1`, chỉ lưu tên và mã băm, không lưu mật khẩu), đi được mọi app; trang chủ có nút **Đăng xuất** và dòng "Đang đăng nhập: …". Mở app lẻ bằng link riêng mà chưa đăng nhập thì app vẫn chạy, chỉ ẩn nút ⌂.
+Chỉ khóa **trang chủ**: mở trang chủ mà máy chưa đăng nhập thì chỉ thấy ô Tài khoản, Mật khẩu, nút Đăng nhập (menu, Backup, Khôi phục ẩn). Đăng nhập đúng 1 lần thì máy nhớ (`localStorage` khóa `tkb_login_v1`, chỉ lưu tên và mã băm, không lưu mật khẩu), đi được mọi app; trang chủ có nút **Đăng xuất** và dòng "Đang đăng nhập: …". Mở app lẻ bằng link riêng mà chưa đăng nhập thì app vẫn chạy. Từ 31/12/2026 nút ⌂ luôn hiện và về trang CV https://laihoangtuan.com/ (không còn ẩn khi chưa đăng nhập).
 
 Code ở `auth.js` (gốc repo, mọi trang nạp sau `cache-bust.js`): `window.TKB_AUTH` có `enabled`, `loggedIn`, `login(user, pw)` (PBKDF2-SHA256 bằng Web Crypto), `logout`, `user`; tự ẩn `#btnHome` khi chưa đăng nhập. Tài khoản là chuỗi `ACCOUNT` (`tkb1$tên$số vòng$salt$mã băm`). Để `""` thì không khóa gì. Tạo / đổi mật khẩu: Nick mở `tao-tai-khoan.html` (không có nút trên menu), trang tạo chuỗi ngay trên máy, gửi chuỗi (không gửi mật khẩu) để dán vào `ACCOUNT`. Đổi chuỗi thì mọi máy phải đăng nhập lại.
 
@@ -23,7 +23,7 @@ Code ở `auth.js` (gốc repo, mọi trang nạp sau `cache-bust.js`): `window.
 
 Không cần cài thư viện. Không có bước build.
 
-Mọi trang có thanh trên cùng: nút ngôi nhà **⌂** về menu, tiêu đề trang, và nút **↻** tải lại bản mới từ mạng. Dữ liệu trong trình duyệt vẫn còn. Dòng **Cập nhật lúc** hiện ngày giờ của bản đang mở, dạng `25/12/2026 08:30`.
+Mọi trang có thanh trên cùng: nút ngôi nhà **⌂** về trang CV https://laihoangtuan.com/ (trang chủ ghi "⌂ Home"; trang CV có nút Apps để vào lại menu), tiêu đề trang, và nút **↻** tải lại bản mới từ mạng. Dữ liệu trong trình duyệt vẫn còn. Dòng **Cập nhật lúc** hiện ngày giờ của bản đang mở, dạng `25/12/2026 08:30`.
 
 ## App hiện có
 
@@ -191,6 +191,13 @@ Ghi chi phí chuyến công tác nhiều người, chia tiền, ai trả ai. Là
 - **Code:** hàm thuần ở `<script id="logic">` (đối tượng `CT`: `calc`, `settle`, `groupByDay`, `moveItem`, `suggest`, `validate*`, `merge`...). Test: `node chi-phi-cong-tac/test/logic.test.mjs` (16 test, không cần cài gì).
 - **Dữ liệu cũ:** 31/12/2026 đã chép 2 bảng ("Công tác Nick & Robert" 31 khoản, tổng 1,744,000; "Công tác Hà Nội" chưa có khoản) vào tài khoản của Nick; tên người chi viết thường đã sửa đúng tên.
 
+## Thu Chi Gia Đình (thu-chi-src → thu-chi)
+
+- Chuyển từ repo riêng `ThuChiGiaDinh` vào đây ngày 31/12/2026 (Nick chọn). Địa chỉ mới: https://app.laihoangtuan.com/thu-chi/ . Repo cũ giữ để tham khảo; trang cũ chỉ đổi sang tự chuyển sau khi Nick thử bản mới thấy đủ dữ liệu.
+- Sửa code ở `thu-chi-src/` (đọc `thu-chi-src/README.md`: định dạng tiền kiểu Việt 168.000, đánh số phiên bản ở `src/releases.ts` + `package.json`). Đẩy lên main → workflow `.github/workflows/build-thu-chi.yml` chạy `npm test`, `npm run build`, chép `dist/` vào `thu-chi/` và tự commit. Không sửa tay `thu-chi/`.
+- Dữ liệu: lưu trên máy (localStorage theo địa chỉ) và đồng bộ bảng Supabase `books` khi đăng nhập Mây. Đổi địa chỉ nên máy nào cũng phải đăng nhập Mây lại để tải sổ về.
+- Thu Chi có Sao lưu/Khôi phục riêng, không nằm trong Backup của trang chủ.
+
 ## Cấu trúc file
 
 ```
@@ -198,7 +205,7 @@ TKB_Apps/
 ├── index.html              ← menu chính. Sửa nút app ở đây.
 ├── README.md               ← file này
 ├── cache-bust.js           ← Làm mới + lấy HTML mới từ mạng
-├── auth.js                 ← đăng nhập trang chủ (chuỗi ACCOUNT), ẩn nút ⌂ khi chưa đăng nhập
+├── auth.js                 ← đăng nhập trang chủ (chuỗi ACCOUNT)
 ├── tao-tai-khoan.html      ← trang tạo chuỗi tài khoản (không có trên menu)
 ├── build-info.json         ← SHA và giờ cập nhật, workflow ghi sau mỗi push main
 ├── cho-thu/
@@ -211,6 +218,8 @@ TKB_Apps/
 ├── chi-phi-cong-tac/
 │   ├── index.html          ← app Chi phí công tác (HTML + CSS + JS, đồng bộ Supabase)
 │   └── test/logic.test.mjs ← test hàm thuần (node)
+├── thu-chi-src/            ← code Thu Chi Gia Đình (React/Vite/TS), chuyển từ repo ThuChiGiaDinh 31/12/2026
+├── thu-chi/                ← bản build của thu-chi-src (workflow build-thu-chi tự ghi, KHÔNG sửa tay)
 ├── theo-doi-luong/
 │   ├── index.html          ← app Theo dõi lương (HTML + CSS + JS)
 │   ├── logo.png            ← logo TaKebong 192×192

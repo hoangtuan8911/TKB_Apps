@@ -1,0 +1,52 @@
+name: Build Thu Chi
+
+# Code Thu Chi (React/Vite) nằm ở thu-chi-src/. Mỗi lần sửa thu-chi-src rồi đẩy lên main,
+# workflow chạy test, build, chép kết quả vào thu-chi/ (trang app.laihoangtuan.com/thu-chi/)
+# và tự commit. Các app khác không đi qua bước build này.
+on:
+  push:
+    branches: [main]
+    paths: ["thu-chi-src/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-thu-chi
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: thu-chi-src/package-lock.json
+      - name: Test + build
+        working-directory: thu-chi-src
+        env:
+          # Địa chỉ Supabase và khóa publishable là thông tin công khai (Planner cũng ghi trong code).
+          VITE_SUPABASE_URL: https://inggulkounwcukvjorho.supabase.co
+          VITE_SUPABASE_ANON_KEY: sb_publishable_mO7RqSGFy-reqqxpT9b2Pg_et44782l
+        run: |
+          npm ci
+          npm test
+          npm run build
+      - name: Chép vào thu-chi/ và commit
+        run: |
+          rm -rf thu-chi
+          cp -r thu-chi-src/dist thu-chi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add thu-chi
+          if git diff --cached --quiet; then echo "Không có thay đổi."; exit 0; fi
+          git commit -m "chore: build Thu Chi [skip ci]"
+          for i in 1 2 3 4; do
+            git pull --rebase origin main && git push && exit 0
+            sleep $((i * 5))
+          done
+          exit 1
