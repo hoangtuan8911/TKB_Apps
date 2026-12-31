@@ -40,6 +40,7 @@
     text-decoration: none; flex: 0 0 36px;
   }
   .btn-home { background: #5b21b6; }
+  .btn-apps { width: auto; flex: none; padding: 0 10px; font-size: 0.85rem; }
   .btn-help { background: #0f766e; font-size: 1rem; }
   .btn-refresh { background: #b45309; }
   .wrap { max-width: 720px; margin: 0 auto; padding: 12px 12px calc(96px + env(safe-area-inset-bottom)); }
@@ -195,6 +196,7 @@
 <body>
   <header class="topbar">
     <a id="btnHome" class="btn-home" href="https://laihoangtuan.com/" aria-label="Home" title="Home">⌂</a>
+    <a id="btnApps" class="btn-home btn-apps" href="../" aria-label="TKB Apps" title="TKB Apps">Apps</a>
     <div class="titles">
       <h1>Planner</h1>
       <button type="button" class="ver" id="appVer" title="Có gì mới"></button>
@@ -367,6 +369,7 @@
     <div class="card">
       <h2>Có gì mới</h2>
       <ul>
+        <li><b>1.4.9 (31/12/2026):</b> thêm nút <b>Apps</b> cạnh nút ⌂: Apps về trang chọn app TKB Apps, ⌂ về trang CV laihoangtuan.com.</li>
         <li><b>1.4.8 (31/12/2026):</b> nút ⌂ về trang chủ laihoangtuan.com (trang CV); nút này luôn hiện, kể cả khi chưa đăng nhập.</li>
         <li><b>1.4.7 (31/12/2026):</b> chạm nhãn ngày nghỉ hoặc sự kiện của anh ở khung ngày dưới lịch (xem tuần hoặc tháng) để mở khung sửa; khung sửa có thêm nút Xoá.</li>
         <li><b>1.4.6 (31/12/2026):</b> sửa được ngày nghỉ đã nhập (tên, từ/đến ngày, biểu tượng): ☰ Khác → Các sự kiện → chạm vào ngày nghỉ. Sửa khoảng ngày cũng tự bỏ ngày trùng như khi thêm.</li>
@@ -797,7 +800,7 @@ var PL = (function () {
 
 <script>
 (function () {
-  const APP_VERSION = "1.4.8";
+  const APP_VERSION = "1.4.9";
   const STORE_KEY = "tkb_planner_v1";        // { tasks, pending }
   const SESSION_KEY = "tkb_planner_session"; // phiên Supabase
   // Project Supabase chung với Thu Chi. Khoá publishable được phép công khai; quyền do RLS (mỗi tài khoản chỉ thấy việc của mình).

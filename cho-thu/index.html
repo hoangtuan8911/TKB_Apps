@@ -44,6 +44,7 @@
     text-decoration: none; flex: 0 0 36px;
   }
   .btn-home { background: #0f766e; }
+  .btn-apps { width: auto; flex: none; padding: 0 10px; font-size: 0.85rem; }
   .btn-refresh { background: #b45309; }
   .wrap { max-width: 720px; margin: 0 auto; padding: 14px 12px 40px; }
   .totals { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
@@ -145,6 +146,7 @@
 <body>
   <header class="topbar">
     <a id="btnHome" class="btn-home" href="https://laihoangtuan.com/" aria-label="Home" title="Home">⌂</a>
+    <a id="btnApps" class="btn-home btn-apps" href="../" aria-label="TKB Apps" title="TKB Apps">Apps</a>
     <div class="titles">
       <h1>Các khoản chờ thu</h1>
       <button type="button" class="ver" id="appVer" title="Có gì mới"></button>
@@ -288,6 +290,7 @@
     <div class="card">
       <h2>Có gì mới</h2>
       <ul>
+        <li><b>1.2.6:</b> thêm nút <b>Apps</b> cạnh nút ⌂: Apps về trang chọn app TKB Apps, ⌂ về trang CV laihoangtuan.com.</li>
         <li><b>1.2.5:</b> nút ⌂ về trang chủ laihoangtuan.com (trang CV); nút này luôn hiện, kể cả khi chưa đăng nhập.</li>
         <li><b>1.2.4:</b> hiện số phiên bản và mục Có gì mới (chạm dòng phiên bản dưới tên app).</li>
         <li><b>1.2.3:</b> bỏ phím Ctrl+Alt+T xem mã nguồn.</li>
@@ -316,7 +319,7 @@
 (function () {
   const STORE_KEY = "tkb_cho_thu_v1";
   const APP_ID = "cho-thu";
-  const APP_VERSION = "1.2.5";
+  const APP_VERSION = "1.2.6";
 
   let items = [];
   // Mặc định chỉ hiện khoản đang chờ và quá hạn; khoản đã thu ẩn.

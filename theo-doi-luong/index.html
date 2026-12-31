@@ -63,6 +63,7 @@
   .app-menu .btn-backup { --dot: #0f766e; }
   .app-menu .btn-restore { --dot: #b45309; }
   .btn-home { background: #0f766e; }
+  .btn-apps { width: auto; flex: none; padding: 0 10px; font-size: 0.85rem; }
   .btn-refresh { background: #b45309; }
   .wrap { max-width: 1200px; margin: 0 auto; padding: 12px 10px 40px; }
   .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; align-items: center; }
@@ -295,6 +296,7 @@
 <body>
   <header class="topbar">
     <a id="btnHome" class="btn-home" href="https://laihoangtuan.com/" aria-label="Home" title="Home">⌂</a>
+    <a id="btnApps" class="btn-home btn-apps" href="../" aria-label="TKB Apps" title="TKB Apps">Apps</a>
     <img class="logo" src="logo.png" alt="TaKebong">
     <div class="titles">
       <h1>Theo dõi lương</h1>
@@ -451,6 +453,7 @@
     <div class="card guide-card">
       <h2>Có gì mới</h2>
       <ul>
+        <li><b>1.13.2:</b> Thêm nút <b>Apps</b> cạnh nút ⌂: Apps về trang chọn app TKB Apps, ⌂ về trang CV laihoangtuan.com.</li>
         <li><b>1.13.1:</b> Nút ⌂ về trang chủ laihoangtuan.com (trang CV); nút này luôn hiện, kể cả khi chưa đăng nhập.</li>
         <li><b>1.13.0:</b> Nhập từ PDF: khoản trên phiếu chưa khớp dòng nào thì có ô chọn dòng để điền, chỉ liệt kê dòng cùng nhóm với mục trên phiếu (I–IV); app nhớ lựa chọn cho các phiếu sau và vẫn đổi được.</li>
         <li><b>1.12.3:</b> Nhập từ PDF: dòng "Service allowance" trên phiếu tự vào Phụ cấp công việc (cộng với Job allowance nếu có cả hai).</li>
@@ -488,7 +491,7 @@
 <script>
 (function () {
   const APP_ID = "theo-doi-luong";
-  const APP_VERSION = "1.13.1"; // sửa nhỏ tăng số cuối, sửa lớn tăng số giữa
+  const APP_VERSION = "1.13.2"; // sửa nhỏ tăng số cuối, sửa lớn tăng số giữa
   const STORE_KEY = "tkb_theo_doi_luong_v1";
   const START_YEAR = 2026;
   const DEFAULT_USD_RATE = 26000;

@@ -11,6 +11,13 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.3.1",
+    date: "2026-12-31",
+    items: [
+      "Thêm nút Apps cạnh nút ⌂: Apps về trang chọn app TKB Apps, ⌂ về trang CV laihoangtuan.com.",
+    ],
+  },
+  {
     version: "1.3.0",
     date: "2026-12-31",
     items: [
