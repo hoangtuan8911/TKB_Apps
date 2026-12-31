@@ -1,6 +1,6 @@
 # TKB_Apps
 
-Hub các app dùng trên trình duyệt. Trang chủ là menu, mỗi app một nút. Hiện có bốn app: **Các khoản chờ thu**, **Lưu mật khẩu**, **Theo dõi lương** và **Planner**. App **Bảng lương** đã xoá ngày 26/12/2026 theo lời Nick (Theo dõi lương thay thế). Dữ liệu nằm trên máy. Menu và từng app đều có **Backup** và **Khôi phục** bằng file JSON.
+Hub các app dùng trên trình duyệt. Trang chủ là menu, mỗi app một nút. Hiện có năm app: **Các khoản chờ thu**, **Lưu mật khẩu**, **Theo dõi lương**, **Planner** và **Chi phí công tác**. App **Bảng lương** đã xoá ngày 26/12/2026 theo lời Nick (Theo dõi lương thay thế). Dữ liệu nằm trên máy. Menu và từng app đều có **Backup** và **Khôi phục** bằng file JSON.
 
 ## Đăng nhập (26/12/2026)
 
@@ -19,6 +19,7 @@ Code ở `auth.js` (gốc repo, mọi trang nạp sau `cache-bust.js`): `window.
   - App lưu mật khẩu: https://hoangtuan8911.github.io/TKB_Apps/luu-mat-khau/
   - App theo dõi lương: https://hoangtuan8911.github.io/TKB_Apps/theo-doi-luong/
   - App Planner: https://hoangtuan8911.github.io/TKB_Apps/planner/
+  - App Chi phí công tác: https://hoangtuan8911.github.io/TKB_Apps/chi-phi-cong-tac/
 
 Không cần cài thư viện. Không có bước build.
 
@@ -177,6 +178,19 @@ Việc cần làm theo ngày, xem theo tuần (Thứ 2 → CN), dùng chung trê
 - **Chạm nhãn (1.4.7):** nhãn ngày nghỉ/sự kiện của Nick ở khung ngày (xem tuần và tháng) có `data-tagoff` / `data-tagev`, chạm → mở khung sửa (`editFromTag`, lưu/huỷ thì đóng khung). Khung sửa có nút Xoá `#btnSpDelete`. Nhãn lễ có sẵn không chạm được.
 - **Ngoài phạm vi (tới 1.1.0):** nhắc giờ, thói quen, mục tiêu, việc lặp lại, thống kê, kéo thả, nhãn, xuất file, Backup hub (dữ liệu nằm trên Supabase nên Planner không có trong `APPS`).
 
+### Chi phí công tác (`chi-phi-cong-tac/index.html`) — 1.0.0, 31/12/2026
+
+Ghi chi phí chuyến công tác nhiều người, chia tiền, ai trả ai. Làm lại từ trang "Chi phí công tác" cũ trên Claude (trang cũ giữ nguyên làm bản lưu). Nick chọn bố cục 2 (tổng kết trên cùng, thanh dưới có nút ＋), màu xanh lá `#15803d`, không logo, chỉ nhập số đầy đủ (không gõ tắt 60/60k), có gợi ý tên khoản.
+
+- **Đăng nhập, đồng bộ:** như Planner (tài khoản Thu Chi, fetch thẳng API Supabase, không thư viện). Phiên ở `localStorage` khóa `tkb_ctac_session`; dữ liệu máy ở `tkb_ctac_v1` (`{ books, items, pendBooks, pendItems }`); bảng đang chọn ở `tkb_ctac_cur` (mỗi máy nhớ riêng). Đồng bộ khi mở app, quay lại tab, có mạng lại, 0,6 giây sau mỗi lần sửa; gửi bảng trước rồi mới gửi khoản.
+- **Dữ liệu:** Supabase `tkb_app_data`, bảng `public.trip_books` (`id`, `user_id` mặc định `auth.uid()`, `name`, `people` jsonb `[{name,color}]` 1–20 người, `default_payer`, `deleted`, `created_at`, `updated_at`) và `public.trip_items` (`id`, `user_id`, `book_id`, `kind` expense|transfer, `date`, `title`, `amount` numeric(15,2) > 0, `payer`, `split` jsonb mảng tên, `from_person`, `to_person`, `ord`, `deleted`, `created_at`, `updated_at`). RLS và quyền như `planner_tasks` (select/insert/update của mình, không delete, xoá mềm). Không có trong `APPS` của Backup hub.
+- **Màn hình:** chọn bảng + ＋ Bảng → khung xanh tổng kết (tổng chi, số ngày, số khoản, mỗi người đã chi và Trả/Nhận, dòng đỏ "A trả B") → danh sách theo ngày (mới nhất trên), chạm khoản để sửa/xoá, ▲▼ đổi thứ tự trong ngày. Thanh dưới: 📋 Khoản chi (lên đầu trang), ⚖️ Tổng kết (bảng phải chịu / đã chi / chênh lệch, đã chuyển khoản, còn phải thanh toán), ＋ Thêm khoản, 💸 Chuyển tiền (ẩn khi bảng 1 người), ☰ Khác (đổi tên bảng, thêm người, màu từng người, xuất PDF, Có gì mới, xoá bảng, đăng xuất).
+- **Ô số tiền:** `CT.formatInput` chèn phẩy phần nghìn khi gõ, giữ 1 dấu chấm, tối đa 2 số lẻ; `CT.caretPos` giữ con trỏ. Hiển thị `CT.money` làm tròn tới đồng.
+- **Gợi ý tên khoản:** `CT.suggest` lấy tên các khoản đã nhập (mọi bảng), khớp đầu từ không phân biệt dấu, hay dùng trước, tối đa 6.
+- **PDF:** vẽ từng trang A4 bằng canvas rồi ghép file PDF trong trình duyệt (cách của trang cũ, không reportlab vì là app web), tải bằng `<a download>`.
+- **Code:** hàm thuần ở `<script id="logic">` (đối tượng `CT`: `calc`, `settle`, `groupByDay`, `moveItem`, `suggest`, `validate*`, `merge`...). Test: `node chi-phi-cong-tac/test/logic.test.mjs` (16 test, không cần cài gì).
+- **Dữ liệu cũ:** 31/12/2026 đã chép 2 bảng ("Công tác Nick & Robert" 31 khoản, tổng 1,744,000; "Công tác Hà Nội" chưa có khoản) vào tài khoản của Nick; tên người chi viết thường đã sửa đúng tên.
+
 ## Cấu trúc file
 
 ```
@@ -193,6 +207,9 @@ TKB_Apps/
 │   └── index.html          ← toàn bộ app Lưu mật khẩu (HTML + CSS + JS)
 ├── planner/
 │   ├── index.html          ← app Planner (HTML + CSS + JS, đồng bộ Supabase)
+│   └── test/logic.test.mjs ← test hàm thuần (node)
+├── chi-phi-cong-tac/
+│   ├── index.html          ← app Chi phí công tác (HTML + CSS + JS, đồng bộ Supabase)
 │   └── test/logic.test.mjs ← test hàm thuần (node)
 ├── theo-doi-luong/
 │   ├── index.html          ← app Theo dõi lương (HTML + CSS + JS)
