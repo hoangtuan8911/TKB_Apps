@@ -154,7 +154,7 @@ Không có phím xem mã nguồn (bỏ ở 1.12.2 theo quy tắc mới của anh
 
 > Bàn giao cho Cursor: thư mục `theo-doi-luong/` do Claude viết. Trong `index.html`, `emptyBangLuong(appId)` và `validBangLuong(data, appId)` (giữ tên cũ) dựng / kiểm tra dữ liệu Theo dõi lương, `appId` bắt buộc. Thư mục `bang-luong/` đã xoá 26/12/2026 theo lời Nick; lấy lại từ lịch sử git nếu cần.
 
-### Planner (`planner/index.html`) — 1.4.0, 31/12/2026
+### Planner (`planner/index.html`) — 1.4.1, 31/12/2026
 
 Việc cần làm theo ngày, xem theo tuần (Thứ 2 → CN), dùng chung trên iPhone và máy tính. Nick chọn mẫu B: máy tính và iPhone cùng là danh sách dọc theo ngày (rộng tối đa 720px). Thanh trên màu tím `#6d28d9`, có nút **?** (Hướng dẫn), **↻**, **⌂**, dòng phiên bản bấm ra **Có gì mới**. Không logo (Nick để sau).
 
@@ -169,6 +169,7 @@ Việc cần làm theo ngày, xem theo tuần (Thứ 2 → CN), dùng chung trê
 - **Nhớ chế độ xem (1.3.2):** chế độ Tuần/Tháng lưu ở `localStorage` khóa `tkb_planner_view` ("week" | "month"), mỗi máy nhớ riêng (Nick chọn); mở app vẫn về hôm nay.
 - **Bố cục 1.4.0 (Nick chọn trộn mẫu A + B):** thanh trên chỉ còn ⌂, tên + dòng phiên bản (`v1.4.0 · ngày giờ cập nhật`, chạm mở Có gì mới), ?, ↻. Hàng ◀ nhãn ▶ Hôm nay; khung tiến độ chứa ô thêm nhanh. Thanh dưới cố định (`.tabbar`, trong `#mainView`): Tuần, Tháng, ＋ Thêm việc, Ngày nghỉ, Khác (`#moreOverlay`: bật/tắt ngày âm `#btnLunar`, Sự kiện, Có gì mới, tài khoản + Đăng xuất). `#buildInfo` vẫn giữ (workflow ghi giờ vào đó) nhưng ẩn bằng CSS. Ô tháng cao cố định 56px: số ngày, hàng icon (lễ + sự kiện), số việc góc trái dưới, ngày âm góc phải dưới.
 - **Sự kiện (1.4.0):** bảng Supabase `public.planner_events` (`id`, `user_id`, `name`, `kind` birthday|anniv|other, `cal` solar|lunar, `month`, `day`, `year` null được, `yearly`, `note`, `deleted`, `created_at`, `updated_at`; RLS và quyền như `planner_tasks`; ràng buộc: 1 lần phải có năm, âm tối đa ngày 30). `PL.validateEvent`, `PL.eventsOn` (âm bỏ tháng nhuận, ngày 30 thiếu thì hiện 29; dương 29/2 năm thường hiện 28/2; năm gốc → "N tuổi"/"N năm", trước năm gốc không hiện). Đồng bộ trong `sync()` (bảng thứ 3), `localStorage` thêm `events`, `pendingEvents`.
+- **Ngày đặc biệt (1.4.1, Nick chọn cách 2):** nút thanh dưới `#btnDaysOff` = "🎉 Ngày đặc biệt", mở `#offOverlay`: 1 danh sách chung ngày nghỉ + sự kiện (sắp tới trước theo `PL.nextEventDate`, đã qua xếp sau) và 1 form `#offForm` có ô Loại (`#fldSpKind`: off / birthday / anniv / other); chọn Ngày nghỉ hiện `#offFields`, loại khác hiện `#evFields`. Ngày mặc định = ngày đang chọn ở lịch tháng (xem tuần: hôm nay nếu trong tuần, không thì Thứ 2). Đổi Từ ngày thì Đến ngày theo (trừ khi Đến ngày đã chỉnh riêng và vẫn sau Từ ngày). Bỏ mục Sự kiện trong ☰ Khác.
 - **Ngoài phạm vi (tới 1.1.0):** nhắc giờ, thói quen, mục tiêu, việc lặp lại, thống kê, kéo thả, nhãn, xuất file, Backup hub (dữ liệu nằm trên Supabase nên Planner không có trong `APPS`).
 
 ## Cấu trúc file

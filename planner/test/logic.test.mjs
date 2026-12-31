@@ -294,5 +294,15 @@ test("T26 eventsOn lịch âm", () => {
   assert.deepEqual(on("2027-03-06"), []);                     // 29/1: tháng có ngày 30 nên không hiện
 });
 
+test("T27 nextEventDate", () => {
+  const vy = { id: "a", name: "Vy", kind: "birthday", cal: "solar", month: 1, day: 1, year: 2018, yearly: true, deleted: false };
+  assert.equal(PL.nextEventDate(vy, "2026-12-31"), "2027-01-01");
+  assert.equal(PL.nextEventDate(vy, "2027-01-01"), "2027-01-01");             // hôm nay là ngày đó
+  const gio = { id: "g", name: "Giỗ", kind: "other", cal: "lunar", month: 3, day: 10, year: null, yearly: true, deleted: false };
+  assert.equal(PL.nextEventDate(gio, "2026-12-31"), "2027-04-16");
+  const once = { id: "o", name: "Họp lớp", kind: "other", cal: "solar", month: 3, day: 5, year: 2026, yearly: false, deleted: false };
+  assert.equal(PL.nextEventDate(once, "2026-12-31"), null);                    // 1 lần, đã qua
+});
+
 console.log(`\n${pass} đạt, ${fail} lỗi`);
 if (fail) process.exit(1);
