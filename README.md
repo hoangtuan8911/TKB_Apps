@@ -22,7 +22,7 @@ Code ở `auth.js` (gốc repo, mọi trang nạp sau `cache-bust.js`): `window.
 
 Không cần cài thư viện. Không có bước build.
 
-Mọi trang có thanh trên cùng: nút ngôi nhà **⌂** về trang CV https://laihoangtuan.com/ (trang chủ ghi "⌂ Home"; trang CV có nút Apps để vào lại menu), tiêu đề trang, và nút **↻** tải lại bản mới từ mạng. Dữ liệu trong trình duyệt vẫn còn. Dòng **Cập nhật lúc** hiện ngày giờ của bản đang mở, dạng `25/12/2026 08:30`.
+Mọi app có 2 nút điều hướng ở đầu thanh trên, cùng thứ tự: **⌂** về trang CV https://laihoangtuan.com/ rồi **Apps** về trang chọn app (`../`). Trang chọn app ghi "⌂ Home"; trang CV có nút Apps xổ danh sách app. Sau đó là tiêu đề trang, và nút **↻** tải lại bản mới từ mạng. Dữ liệu trong trình duyệt vẫn còn. Dòng **Cập nhật lúc** hiện ngày giờ của bản đang mở, dạng `25/12/2026 08:30`.
 
 ## App hiện có
 
