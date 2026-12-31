@@ -154,7 +154,7 @@ Không có phím xem mã nguồn (bỏ ở 1.12.2 theo quy tắc mới của anh
 
 > Bàn giao cho Cursor: thư mục `theo-doi-luong/` do Claude viết. Trong `index.html`, `emptyBangLuong(appId)` và `validBangLuong(data, appId)` (giữ tên cũ) dựng / kiểm tra dữ liệu Theo dõi lương, `appId` bắt buộc. Thư mục `bang-luong/` đã xoá 26/12/2026 theo lời Nick; lấy lại từ lịch sử git nếu cần.
 
-### Planner (`planner/index.html`) — 1.4.3, 31/12/2026
+### Planner (`planner/index.html`) — 1.4.4, 31/12/2026
 
 Việc cần làm theo ngày, xem theo tuần (Thứ 2 → CN), dùng chung trên iPhone và máy tính. Nick chọn mẫu B: máy tính và iPhone cùng là danh sách dọc theo ngày (rộng tối đa 720px). Thanh trên màu tím `#6d28d9`, có nút **?** (Hướng dẫn), **↻**, **⌂**, dòng phiên bản bấm ra **Có gì mới**. Không logo (Nick để sau).
 

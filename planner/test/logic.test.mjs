@@ -172,7 +172,9 @@ test("T15 dương → âm", () => {
 });
 test("T16 holidaysOn", () => {
   const H = (iso) => plain(PL.holidaysOn(iso));
-  assert.deepEqual(H("2027-02-05"), [{ icon: "🎆", name: "Giao thừa", off: false }]); // tháng Chạp 2026 thiếu → 29 Tết
+  assert.deepEqual(H("2027-02-05"), [{ icon: "🎆", name: "Giao thừa Âm lịch", off: false }]); // tháng Chạp 2026 thiếu → 29 Tết (1.4.4: đổi tên)
+  assert.deepEqual(H("2026-12-31"), [{ icon: "🥂", name: "Giao thừa Dương lịch", off: false }]); // 1.4.4
+  assert.deepEqual(H("2027-12-31"), [{ icon: "🥂", name: "Giao thừa Dương lịch", off: false }]);
   assert.deepEqual(H("2027-02-06"), [{ icon: "🧧", name: "Mùng 1 Tết", off: true }]);
   assert.equal(H("2026-09-02")[0].off, true);
   assert.equal(H("2027-02-14")[0].name, "Valentine"); assert.equal(H("2027-02-14")[0].off, false);

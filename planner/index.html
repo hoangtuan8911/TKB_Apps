@@ -365,6 +365,7 @@
     <div class="card">
       <h2>Có gì mới</h2>
       <ul>
+        <li><b>1.4.4 (31/12/2026):</b> thêm Giao thừa Dương lịch 🥂 (31/12); Giao thừa âm lịch đổi tên thành "Giao thừa Âm lịch" cho dễ phân biệt.</li>
         <li><b>1.4.3 (31/12/2026):</b> ô lịch có icon cho ngày nghỉ anh thêm (trước bị thiếu); thêm ô Biểu tượng để chọn icon cho ngày nghỉ và sự kiện (40 icon, 4 nhóm), mặc định theo loại; đồng bộ 2 máy.</li>
         <li><b>1.4.2 (31/12/2026):</b> khung thêm Ngày đặc biệt bỏ danh sách cho gọn; xem, sửa, xoá ở ☰ Khác → Các sự kiện (12 tháng tới, lọc Ngày nghỉ gồm cả ngày lễ Việt Nam, hoặc Sự kiện). Bấm đúp không còn phóng to app.</li>
         <li><b>1.4.1 (31/12/2026):</b> gộp Ngày nghỉ và Sự kiện vào 1 nút "🎉 Ngày đặc biệt" ở thanh dưới: 1 danh sách chung (sắp tới lên trước), 1 khung thêm có chọn loại. Ngày nghỉ, sự kiện mới lấy sẵn ngày đang chọn trên lịch; đổi Từ ngày thì Đến ngày đổi theo.</li>
@@ -623,7 +624,7 @@ var PL = (function () {
     "01-01": ["🎆", "Tết Dương lịch", true], "02-14": ["💝", "Valentine", false], "03-08": ["🌸", "Quốc tế Phụ nữ", false],
     "04-30": ["🇻🇳", "Giải phóng miền Nam", true], "05-01": ["🛠️", "Quốc tế Lao động", true], "06-01": ["🎈", "Quốc tế Thiếu nhi", false],
     "09-02": ["🇻🇳", "Quốc khánh", true], "10-20": ["💐", "Phụ nữ Việt Nam", false], "11-20": ["📚", "Nhà giáo Việt Nam", false],
-    "12-24": ["🎄", "Đêm Giáng sinh", false], "12-25": ["🎄", "Giáng sinh", false]
+    "12-24": ["🎄", "Đêm Giáng sinh", false], "12-25": ["🎄", "Giáng sinh", false], "12-31": ["🥂", "Giao thừa Dương lịch", false]
   };
   var LUNAR_HOL = {
     "12-23": ["🐟", "Ông Công Ông Táo", false], "1-1": ["🧧", "Mùng 1 Tết", true], "1-2": ["🧧", "Mùng 2 Tết", true],
@@ -637,7 +638,7 @@ var PL = (function () {
       var h = LUNAR_HOL[l.m + "-" + l.d];
       if (h) out.push({ icon: h[0], name: h[1], off: h[2] });
       // Giao thừa = ngày cuối tháng Chạp (hôm sau là mùng 1 Tết).
-      if (l.m === 12) { var n = solarToLunar(addDays(iso, 1)); if (n.d === 1 && n.m === 1 && !n.leap) out.push({ icon: "🎆", name: "Giao thừa", off: false }); }
+      if (l.m === 12) { var n = solarToLunar(addDays(iso, 1)); if (n.d === 1 && n.m === 1 && !n.leap) out.push({ icon: "🎆", name: "Giao thừa Âm lịch", off: false }); }
     }
     return out;
   }
@@ -789,7 +790,7 @@ var PL = (function () {
 
 <script>
 (function () {
-  const APP_VERSION = "1.4.3";
+  const APP_VERSION = "1.4.4";
   const STORE_KEY = "tkb_planner_v1";        // { tasks, pending }
   const SESSION_KEY = "tkb_planner_session"; // phiên Supabase
   // Project Supabase chung với Thu Chi. Khoá publishable được phép công khai; quyền do RLS (mỗi tài khoản chỉ thấy việc của mình).
