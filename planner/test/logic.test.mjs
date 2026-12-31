@@ -172,9 +172,9 @@ test("T15 dương → âm", () => {
 });
 test("T16 holidaysOn", () => {
   const H = (iso) => plain(PL.holidaysOn(iso));
-  assert.deepEqual(H("2027-02-05"), [{ icon: "🎆", name: "Giao thừa Âm lịch", off: false }]); // tháng Chạp 2026 thiếu → 29 Tết (1.4.4: đổi tên)
-  assert.deepEqual(H("2026-12-31"), [{ icon: "🥂", name: "Giao thừa Dương lịch", off: false }]); // 1.4.4
-  assert.deepEqual(H("2027-12-31"), [{ icon: "🥂", name: "Giao thừa Dương lịch", off: false }]);
+  assert.deepEqual(H("2027-02-05"), [{ icon: "🎆", name: "Đêm giao thừa", off: true }]); // tháng Chạp 2026 thiếu → 29 Tết (1.4.4 đổi tên, 1.4.5 anh chốt là ngày nghỉ)
+  assert.deepEqual(H("2026-12-31"), [{ icon: "🥂", name: "Đêm giao thừa", off: false }]); // 1.4.4
+  assert.deepEqual(H("2027-12-31"), [{ icon: "🥂", name: "Đêm giao thừa", off: false }]);
   assert.deepEqual(H("2027-02-06"), [{ icon: "🧧", name: "Mùng 1 Tết", off: true }]);
   assert.equal(H("2026-09-02")[0].off, true);
   assert.equal(H("2027-02-14")[0].name, "Valentine"); assert.equal(H("2027-02-14")[0].off, false);
@@ -211,10 +211,10 @@ test("T21 daysOffOn", () => {
 });
 
 test("T22 splitDayOff", () => {
-  // Tết 2027: mùng 1–3 = 06 (T7), 07 (CN), 08/02, nghỉ bù 09, 10 → bỏ hết, còn 04–05.
+  // Tết 2027: giao thừa 05, mùng 1–3 = 06 (T7), 07 (CN), 08/02, nghỉ bù 09, 10 → bỏ hết, còn 04 và 11–12 (1.4.5: giao thừa là ngày nghỉ).
   let r = PL.splitDayOff([], "2027-02-04", "2027-02-12");
-  assert.deepEqual(plain(r.segments), [["2027-02-04", "2027-02-05"], ["2027-02-11", "2027-02-12"]]);
-  assert.deepEqual(plain(r.skipped), ["2027-02-06", "2027-02-07", "2027-02-08", "2027-02-09", "2027-02-10"]);
+  assert.deepEqual(plain(r.segments), [["2027-02-04", "2027-02-04"], ["2027-02-11", "2027-02-12"]]);
+  assert.deepEqual(plain(r.skipped), ["2027-02-05", "2027-02-06", "2027-02-07", "2027-02-08", "2027-02-09", "2027-02-10"]);
   // Trùng ngày nghỉ đã nhập; ngày đã xoá thì không tính.
   const offs = [{ id: "a", start_date: "2027-03-03", end_date: "2027-03-03", deleted: false },
     { id: "b", start_date: "2027-03-01", end_date: "2027-03-01", deleted: true }];
@@ -343,6 +343,25 @@ test("T29 biểu tượng", () => {
   const r = PL.listSpecial([{ id: "o", name: "Tết cty", start_date: "2027-02-04", end_date: "2027-02-05", icon: "🧧", deleted: false },
     { id: "p", name: "Nghỉ", start_date: "2027-03-01", end_date: "2027-03-01", deleted: false }], [], "2026-12-31", 365);
   assert.equal(r.off.find((x) => x.id === "o").icon, "🧧"); assert.equal(r.off.find((x) => x.id === "p").icon, "🏖️");
+});
+
+test("T30 Đêm giao thừa Tết Nguyên Đán là ngày nghỉ (1.4.5)", () => {
+  const off = (d) => PL.holidaysOn(d).some((h) => h.off && h.name === "Đêm giao thừa");
+  assert.equal(off("2026-02-16"), true); assert.equal(off("2027-02-05"), true); assert.equal(off("2028-01-25"), true);
+  assert.equal(PL.holidaysOn("2026-12-31").some((h) => h.off), false);       // Đêm giao thừa 31/12: chỉ là sự kiện
+  // tìm 1 năm giao thừa rơi T7/CN trong 2026–2040 → ngày đi làm kế tiếp sau chuỗi lễ phải có "Nghỉ bù lễ Đêm giao thừa"
+  let found = 0;
+  for (let y = 2026; y <= 2040; y++) for (let d = y + "-01-15"; d <= y + "-02-25"; d = PL.addDays(d, 1)) {
+    if (off(d) && PL.weekendOf(d)) {
+      found++;
+      let k = PL.addDays(d, 1), seen = false;
+      for (let i = 0; i < 14; i++, k = PL.addDays(k, 1)) if (PL.holidaysOn(k).some((h) => h.name === "Nghỉ bù lễ Đêm giao thừa")) { seen = true; break; }
+      assert.equal(seen, true, "giao thừa " + d + " rơi cuối tuần phải có nghỉ bù");
+    }
+  }
+  assert.ok(found > 0);
+  const r = PL.listSpecial([], [], "2026-12-31", 365);
+  assert.ok(r.off.some((x) => x.date === "2027-02-05" && x.name === "Đêm giao thừa") && !r.ev.some((x) => x.date === "2027-02-05"));
 });
 
 console.log(`\n${pass} đạt, ${fail} lỗi`);

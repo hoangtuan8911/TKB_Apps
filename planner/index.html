@@ -365,6 +365,7 @@
     <div class="card">
       <h2>Có gì mới</h2>
       <ul>
+        <li><b>1.4.5 (31/12/2026):</b> cả 2 Tết đều ghi "Đêm giao thừa". Đêm giao thừa Tết Nguyên Đán (ngày cuối tháng Chạp) tính là ngày nghỉ, ghi "Nghỉ"; rơi vào Thứ 7, CN thì có nghỉ bù; thêm khoảng ngày nghỉ cũng bỏ ngày này ra. Đêm giao thừa 31/12 vẫn chỉ là sự kiện.</li>
         <li><b>1.4.4 (31/12/2026):</b> thêm Giao thừa Dương lịch 🥂 (31/12); Giao thừa âm lịch đổi tên thành "Giao thừa Âm lịch" cho dễ phân biệt.</li>
         <li><b>1.4.3 (31/12/2026):</b> ô lịch có icon cho ngày nghỉ anh thêm (trước bị thiếu); thêm ô Biểu tượng để chọn icon cho ngày nghỉ và sự kiện (40 icon, 4 nhóm), mặc định theo loại; đồng bộ 2 máy.</li>
         <li><b>1.4.2 (31/12/2026):</b> khung thêm Ngày đặc biệt bỏ danh sách cho gọn; xem, sửa, xoá ở ☰ Khác → Các sự kiện (12 tháng tới, lọc Ngày nghỉ gồm cả ngày lễ Việt Nam, hoặc Sự kiện). Bấm đúp không còn phóng to app.</li>
@@ -402,7 +403,7 @@
         <li><span class="dot" style="background:#bfdbfe"></span>Thứ 7 nền xanh nhạt, <span class="dot" style="background:#fecaca"></span>Chủ nhật nền đỏ nhạt, <span class="dot" style="background:#fdba74"></span>ngày lễ nền cam nhạt có biểu tượng và tên (lễ âm lịch tính tự động).</li>
         <li><b>☰ Khác → Ngày âm trên lịch</b> bật/tắt chữ ngày âm nhỏ (mùng 1 ghi cả tháng, màu đỏ). Mỗi máy nhớ riêng.</li>
         <li>Nút <b>🎉 Ngày đặc biệt</b> ở thanh dưới, chọn loại <b>🏖️ Ngày nghỉ</b>: thêm ngày nghỉ của công ty (tên, từ ngày, đến ngày), xoá được. Từ ngày và Đến ngày mặc định là ngày đang chọn trên lịch; đổi Từ ngày thì Đến ngày đổi theo. Các ngày này nền đỏ nhạt, ghi "Nghỉ". Hai máy thấy chung. Thêm theo khoảng thì app tự bỏ ngày đã nghỉ sẵn (ngày nghỉ đã nhập, ngày lễ nghỉ, Thứ 7, CN); muốn thêm đúng 1 ngày nào đó thì chọn Từ ngày = Đến ngày.</li>
-        <li>Nhãn <b style="color:var(--overdue)">Nghỉ</b> có sẵn chỉ ghi cho ngày nghỉ lễ cố định theo luật (1/1, mùng 1–3 Tết, Giỗ Tổ, 30/4, 1/5, 2/9). Lễ nghỉ rơi vào Thứ 7 hoặc CN thì app tự ghi "Nghỉ bù lễ …" vào ngày đi làm kế tiếp (nhiều lễ dồn cuối tuần thì bù nối tiếp). Ngày nghỉ thêm do Nhà nước công bố từng năm thì anh tự thêm ở nút Ngày nghỉ.</li>
+        <li>Nhãn <b style="color:var(--overdue)">Nghỉ</b> có sẵn chỉ ghi cho ngày nghỉ lễ cố định (1/1, Giao thừa và mùng 1–3 Tết, Giỗ Tổ, 30/4, 1/5, 2/9). Lễ nghỉ rơi vào Thứ 7 hoặc CN thì app tự ghi "Nghỉ bù lễ …" vào ngày đi làm kế tiếp (nhiều lễ dồn cuối tuần thì bù nối tiếp). Ngày nghỉ thêm do Nhà nước công bố từng năm thì anh tự thêm ở nút Ngày nghỉ.</li>
       </ul>
       <h3>Sự kiện (sinh nhật, kỷ niệm)</h3>
       <ul>
@@ -624,7 +625,7 @@ var PL = (function () {
     "01-01": ["🎆", "Tết Dương lịch", true], "02-14": ["💝", "Valentine", false], "03-08": ["🌸", "Quốc tế Phụ nữ", false],
     "04-30": ["🇻🇳", "Giải phóng miền Nam", true], "05-01": ["🛠️", "Quốc tế Lao động", true], "06-01": ["🎈", "Quốc tế Thiếu nhi", false],
     "09-02": ["🇻🇳", "Quốc khánh", true], "10-20": ["💐", "Phụ nữ Việt Nam", false], "11-20": ["📚", "Nhà giáo Việt Nam", false],
-    "12-24": ["🎄", "Đêm Giáng sinh", false], "12-25": ["🎄", "Giáng sinh", false], "12-31": ["🥂", "Giao thừa Dương lịch", false]
+    "12-24": ["🎄", "Đêm Giáng sinh", false], "12-25": ["🎄", "Giáng sinh", false], "12-31": ["🥂", "Đêm giao thừa", false]
   };
   var LUNAR_HOL = {
     "12-23": ["🐟", "Ông Công Ông Táo", false], "1-1": ["🧧", "Mùng 1 Tết", true], "1-2": ["🧧", "Mùng 2 Tết", true],
@@ -638,7 +639,7 @@ var PL = (function () {
       var h = LUNAR_HOL[l.m + "-" + l.d];
       if (h) out.push({ icon: h[0], name: h[1], off: h[2] });
       // Giao thừa = ngày cuối tháng Chạp (hôm sau là mùng 1 Tết).
-      if (l.m === 12) { var n = solarToLunar(addDays(iso, 1)); if (n.d === 1 && n.m === 1 && !n.leap) out.push({ icon: "🎆", name: "Giao thừa Âm lịch", off: false }); }
+      if (l.m === 12) { var n = solarToLunar(addDays(iso, 1)); if (n.d === 1 && n.m === 1 && !n.leap) out.push({ icon: "🎆", name: "Đêm giao thừa", off: true }); } // 1.4.5: Tết luôn nghỉ giao thừa (lời anh)
     }
     return out;
   }
@@ -790,7 +791,7 @@ var PL = (function () {
 
 <script>
 (function () {
-  const APP_VERSION = "1.4.4";
+  const APP_VERSION = "1.4.5";
   const STORE_KEY = "tkb_planner_v1";        // { tasks, pending }
   const SESSION_KEY = "tkb_planner_session"; // phiên Supabase
   // Project Supabase chung với Thu Chi. Khoá publishable được phép công khai; quyền do RLS (mỗi tài khoản chỉ thấy việc của mình).
