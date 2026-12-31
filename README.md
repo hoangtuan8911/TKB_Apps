@@ -154,7 +154,7 @@ Không có phím xem mã nguồn (bỏ ở 1.12.2 theo quy tắc mới của anh
 
 > Bàn giao cho Cursor: thư mục `theo-doi-luong/` do Claude viết. Trong `index.html`, `emptyBangLuong(appId)` và `validBangLuong(data, appId)` (giữ tên cũ) dựng / kiểm tra dữ liệu Theo dõi lương, `appId` bắt buộc. Thư mục `bang-luong/` đã xoá 26/12/2026 theo lời Nick; lấy lại từ lịch sử git nếu cần.
 
-### Planner (`planner/index.html`) — 1.3.1, 31/12/2026
+### Planner (`planner/index.html`) — 1.3.2, 31/12/2026
 
 Việc cần làm theo ngày, xem theo tuần (Thứ 2 → CN), dùng chung trên iPhone và máy tính. Nick chọn mẫu B: máy tính và iPhone cùng là danh sách dọc theo ngày (rộng tối đa 720px). Thanh trên màu tím `#6d28d9`, có nút **?** (Hướng dẫn), **↻**, **⌂**, dòng phiên bản bấm ra **Có gì mới**. Không logo (Nick để sau).
 
@@ -166,6 +166,7 @@ Việc cần làm theo ngày, xem theo tuần (Thứ 2 → CN), dùng chung trê
 - **Cuối tuần, ngày lễ (1.2.0):** Thứ 7 nền xanh nhạt, CN nền đỏ nhạt (`PL.weekendOf`), ngày lễ nền cam + biểu tượng + tên (`PL.holidaysOn`). Lễ dương lịch ở `SOLAR_HOL`, lễ âm lịch ở `LUNAR_HOL` (bỏ qua tháng nhuận), Giao thừa = ngày cuối tháng Chạp. Âm lịch: `PL.solarToLunar` (thuật toán Hồ Ngọc Đức, múi giờ +7; đã đối chiếu từng ngày 2026–2030 với bản Python). `off: true` = ngày nghỉ cố định theo Điều 112 Bộ luật Lao động 2019 (1/1, mùng 1–3 Tết, Giỗ Tổ 10/3 âm, 30/4, 1/5, 2/9), hiện nhãn "Nghỉ"; nghỉ thêm / nghỉ bù do Nhà nước công bố từng năm nên không có. Nick bỏ dòng báo trước ngày lễ.
 - **Ngày âm, ngày nghỉ (1.3.0):** ô tháng có chữ âm nhỏ (`PL.lunarLabel`: ngày 1 dương hoặc mùng 1 âm ghi cả tháng, tháng nhuận thêm "n"), xem tuần ghi "· d/m âm". Nút **Âm lịch** trên thanh trên cùng bật/tắt, mỗi máy nhớ riêng (`localStorage` khóa `tkb_planner_lunar`, "0" = tắt). Nút **🏖️ Ngày nghỉ** cuối trang: Nick tự thêm ngày nghỉ công ty (tên, từ – đến, tối đa 60 ngày), lưu bảng Supabase `public.planner_days_off` (`id`, `user_id`, `name`, `start_date`, `end_date`, `deleted`, `created_at`, `updated_at`; RLS và quyền như `planner_tasks`), đồng bộ cùng `sync()` (`syncTable` dùng chung cho 2 bảng). Ngày trong khoảng: nền đỏ nhạt, nhãn "🏖️ tên · Nghỉ". `localStorage` `tkb_planner_v1` thêm `offs`, `pendingOffs`. Giao diện và đồng bộ ở script thứ hai.
 - **Bỏ ngày trùng, nghỉ bù (1.3.1):** thêm khoảng ngày nghỉ (từ ≠ đến) thì `PL.splitDayOff` bỏ ngày đã nghỉ sẵn (ngày nghỉ đã nhập, lễ nghỉ, ngày bù, Thứ 7, CN), phần còn lại tách thành từng đoạn liền nhau, mỗi đoạn 1 dòng cùng tên; báo "Đã bỏ N ngày trùng: …"; cả khoảng trùng thì báo lỗi, không thêm. Thêm 1 ngày (từ = đến) thì luôn thêm. `PL.holidaysOn` tự tính nghỉ bù: lễ nghỉ (`off`) rơi vào T7/CN → ngày đi làm kế tiếp (không T7/CN, không lễ nghỉ) có mục `bu: true` "Nghỉ bù lễ …"; nhiều lễ dồn cuối tuần thì bù nối tiếp; ngày nghỉ Nick tự thêm không làm dời ngày bù (Nick chọn). Lễ gốc ở `baseHolidays`.
+- **Nhớ chế độ xem (1.3.2):** chế độ Tuần/Tháng lưu ở `localStorage` khóa `tkb_planner_view` ("week" | "month"), mỗi máy nhớ riêng (Nick chọn); mở app vẫn về hôm nay.
 - **Ngoài phạm vi (tới 1.1.0):** nhắc giờ, thói quen, mục tiêu, việc lặp lại, thống kê, kéo thả, nhãn, xuất file, Backup hub (dữ liệu nằm trên Supabase nên Planner không có trong `APPS`).
 
 ## Cấu trúc file

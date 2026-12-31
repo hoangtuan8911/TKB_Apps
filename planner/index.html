@@ -291,6 +291,7 @@
     <div class="card">
       <h2>Có gì mới</h2>
       <ul>
+        <li><b>1.3.2 (31/12/2026):</b> app nhớ chế độ Tuần hoặc Tháng anh chọn lần trước (mỗi máy nhớ riêng); mở app vẫn về hôm nay.</li>
         <li><b>1.3.1 (31/12/2026):</b> thêm ngày nghỉ theo khoảng thì tự bỏ ngày đã nghỉ sẵn (ngày nghỉ đã nhập, ngày lễ nghỉ, Thứ 7, CN) và báo các ngày đã bỏ; thêm 1 ngày lẻ thì vẫn thêm. Lễ nghỉ rơi vào Thứ 7, CN thì tự ghi "Nghỉ bù lễ …" vào ngày đi làm kế tiếp.</li>
         <li><b>1.3.0 (31/12/2026):</b> ngày âm nhỏ trên lịch, nút "Âm lịch" bật/tắt (mỗi máy nhớ riêng); tự thêm ngày nghỉ (nghỉ Tết, nghỉ bù) ở nút "Ngày nghỉ" cuối trang, đồng bộ 2 máy.</li>
         <li><b>1.2.0 (31/12/2026):</b> Thứ 7 nền xanh, Chủ nhật nền đỏ nhạt; ngày lễ dương lịch và âm lịch có biểu tượng và tên, ngày nghỉ lễ cố định ghi "Nghỉ".</li>
@@ -311,7 +312,7 @@
       </ul>
       <h3>Xem theo tuần</h3>
       <ul>
-        <li><b>Tuần / Tháng</b> đổi kiểu xem. <b>◀ ▶</b> đổi tuần hoặc tháng, <b>Hôm nay</b> về hiện tại. Ngày hôm nay có viền tím.</li>
+        <li><b>Tuần / Tháng</b> đổi kiểu xem, lần mở sau app giữ kiểu anh chọn (mỗi máy nhớ riêng). <b>◀ ▶</b> đổi tuần hoặc tháng, <b>Hôm nay</b> về hiện tại. Ngày hôm nay có viền tím.</li>
         <li>Trong mỗi ngày: việc có giờ xếp từ sớm đến muộn, rồi việc không giờ (theo ưu tiên), việc xong ở cuối.</li>
         <li>Xem tháng: mỗi ô ghi số việc chưa xong (đỏ là có việc trễ). Bấm 1 ngày để xem việc ngày đó bên dưới.</li>
         <li>Thanh <b>tiến độ</b> trên cùng: số việc hôm nay đã xong / tổng việc hôm nay.</li>
@@ -619,13 +620,14 @@ var PL = (function () {
 
 <script>
 (function () {
-  const APP_VERSION = "1.3.1";
+  const APP_VERSION = "1.3.2";
   const STORE_KEY = "tkb_planner_v1";        // { tasks, pending }
   const SESSION_KEY = "tkb_planner_session"; // phiên Supabase
   // Project Supabase chung với Thu Chi. Khoá publishable được phép công khai; quyền do RLS (mỗi tài khoản chỉ thấy việc của mình).
   const SB_URL = "https://inggulkounwcukvjorho.supabase.co";
   const SB_KEY = "sb_publishable_mO7RqSGFy-reqqxpT9b2Pg_et44782l";
   const LUNAR_KEY = "tkb_planner_lunar";     // "0" = tắt ngày âm (mỗi máy nhớ riêng)
+  const VIEW_KEY = "tkb_planner_view";       // "week" | "month": chế độ xem lần trước (mỗi máy nhớ riêng)
 
   let tasks = [], pending = [], session = null;
   let offs = [], pendingOffs = [];                     // ngày nghỉ anh tự thêm
@@ -655,6 +657,7 @@ var PL = (function () {
       if (s && Array.isArray(s.offs)) { offs = s.offs; pendingOffs = Array.isArray(s.pendingOffs) ? s.pendingOffs : []; }
     } catch (e) { /* hỏng thì coi như trống, mây sẽ tải lại */ }
     try { showLunar = localStorage.getItem(LUNAR_KEY) !== "0"; } catch (e) { showLunar = true; }
+    try { mode = localStorage.getItem(VIEW_KEY) === "month" ? "month" : "week"; } catch (e) { mode = "week"; }
     try { session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch (e) { session = null; }
   }
   function saveLocal() { localStorage.setItem(STORE_KEY, JSON.stringify({ tasks: tasks, pending: pending, offs: offs, pendingOffs: pendingOffs })); }
@@ -977,9 +980,10 @@ var PL = (function () {
     viewStart = PL.weekStart(today()); viewMonth = { y: d.getFullYear(), m: d.getMonth() + 1 }; selDay = today();
     render();
   });
-  $("btnWeek").addEventListener("click", () => { mode = "week"; viewStart = PL.weekStart(selDay); render(); });
+  function rememberView() { try { localStorage.setItem(VIEW_KEY, mode); } catch (e) { /* máy không cho lưu thì chỉ đổi lần này */ } }
+  $("btnWeek").addEventListener("click", () => { mode = "week"; rememberView(); viewStart = PL.weekStart(selDay); render(); });
   $("btnMonth").addEventListener("click", () => {
-    mode = "month";
+    mode = "month"; rememberView();
     const d = PL.parseISO(viewStart <= today() && today() <= PL.addDays(viewStart, 6) ? today() : viewStart);
     viewMonth = { y: d.getFullYear(), m: d.getMonth() + 1 }; selDay = PL.toISO(d);
     render();
