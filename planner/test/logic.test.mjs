@@ -15,7 +15,7 @@ function test(name, fn) {
   catch (e) { fail++; console.log("✗ " + name + "\n   " + e.message); }
 }
 const ids = (a) => plain(a.map((t) => t.id));
-const T = (o) => Object.assign({ id: "x", title: "t", due: null, priority: 2, note: "", done: false, deleted: false, created_at: "2026-12-01T00:00:00Z", updated_at: "2026-12-01T00:00:00Z" }, o);
+const T = (o) => Object.assign({ id: "x", title: "t", due: null, due_time: null, subtasks: [], priority: 2, note: "", done: false, deleted: false, created_at: "2026-12-01T00:00:00Z", updated_at: "2026-12-01T00:00:00Z" }, o);
 const plain = (v) => JSON.parse(JSON.stringify(v));
 
 test("T1 weekStart ra Thứ 2", () => {
@@ -32,6 +32,11 @@ test("T3 isOverdue", () => {
   assert.equal(PL.isOverdue(T({ due: "2026-12-29", done: true }), today), false);
   assert.equal(PL.isOverdue(T({ due: "2026-12-30" }), today), false);
   assert.equal(PL.isOverdue(T({ due: null }), today), false);
+  // 1.1.0: có giờ
+  assert.equal(PL.isOverdue(T({ due: today, due_time: "10:00" }), today, "11:23"), true);
+  assert.equal(PL.isOverdue(T({ due: today, due_time: "12:00" }), today, "11:23"), false);
+  assert.equal(PL.isOverdue(T({ due: today }), today, "11:23"), false);
+  assert.equal(PL.isOverdue(T({ due: today, due_time: "10:00", done: true }), today, "11:23"), false);
 });
 test("T4 sortTasks", () => {
   const list = [
@@ -42,6 +47,15 @@ test("T4 sortTasks", () => {
     T({ id: "e", priority: 2 }),
   ];
   assert.deepEqual(ids(PL.sortTasks(list)), ["d","c","e","b","a"]);
+  // 1.1.0: có giờ sớm → muộn trước, không giờ sau, xong cuối; cùng giờ thì Cao trước
+  const l2 = [
+    T({ id: "none1", priority: 1 }),
+    T({ id: "t14", due_time: "14:30", priority: 3 }),
+    T({ id: "t09v", due_time: "09:00", priority: 2 }),
+    T({ id: "t09c", due_time: "09:00", priority: 1 }),
+    T({ id: "doneT", due_time: "08:00", done: true }),
+  ];
+  assert.deepEqual(ids(PL.sortTasks(l2)), ["t09c","t09v","t14","none1","doneT"]);
 });
 test("T5 groupWeek", () => {
   const g = PL.groupWeek([
@@ -72,6 +86,16 @@ test("T6 validateTask", () => {
   assert.equal(ok.value.title, "Gửi báo giá");
   assert.equal(ok.value.priority, 1);
   assert.equal(PL.validateTask({ title: "a".repeat(200), priority: 3 }).ok, true);
+  // 1.1.0: giờ + việc con
+  assert.equal(PL.validateTask({ title: "a", dueTime: "10:00", priority: 2 }).ok, false);
+  assert.equal(PL.validateTask({ title: "a", due: "2026-12-31", dueTime: "25:00", priority: 2 }).ok, false);
+  const subs = (n, len = 3) => Array.from({ length: n }, (_, i) => ({ id: "s" + i, title: "b".repeat(len), done: false }));
+  assert.equal(PL.validateTask({ title: "a", priority: 2, subtasks: subs(21) }).ok, false);
+  assert.equal(PL.validateTask({ title: "a", priority: 2, subtasks: subs(1, 201) }).ok, false);
+  const v2 = PL.validateTask({ title: "a", due: "2026-12-31", dueTime: "14:30", priority: 2, subtasks: [{ id: "1", title: "  x ", done: true }, { id: "2", title: "   " }] });
+  assert.equal(v2.ok, true);
+  assert.equal(v2.value.due_time, "14:30");
+  assert.deepEqual(plain(v2.value.subtasks), [{ id: "1", title: "x", done: true }]);
 });
 test("T7 mergeTasks", () => {
   const old = "2026-12-30T10:00:00Z", neu = "2026-12-30T11:00:00Z";
@@ -89,6 +113,53 @@ test("T8 formatDate, nhãn tuần, số ngày trễ", () => {
   assert.equal(PL.weekLabel("2026-12-28"), "28/12 – 03/01/2027");
   assert.equal(PL.daysLate("2026-12-26", "2026-12-30"), 4);
   assert.equal(PL.daysLate("2027-03-29", "2027-03-31"), 2); // qua đổi giờ mùa hè (nếu máy có)
+});
+
+test("T9 lateText", () => {
+  assert.equal(PL.lateText(T({ due: "2026-12-26" }), "2026-12-30", "11:23"), "hạn 26/12, trễ 4 ngày");
+  assert.equal(PL.lateText(T({ due: "2026-12-30", due_time: "10:00" }), "2026-12-30", "11:23"), "hạn hôm nay 10:00, trễ 1 giờ 23 phút");
+  assert.equal(PL.lateText(T({ due: "2026-12-30", due_time: "11:18" }), "2026-12-30", "11:23"), "hạn hôm nay 11:18, trễ 5 phút");
+});
+test("T10 moveOverdueToToday", () => {
+  const list = [
+    T({ id: "late", due: "2026-12-26", due_time: "09:00" }),
+    T({ id: "lateT", due: "2026-12-30", due_time: "10:00" }),
+    T({ id: "ok", due: "2026-12-31" }),
+    T({ id: "doneOld", due: "2026-12-20", done: true }),
+  ];
+  const r = PL.moveOverdueToToday(list, "2026-12-30", "11:23", "2026-12-30T04:23:00.000Z");
+  assert.deepEqual(plain(r.changed), ["late","lateT"]);
+  const by = Object.fromEntries(r.tasks.map((t) => [t.id, t]));
+  assert.equal(by.late.due, "2026-12-30"); assert.equal(by.late.due_time, null); assert.equal(by.late.updated_at, "2026-12-30T04:23:00.000Z");
+  assert.equal(by.lateT.due_time, null);
+  assert.equal(by.ok, list[2]); assert.equal(by.doneOld, list[3]);
+});
+test("T11 todayProgress", () => {
+  const today = "2026-12-30";
+  const p = PL.todayProgress([T({ due: today, done: true }), T({ due: today }), T({ due: today }), T({ due: today, due_time: "10:00" }),
+    T({ due: today, deleted: true }), T({ due: "2026-12-31" })], today);
+  assert.equal(p.text, "1/4 việc · 25%");
+  const z = PL.todayProgress([], today);
+  assert.equal(z.total, 0); assert.equal(z.done, 0);
+});
+test("T12 monthGrid", () => {
+  const dec = PL.monthGrid(2026, 12);
+  assert.equal(dec.length, 35); assert.equal(dec[0], "2026-11-30"); assert.equal(dec[34], "2027-01-03");
+  const feb = PL.monthGrid(2027, 2);
+  assert.equal(feb.length, 28); assert.equal(feb[0], "2027-02-01"); assert.equal(feb[27], "2027-02-28");
+  assert.equal(PL.monthGrid(2026, 8).length, 42);
+});
+test("T13 countByDay", () => {
+  const days = ["2026-12-26", "2026-12-30", "2026-12-31"];
+  const c = PL.countByDay([
+    T({ due: "2026-12-26" }), T({ due: "2026-12-30", due_time: "10:00" }), T({ due: "2026-12-30" }),
+    T({ due: "2026-12-30", done: true }), T({ due: "2026-12-31" }), T({ due: "2026-12-31", deleted: true }),
+  ], days, "2026-12-30", "11:23");
+  assert.deepEqual(plain(c), { "2026-12-26": { open: 1, late: true }, "2026-12-30": { open: 2, late: true }, "2026-12-31": { open: 1, late: false } });
+});
+test("T14 subtaskCount", () => {
+  assert.equal(PL.subtaskCount(T({ subtasks: [{ done: true }, { done: true }, { done: false }, { done: false }] })), "2/4");
+  assert.equal(PL.subtaskCount(T({})), "");
 });
 
 console.log(`\n${pass} đạt, ${fail} lỗi`);

@@ -95,7 +95,8 @@
   input[type="date"]::-webkit-date-and-time-value { text-align: left; margin: 0; min-height: 0; line-height: 42px; }
   textarea { min-height: 70px; resize: vertical; }
   .date-row { display: flex; gap: 6px; }
-  .date-row input { flex: 1; }
+  .date-row input { flex: 1; min-width: 0; }
+  .date-row #fldDue { flex: 2; }
   .seg { display: flex; gap: 6px; }
   .seg button { flex: 1; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 10px 6px; font-weight: 700; font-size: 0.95rem; cursor: pointer; color: var(--ink); }
   .seg button.on[data-p="1"] { background: #fee2e2; border-color: var(--p1); color: #b91c1c; }
@@ -108,6 +109,35 @@
   .help ul { margin: 0; padding-left: 1.2rem; }
   .help li { margin: 3px 0; }
   .help .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+  .qa { display: flex; gap: 6px; margin-bottom: 10px; }
+  .qa input { flex: 1; }
+  .prog { background: #fff; border: 1px solid #ddd6fe; border-radius: 12px; padding: 8px 10px; margin-bottom: 10px; }
+  .prog .l { display: flex; justify-content: space-between; gap: 8px; font-size: 0.85rem; font-weight: 700; margin-bottom: 5px; }
+  .bar { height: 10px; background: #ede9fe; border-radius: 99px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--accent); }
+  .tg { display: flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .tg button { border: none; background: #fff; color: var(--ink); padding: 10px 12px; font-weight: 700; font-size: 0.95rem; cursor: pointer; }
+  .tg button.on { background: var(--accent); color: #fff; }
+  .task .time { font-weight: 800; color: var(--accent); margin-right: 4px; }
+  .task .sub { font-size: 0.72rem; font-weight: 700; color: var(--accent); background: #ede9fe; border-radius: 99px; padding: 1px 7px; margin-left: 6px; white-space: nowrap; }
+  .box.od h3 { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .box.od h3 .btn { padding: 6px 10px; font-size: 0.8rem; }
+  .mgrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-bottom: 10px; }
+  .mh { font-size: 0.72rem; font-weight: 700; color: var(--muted); text-align: center; }
+  .mc { background: #fff; border: 1px solid #ddd6fe; border-radius: 8px; min-height: 48px; padding: 3px; font-size: 0.8rem; text-align: center; cursor: pointer; color: var(--ink); font-family: inherit; }
+  .mc .n { font-weight: 700; display: block; }
+  .mc .c { display: inline-block; margin-top: 2px; font-size: 0.68rem; font-weight: 800; background: #ede9fe; color: var(--accent); border-radius: 99px; padding: 0 6px; }
+  .mc .c.r { background: var(--overdue-bg); color: var(--overdue); }
+  .mc.out { opacity: 0.45; }
+  .mc.td { border: 2px solid var(--accent); background: #ede9fe; }
+  .mc.sel { outline: 2px solid #c2410c; }
+  .subl .srow { display: flex; gap: 8px; align-items: center; margin: 4px 0; }
+  .subl .srow span { flex: 1; overflow-wrap: anywhere; }
+  .subl .srow.d span { text-decoration: line-through; color: var(--muted); }
+  .subl .sck { width: 22px; height: 22px; flex: 0 0 22px; border: 2px solid #94a3b8; border-radius: 6px; background: #fff; color: #fff; font-weight: 800; padding: 0; cursor: pointer; }
+  .subl .srow.d .sck { background: #16a34a; border-color: #16a34a; }
+  .subl .sdel { border: none; background: none; color: var(--muted); font-size: 1rem; cursor: pointer; padding: 4px 6px; }
+  input[type="time"] { height: 44px; min-height: 44px; max-height: 44px; padding: 0 10px; line-height: 42px; display: block; -webkit-appearance: none; appearance: none; }
   .hidden { display: none !important; }
 </style>
 </head>
@@ -144,10 +174,17 @@
         <div class="wk" id="weekLabel"></div>
         <button class="btn" id="btnNext" type="button" aria-label="Tuần sau">▶</button>
         <button class="btn btn-primary" id="btnToday" type="button">Hôm nay</button>
+        <div class="tg"><button type="button" id="btnWeek" class="on">Tuần</button><button type="button" id="btnMonth">Tháng</button></div>
         <button class="btn btn-add" id="btnAdd" type="button">＋ Thêm việc</button>
       </div>
-      <div id="overdueBox" class="box od hidden"><h3 id="overdueTitle"></h3><div id="overdueList"></div></div>
+      <div class="prog"><div class="l"><span id="progLabel"></span><span id="progText"></span></div><div class="bar"><i id="progBar"></i></div></div>
+      <form class="qa" id="qaForm">
+        <input id="fldQuick" type="text" maxlength="200" placeholder="Thêm nhanh việc hôm nay…" autocomplete="off" aria-label="Thêm nhanh việc hôm nay">
+        <button class="btn btn-primary" type="submit" aria-label="Thêm">＋</button>
+      </form>
+      <div id="overdueBox" class="box od hidden"><h3><span id="overdueTitle"></span><button class="btn btn-danger" id="btnMoveAll" type="button">Chuyển hết sang hôm nay</button></h3><div id="overdueList"></div></div>
       <div id="dayList"></div>
+      <div id="monthView" class="hidden"><div class="mgrid" id="monthGrid"></div><div id="monthDay"></div></div>
       <div id="nodueBox" class="box nd hidden"><h3 id="nodueTitle"></h3><div id="nodueList"></div></div>
       <div class="sync" id="syncLine"></div>
       <div class="foot">
@@ -164,9 +201,10 @@
       <form id="taskForm">
         <label for="fldTitle">Tên việc</label>
         <input id="fldTitle" type="text" maxlength="200" autocomplete="off">
-        <label for="fldDue">Ngày hạn</label>
+        <label for="fldDue">Ngày hạn và giờ (giờ không bắt buộc)</label>
         <div class="date-row">
-          <input id="fldDue" type="date">
+          <input id="fldDue" type="date" aria-label="Ngày hạn">
+          <input id="fldTime" type="time" aria-label="Giờ (không bắt buộc)">
           <button class="btn btn-light" id="btnNoDue" type="button">Bỏ hạn</button>
         </div>
         <label>Ưu tiên</label>
@@ -174,6 +212,12 @@
           <button type="button" data-p="1">Cao</button>
           <button type="button" data-p="2">Vừa</button>
           <button type="button" data-p="3">Thấp</button>
+        </div>
+        <label>Việc con <span id="subCount"></span></label>
+        <div class="subl" id="subList"></div>
+        <div class="qa" style="margin:6px 0 0">
+          <input id="fldSub" type="text" maxlength="200" placeholder="Thêm việc con…" autocomplete="off" aria-label="Thêm việc con">
+          <button class="btn btn-primary" type="button" id="btnSubAdd" aria-label="Thêm việc con">＋</button>
         </div>
         <label for="fldNote">Ghi chú</label>
         <textarea id="fldNote" maxlength="2000" placeholder="Không bắt buộc"></textarea>
@@ -189,10 +233,10 @@
 
   <div id="confirmOverlay" class="overlay hidden">
     <div class="card">
-      <h2>Xoá việc?</h2>
+      <h2 id="confirmTitle"></h2>
       <p id="confirmText"></p>
       <div class="row-btns">
-        <button id="btnConfirmOk" class="btn btn-danger" type="button">Xoá</button>
+        <button id="btnConfirmOk" class="btn btn-danger" type="button"></button>
         <button id="btnConfirmCancel" class="btn" type="button">Huỷ</button>
       </div>
     </div>
@@ -202,6 +246,7 @@
     <div class="card">
       <h2>Có gì mới</h2>
       <ul>
+        <li><b>1.1.0 (31/12/2026):</b> thêm giờ cho hạn (không bắt buộc, việc không giờ xếp sau); việc hôm nay qua giờ lên khung Quá hạn; ô thêm nhanh; thanh tiến độ hôm nay; nút chuyển hết việc trễ sang hôm nay; việc con; xem theo tháng.</li>
         <li><b>1.0.0 (30/12/2026):</b> bản đầu. Việc cần làm theo tuần, ưu tiên, tick xong, khung Quá hạn và Không có hạn, đồng bộ iPhone và máy tính qua tài khoản Thu Chi.</li>
       </ul>
       <div class="row-btns"><button id="btnCloseNews" class="btn btn-primary" type="button">Đóng</button></div>
@@ -218,19 +263,24 @@
       </ul>
       <h3>Xem theo tuần</h3>
       <ul>
-        <li><b>◀ ▶</b> đổi tuần, <b>Hôm nay</b> về tuần hiện tại. Ngày hôm nay có viền tím.</li>
-        <li>Trong mỗi ngày: việc chưa xong ở trên, xếp theo ưu tiên.</li>
+        <li><b>Tuần / Tháng</b> đổi kiểu xem. <b>◀ ▶</b> đổi tuần hoặc tháng, <b>Hôm nay</b> về hiện tại. Ngày hôm nay có viền tím.</li>
+        <li>Trong mỗi ngày: việc có giờ xếp từ sớm đến muộn, rồi việc không giờ (theo ưu tiên), việc xong ở cuối.</li>
+        <li>Xem tháng: mỗi ô ghi số việc chưa xong (đỏ là có việc trễ). Bấm 1 ngày để xem việc ngày đó bên dưới.</li>
+        <li>Thanh <b>tiến độ</b> trên cùng: số việc hôm nay đã xong / tổng việc hôm nay.</li>
       </ul>
       <h3>Thêm, sửa, xoá</h3>
       <ul>
-        <li><b>＋ Thêm việc</b>: nhập tên, ngày hạn (mặc định hôm nay), ưu tiên, ghi chú. Bấm <b>Bỏ hạn</b> nếu việc không có hạn.</li>
+        <li><b>Thêm nhanh</b>: gõ tên vào ô "Thêm nhanh việc hôm nay…" rồi Enter (ưu tiên Vừa, không giờ).</li>
+        <li><b>＋ Thêm việc</b>: nhập tên, ngày hạn (mặc định hôm nay), giờ (không bắt buộc), ưu tiên, việc con, ghi chú. Bấm <b>Bỏ hạn</b> nếu việc không có hạn.</li>
+        <li><b>Việc con</b>: trong khung thêm/sửa, gõ bước nhỏ rồi ＋; tick hoặc ✕ từng bước. Ngoài danh sách hiện số bước xong, ví dụ 2/4.</li>
         <li>Chạm vào tên việc để sửa. Nút <b>Xoá</b> nằm trong khung sửa.</li>
         <li>Chạm ô vuông bên trái để <b>tick xong</b>, chạm lại để bỏ tick.</li>
       </ul>
       <h3>Màu</h3>
       <ul>
         <li><span class="dot" style="background:var(--p1)"></span>Cao <span class="dot" style="background:var(--p2);margin-left:8px"></span>Vừa <span class="dot" style="background:var(--p3);margin-left:8px"></span>Thấp</li>
-        <li><b style="color:var(--overdue)">Quá hạn</b>: việc chưa xong mà hạn đã qua, gom ở khung đỏ trên cùng, ghi số ngày trễ.</li>
+        <li><b style="color:var(--overdue)">Quá hạn</b>: việc chưa xong mà ngày hạn đã qua, hoặc hạn hôm nay đã qua giờ. Gom ở khung đỏ trên cùng, ghi trễ bao lâu.</li>
+        <li>Nút <b>Chuyển hết sang hôm nay</b> dời mọi việc quá hạn về hôm nay và bỏ giờ cũ (có hỏi trước).</li>
       </ul>
       <h3>Đồng bộ</h3>
       <ul>
@@ -248,6 +298,7 @@ var PL = (function () {
   function pad(n) { return n < 10 ? "0" + n : String(n); }
   // Ngày theo giờ máy, dạng YYYY-MM-DD (không dùng toISOString vì lệch múi giờ).
   function toISO(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function nowHM(d) { return pad(d.getHours()) + ":" + pad(d.getMinutes()); }
   // "2026-12-31" → Date lúc 0h giờ máy; ngày không có thật (31/02) → null.
   function parseISO(s) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ""));
@@ -255,6 +306,7 @@ var PL = (function () {
     var d = new Date(+m[1], +m[2] - 1, +m[3]);
     return toISO(d) === s ? d : null;
   }
+  function isTime(s) { return /^([01]\d|2[0-3]):[0-5]\d$/.test(String(s || "")); }
   function addDays(iso, n) { var d = parseISO(iso); d.setDate(d.getDate() + n); return toISO(d); }
   // Thứ 2 của tuần chứa ngày iso.
   function weekStart(iso) { var d = parseISO(iso); return addDays(iso, -((d.getDay() + 6) % 7)); }
@@ -265,39 +317,108 @@ var PL = (function () {
     return a[2] + "/" + a[1] + " – " + b[2] + "/" + b[1] + "/" + b[0];
   }
   function daysLate(due, today) { return Math.round((parseISO(today) - parseISO(due)) / 86400000); }
-  function isOverdue(t, today) { return !t.deleted && !t.done && !!t.due && t.due < today; }
-  // Chưa xong trước; Cao (1) → Thấp (3); cùng mức theo giờ tạo.
+  // Bản tải về: giờ "10:00:00" → "10:00", việc con thiếu → [].
+  function normTask(t) {
+    var o = Object.assign({}, t);
+    o.due_time = o.due_time ? String(o.due_time).slice(0, 5) : null;
+    o.subtasks = Array.isArray(o.subtasks) ? o.subtasks : [];
+    return o;
+  }
+  // Quá hạn: chưa xong và hạn trước hôm nay, hoặc hạn hôm nay có giờ đã qua (now dạng "HH:MM").
+  function isOverdue(t, today, now) {
+    if (t.deleted || t.done || !t.due) return false;
+    return t.due < today || (t.due === today && !!t.due_time && !!now && t.due_time < now);
+  }
+  // Chưa xong trước; có giờ (sớm → muộn) trước không giờ; rồi Cao (1) → Thấp (3); rồi giờ tạo.
   function sortTasks(list) {
     return list.slice().sort(function (x, y) {
-      return (x.done - y.done) || (x.priority - y.priority) || String(x.created_at).localeCompare(String(y.created_at));
+      return (x.done - y.done) || ((!x.due_time) - (!y.due_time)) ||
+        String(x.due_time || "").localeCompare(String(y.due_time || "")) ||
+        (x.priority - y.priority) || String(x.created_at).localeCompare(String(y.created_at));
     });
   }
   // Chia việc cho 1 tuần: quá hạn và không hạn ở khung riêng, còn lại vào đúng ngày.
-  function groupWeek(tasks, startIso, today) {
+  function groupWeek(tasks, startIso, today, now) {
     var days = {}, overdue = [], nodue = [];
     weekDays(startIso).forEach(function (d) { days[d] = []; });
     tasks.forEach(function (t) {
       if (t.deleted) return;
-      if (isOverdue(t, today)) overdue.push(t);
+      if (isOverdue(t, today, now)) overdue.push(t);
       else if (!t.due) nodue.push(t);
       else if (days[t.due]) days[t.due].push(t);
     });
     Object.keys(days).forEach(function (d) { days[d] = sortTasks(days[d]); });
-    overdue.sort(function (x, y) { return x.due.localeCompare(y.due) || (x.priority - y.priority); });
+    overdue.sort(function (x, y) { return x.due.localeCompare(y.due) || String(x.due_time || "").localeCompare(String(y.due_time || "")) || (x.priority - y.priority); });
     return { overdue: overdue, nodue: sortTasks(nodue), days: days };
   }
-  // Kiểm tra form; trả { ok, error, value } (value đã cắt khoảng trắng).
+  // Việc của 1 ngày (không tính việc quá hạn, đã nằm ở khung Quá hạn).
+  function dayTasks(tasks, iso, today, now) {
+    return sortTasks(tasks.filter(function (t) { return !t.deleted && t.due === iso && !isOverdue(t, today, now); }));
+  }
+  function lateText(t, today, now) {
+    if (t.due < today) return "hạn " + formatDate(t.due).slice(0, 5) + ", trễ " + daysLate(t.due, today) + " ngày";
+    var a = t.due_time.split(":"), b = now.split(":");
+    var m = (+b[0] * 60 + +b[1]) - (+a[0] * 60 + +a[1]), h = Math.floor(m / 60);
+    return "hạn hôm nay " + t.due_time + ", trễ " + (h ? h + " giờ " : "") + (m % 60) + " phút";
+  }
+  // Kiểm tra form; trả { ok, error, value } (value đã cắt khoảng trắng, bỏ bước con trống).
   function validateTask(f) {
     var title = String(f.title || "").trim();
     var due = f.due ? String(f.due) : null;
+    var dueTime = f.dueTime ? String(f.dueTime) : null;
     var priority = Number(f.priority);
+    var note = String(f.note || "");
+    var subs = (f.subtasks || []).map(function (s) { return { id: s.id, title: String(s.title || "").trim(), done: !!s.done }; })
+      .filter(function (s) { return s.title; });
     if (!title) return { ok: false, error: "Chưa nhập tên việc." };
     if (title.length > 200) return { ok: false, error: "Tên việc dài quá 200 ký tự." };
     if (due && !parseISO(due)) return { ok: false, error: "Ngày hạn không đúng." };
+    if (dueTime && !due) return { ok: false, error: "Có giờ thì phải chọn ngày hạn." };
+    if (dueTime && !isTime(dueTime)) return { ok: false, error: "Giờ không đúng." };
     if (!(priority === 1 || priority === 2 || priority === 3)) return { ok: false, error: "Mức ưu tiên không đúng." };
-    var note = String(f.note || "");
     if (note.length > 2000) return { ok: false, error: "Ghi chú dài quá 2000 ký tự." };
-    return { ok: true, error: "", value: { title: title, due: due, priority: priority, note: note } };
+    if (subs.length > 20) return { ok: false, error: "Tối đa 20 việc con." };
+    if (subs.some(function (s) { return s.title.length > 200; })) return { ok: false, error: "Việc con dài quá 200 ký tự." };
+    return { ok: true, error: "", value: { title: title, due: due, due_time: dueTime, priority: priority, note: note, subtasks: subs } };
+  }
+  // Dời mọi việc quá hạn sang hôm nay, bỏ giờ. Trả mảng mới + id đã đổi.
+  function moveOverdueToToday(tasks, today, now, stamp) {
+    var changed = [];
+    var out = tasks.map(function (t) {
+      if (!isOverdue(t, today, now)) return t;
+      changed.push(t.id);
+      return Object.assign({}, t, { due: today, due_time: null, updated_at: stamp });
+    });
+    return { tasks: out, changed: changed };
+  }
+  function todayProgress(tasks, today) {
+    var list = tasks.filter(function (t) { return !t.deleted && t.due === today; });
+    var done = list.filter(function (t) { return t.done; }).length, total = list.length;
+    var pct = total ? Math.round(done * 100 / total) : 0;
+    return { done: done, total: total, pct: pct, text: total ? done + "/" + total + " việc · " + pct + "%" : "Hôm nay chưa có việc" };
+  }
+  // Lưới tháng: từ Thứ 2 tuần có ngày 1 tới CN tuần có ngày cuối (28/35/42 ô).
+  function monthGrid(y, m) {
+    var first = y + "-" + pad(m) + "-01";
+    var last = toISO(new Date(y, m, 0));
+    var end = addDays(weekStart(last), 6), out = [], d = weekStart(first);
+    while (d <= end) { out.push(d); d = addDays(d, 1); }
+    return out;
+  }
+  // Mỗi ngày: số việc chưa xong, có việc quá hạn không.
+  function countByDay(tasks, days, today, now) {
+    var res = {};
+    days.forEach(function (d) { res[d] = { open: 0, late: false }; });
+    tasks.forEach(function (t) {
+      if (t.deleted || t.done || !t.due || !res[t.due]) return;
+      res[t.due].open++;
+      if (isOverdue(t, today, now)) res[t.due].late = true;
+    });
+    return res;
+  }
+  function subtaskCount(t) {
+    var s = t.subtasks || [];
+    return s.length ? s.filter(function (x) { return x.done; }).length + "/" + s.length : "";
   }
   // Gộp bản trên máy với bản tải về: mỗi việc giữ bản sửa sau cùng (updated_at).
   // Bản mây mới hơn hoặc bằng → lấy bản mây, bỏ khỏi hàng chờ; bản máy mới hơn → giữ, vẫn trong hàng chờ.
@@ -307,19 +428,21 @@ var PL = (function () {
     pending.forEach(function (id) { wait[id] = true; });
     remote.forEach(function (r) {
       var l = map[r.id];
-      if (!l || new Date(r.updated_at) >= new Date(l.updated_at)) { map[r.id] = r; delete wait[r.id]; }
+      if (!l || new Date(r.updated_at) >= new Date(l.updated_at)) { map[r.id] = normTask(r); delete wait[r.id]; }
     });
     return { tasks: Object.keys(map).map(function (k) { return map[k]; }), pending: Object.keys(wait) };
   }
-  return { toISO: toISO, parseISO: parseISO, addDays: addDays, weekStart: weekStart, weekDays: weekDays,
-    formatDate: formatDate, weekLabel: weekLabel, daysLate: daysLate, isOverdue: isOverdue,
-    sortTasks: sortTasks, groupWeek: groupWeek, validateTask: validateTask, mergeTasks: mergeTasks };
+  return { toISO: toISO, nowHM: nowHM, parseISO: parseISO, isTime: isTime, addDays: addDays, weekStart: weekStart,
+    weekDays: weekDays, formatDate: formatDate, weekLabel: weekLabel, daysLate: daysLate, normTask: normTask,
+    isOverdue: isOverdue, sortTasks: sortTasks, groupWeek: groupWeek, dayTasks: dayTasks, lateText: lateText,
+    validateTask: validateTask, moveOverdueToToday: moveOverdueToToday, todayProgress: todayProgress,
+    monthGrid: monthGrid, countByDay: countByDay, subtaskCount: subtaskCount, mergeTasks: mergeTasks };
 })();
 </script>
 
 <script>
 (function () {
-  const APP_VERSION = "1.0.0";
+  const APP_VERSION = "1.1.0";
   const STORE_KEY = "tkb_planner_v1";        // { tasks, pending }
   const SESSION_KEY = "tkb_planner_session"; // phiên Supabase
   // Project Supabase chung với Thu Chi. Khoá publishable được phép công khai; quyền do RLS (mỗi tài khoản chỉ thấy việc của mình).
@@ -328,8 +451,12 @@ var PL = (function () {
   const TABLE = "planner_tasks";
 
   let tasks = [], pending = [], session = null;
-  let viewStart = PL.weekStart(PL.toISO(new Date()));
-  let editingId = null, editPriority = 2, syncing = false, syncAgain = false, syncTimer = null;
+  let mode = "week";                                   // "week" | "month"
+  let viewStart = PL.weekStart(PL.toISO(new Date()));  // Thứ 2 của tuần đang xem
+  let viewMonth = { y: new Date().getFullYear(), m: new Date().getMonth() + 1 };
+  let selDay = PL.toISO(new Date());                   // ngày đang chọn ở lịch tháng
+  let editingId = null, editPriority = 2, editSubs = [], confirmFn = null;
+  let syncing = false, syncAgain = false, syncTimer = null;
 
   const $ = (id) => document.getElementById(id);
   function show(id) { $(id).classList.remove("hidden"); }
@@ -338,13 +465,14 @@ var PL = (function () {
     return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   }
   function today() { return PL.toISO(new Date()); }
-  function clock(d) { return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
+  function now() { return PL.nowHM(new Date()); }
+  function stamp() { return new Date().toISOString(); }
 
   // ---- lưu trên máy ----
   function loadLocal() {
     try {
       const s = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
-      if (s && Array.isArray(s.tasks)) { tasks = s.tasks; pending = Array.isArray(s.pending) ? s.pending : []; }
+      if (s && Array.isArray(s.tasks)) { tasks = s.tasks.map(PL.normTask); pending = Array.isArray(s.pending) ? s.pending : []; }
     } catch (e) { /* hỏng thì coi như trống, mây sẽ tải lại */ }
     try { session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch (e) { session = null; }
   }
@@ -385,8 +513,8 @@ var PL = (function () {
     return method === "GET" ? res.json() : null;
   }
   function row(t) {
-    return { id: t.id, title: t.title, due: t.due, priority: t.priority, note: t.note, done: t.done,
-      done_at: t.done_at, deleted: t.deleted, created_at: t.created_at, updated_at: t.updated_at };
+    return { id: t.id, title: t.title, due: t.due, due_time: t.due_time, priority: t.priority, note: t.note,
+      subtasks: t.subtasks, done: t.done, done_at: t.done_at, deleted: t.deleted, created_at: t.created_at, updated_at: t.updated_at };
   }
 
   // Tải về → gộp → gửi những việc trong hàng chờ.
@@ -403,12 +531,12 @@ var PL = (function () {
         await rest("POST", "", sent.map(row));
         // Chỉ bỏ khỏi hàng chờ những việc không bị sửa thêm trong lúc gửi.
         pending = pending.filter((id) => {
-          const s = sent.find((t) => t.id === id), now = tasks.find((t) => t.id === id);
-          return !(s && now && s.updated_at === now.updated_at);
+          const s = sent.find((t) => t.id === id), cur = tasks.find((t) => t.id === id);
+          return !(s && cur && s.updated_at === cur.updated_at);
         });
         saveLocal();
       }
-      setSync("Đã đồng bộ " + clock(new Date()), false);
+      setSync("Đã đồng bộ " + now(), false);
     } catch (e) {
       if (e.message !== "login") setSync("Chưa đồng bộ (" + pending.length + ")", true);
     } finally {
@@ -420,47 +548,76 @@ var PL = (function () {
   function setSync(text, bad) { const el = $("syncLine"); el.textContent = "● " + text; el.classList.toggle("bad", !!bad); }
 
   // ---- sửa dữ liệu (lưu máy trước, rồi gửi) ----
-  function touch(t) {
-    t.updated_at = new Date().toISOString();
-    if (pending.indexOf(t.id) < 0) pending.push(t.id);
+  function markChanged(ids) {
+    ids.forEach((id) => { if (pending.indexOf(id) < 0) pending.push(id); });
     saveLocal(); render();
     setSync("Chưa đồng bộ (" + pending.length + ")", true);
     syncSoon();
   }
+  function touch(t) { t.updated_at = stamp(); markChanged([t.id]); }
+  function newTask(v) {
+    const t = Object.assign({ id: crypto.randomUUID(), done: false, done_at: null, deleted: false, created_at: stamp() }, v);
+    tasks.push(t);
+    return t;
+  }
   function toggleDone(id) {
     const t = tasks.find((x) => x.id === id);
     if (!t) return;
-    t.done = !t.done; t.done_at = t.done ? new Date().toISOString() : null;
+    t.done = !t.done; t.done_at = t.done ? stamp() : null;
     touch(t);
   }
 
   // ---- vẽ ----
   function taskHtml(t, late) {
     const meta = [];
-    if (late) meta.push("hạn " + PL.formatDate(t.due).slice(0, 5) + ", trễ " + PL.daysLate(t.due, today()) + " ngày");
+    if (late) meta.push(PL.lateText(t, today(), now()));
     if (t.note) meta.push(esc(t.note));
+    const sub = PL.subtaskCount(t);
     return '<div class="task pr' + t.priority + (t.done ? " done" : "") + (late ? " late" : "") + '">' +
       '<button class="ck" type="button" data-ck="' + t.id + '" aria-label="Tick xong">' + (t.done ? "✓" : "") + "</button>" +
-      '<div class="body" data-edit="' + t.id + '"><div class="tt">' + esc(t.title) + "</div>" +
+      '<div class="body" data-edit="' + t.id + '"><div class="tt">' + (t.due_time && !late ? '<span class="time">' + t.due_time + "</span>" : "") +
+      esc(t.title) + (sub ? '<span class="sub">' + sub + "</span>" : "") + "</div>" +
       (meta.length ? '<div class="meta">' + meta.join(" · ") + "</div>" : "") + "</div></div>";
   }
+  function listHtml(list) { return list.length ? list.map((t) => taskHtml(t, false)).join("") : '<div class="empty">Trống</div>'; }
   const DOW = ["Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7", "CN"];
+  function dowName(iso) { return DOW[(PL.parseISO(iso).getDay() + 6) % 7]; }
   function render() {
-    const td = today();
-    const g = PL.groupWeek(tasks, viewStart, td);
-    $("weekLabel").textContent = PL.weekLabel(viewStart);
+    const td = today(), hm = now();
+    const g = PL.groupWeek(tasks, viewStart, td, hm);
+    const pr = PL.todayProgress(tasks, td);
+    $("progLabel").textContent = "Hôm nay " + PL.formatDate(td).slice(0, 5);
+    $("progText").textContent = pr.text;
+    $("progBar").style.width = pr.pct + "%";
     $("overdueTitle").textContent = "Quá hạn (" + g.overdue.length + ")";
     $("overdueList").innerHTML = g.overdue.map((t) => taskHtml(t, true)).join("");
     $("overdueBox").classList.toggle("hidden", !g.overdue.length);
     $("nodueTitle").textContent = "Không có hạn (" + g.nodue.length + ")";
     $("nodueList").innerHTML = g.nodue.map((t) => taskHtml(t, false)).join("");
     $("nodueBox").classList.toggle("hidden", !g.nodue.length);
-    $("dayList").innerHTML = PL.weekDays(viewStart).map((d, i) => {
-      const list = g.days[d];
-      return '<div class="day' + (d === td ? " today" : "") + '"><h4>' + DOW[i] + " " + PL.formatDate(d).slice(0, 5) +
-        (d === td ? " · Hôm nay" : "") + "</h4>" +
-        (list.length ? list.map((t) => taskHtml(t, false)).join("") : '<div class="empty">Trống</div>') + "</div>";
-    }).join("");
+    $("btnWeek").classList.toggle("on", mode === "week");
+    $("btnMonth").classList.toggle("on", mode === "month");
+    $("dayList").classList.toggle("hidden", mode !== "week");
+    $("monthView").classList.toggle("hidden", mode !== "month");
+    if (mode === "week") {
+      $("weekLabel").textContent = PL.weekLabel(viewStart);
+      $("dayList").innerHTML = PL.weekDays(viewStart).map((d, i) =>
+        '<div class="day' + (d === td ? " today" : "") + '"><h4>' + DOW[i] + " " + PL.formatDate(d).slice(0, 5) +
+        (d === td ? " · Hôm nay" : "") + "</h4>" + listHtml(g.days[d]) + "</div>").join("");
+    } else {
+      $("weekLabel").textContent = "Tháng " + viewMonth.m + "/" + viewMonth.y;
+      const grid = PL.monthGrid(viewMonth.y, viewMonth.m);
+      const cnt = PL.countByDay(tasks, grid, td, hm);
+      $("monthGrid").innerHTML = DOW.map((h) => '<div class="mh">' + (h === "CN" ? "CN" : "T" + h.slice(4)) + "</div>").join("") +
+        grid.map((d) => {
+          const out = +d.slice(5, 7) !== viewMonth.m, c = cnt[d];
+          return '<button type="button" class="mc' + (out ? " out" : "") + (d === td ? " td" : "") + (d === selDay ? " sel" : "") +
+            '" data-day="' + d + '" aria-label="' + PL.formatDate(d) + ", " + c.open + ' việc chưa xong"><span class="n">' + (+d.slice(8)) + "</span>" +
+            (c.open ? '<span class="c' + (c.late ? " r" : "") + '">' + c.open + "</span>" : "") + "</button>";
+        }).join("");
+      $("monthDay").innerHTML = '<div class="day' + (selDay === td ? " today" : "") + '"><h4>' + dowName(selDay) + " " + PL.formatDate(selDay) +
+        (selDay === td ? " · Hôm nay" : "") + "</h4>" + listHtml(PL.dayTasks(tasks, selDay, td, hm)) + "</div>";
+    }
   }
   function showView() {
     if (session) {
@@ -469,19 +626,40 @@ var PL = (function () {
       render();
     } else { show("loginView"); hide("mainView"); }
   }
+  function askConfirm(title, text, okLabel, fn) {
+    $("confirmTitle").textContent = title; $("confirmText").textContent = text; $("btnConfirmOk").textContent = okLabel;
+    confirmFn = fn; show("confirmOverlay");
+  }
 
   // ---- popup thêm / sửa ----
   function setPriority(p) {
     editPriority = p;
     document.querySelectorAll("#fldPriority button").forEach((b) => b.classList.toggle("on", Number(b.dataset.p) === p));
   }
+  function renderSubs() {
+    $("subCount").textContent = editSubs.length ? "(" + editSubs.filter((s) => s.done).length + "/" + editSubs.length + ")" : "";
+    $("subList").innerHTML = editSubs.map((s, i) =>
+      '<div class="srow' + (s.done ? " d" : "") + '"><button type="button" class="sck" data-sck="' + i + '" aria-label="Tick việc con">' + (s.done ? "✓" : "") +
+      "</button><span>" + esc(s.title) + '</span><button type="button" class="sdel" data-sdel="' + i + '" aria-label="Xoá việc con">✕</button></div>').join("");
+  }
+  function addSub() {
+    const v = $("fldSub").value.trim();
+    if (!v) return;
+    if (editSubs.length >= 20) { $("taskErr").textContent = "Tối đa 20 việc con."; return; }
+    editSubs.push({ id: crypto.randomUUID(), title: v, done: false });
+    $("fldSub").value = ""; renderSubs();
+  }
   function openTask(id) {
     const t = id ? tasks.find((x) => x.id === id) : null;
     editingId = t ? t.id : null;
     $("taskTitle").textContent = t ? "Sửa việc" : "Thêm việc";
     $("fldTitle").value = t ? t.title : "";
-    $("fldDue").value = t ? (t.due || "") : today();
+    $("fldDue").value = t ? (t.due || "") : (mode === "month" ? selDay : today());
+    $("fldTime").value = t ? (t.due_time || "") : "";
     $("fldNote").value = t ? t.note : "";
+    $("fldSub").value = "";
+    editSubs = t ? t.subtasks.map((s) => Object.assign({}, s)) : [];
+    renderSubs();
     setPriority(t ? t.priority : 2);
     $("taskErr").textContent = "";
     $("btnTaskDelete").classList.toggle("hidden", !t);
@@ -490,13 +668,12 @@ var PL = (function () {
   }
   function saveTask(ev) {
     ev.preventDefault();
-    const v = PL.validateTask({ title: $("fldTitle").value, due: $("fldDue").value, priority: editPriority, note: $("fldNote").value });
+    if ($("fldSub").value.trim()) addSub(); // bước đang gõ dở cũng lưu
+    const v = PL.validateTask({ title: $("fldTitle").value, due: $("fldDue").value, dueTime: $("fldTime").value,
+      priority: editPriority, note: $("fldNote").value, subtasks: editSubs });
     if (!v.ok) { $("taskErr").textContent = v.error; return; }
     let t = editingId && tasks.find((x) => x.id === editingId);
-    if (!t) {
-      t = { id: crypto.randomUUID(), done: false, done_at: null, deleted: false, created_at: new Date().toISOString() };
-      tasks.push(t);
-    }
+    if (!t) t = newTask({});
     Object.assign(t, v.value);
     hide("taskOverlay");
     touch(t);
@@ -533,36 +710,81 @@ var PL = (function () {
     logout();
   });
 
-  $("btnPrev").addEventListener("click", () => { viewStart = PL.addDays(viewStart, -7); render(); });
-  $("btnNext").addEventListener("click", () => { viewStart = PL.addDays(viewStart, 7); render(); });
-  $("btnToday").addEventListener("click", () => { viewStart = PL.weekStart(today()); render(); });
+  function shiftView(n) {
+    if (mode === "week") viewStart = PL.addDays(viewStart, 7 * n);
+    else {
+      const d = new Date(viewMonth.y, viewMonth.m - 1 + n, 1);
+      viewMonth = { y: d.getFullYear(), m: d.getMonth() + 1 };
+      selDay = PL.toISO(d);
+    }
+    render();
+  }
+  $("btnPrev").addEventListener("click", () => shiftView(-1));
+  $("btnNext").addEventListener("click", () => shiftView(1));
+  $("btnToday").addEventListener("click", () => {
+    const d = new Date();
+    viewStart = PL.weekStart(today()); viewMonth = { y: d.getFullYear(), m: d.getMonth() + 1 }; selDay = today();
+    render();
+  });
+  $("btnWeek").addEventListener("click", () => { mode = "week"; viewStart = PL.weekStart(selDay); render(); });
+  $("btnMonth").addEventListener("click", () => {
+    mode = "month";
+    const d = PL.parseISO(viewStart <= today() && today() <= PL.addDays(viewStart, 6) ? today() : viewStart);
+    viewMonth = { y: d.getFullYear(), m: d.getMonth() + 1 }; selDay = PL.toISO(d);
+    render();
+  });
   $("btnAdd").addEventListener("click", () => openTask(null));
+  $("qaForm").addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    const v = PL.validateTask({ title: $("fldQuick").value, due: today(), priority: 2 });
+    if (!v.ok) return;
+    $("fldQuick").value = "";
+    touch(newTask(v.value));
+  });
+  $("btnMoveAll").addEventListener("click", () => {
+    const n = PL.groupWeek(tasks, viewStart, today(), now()).overdue.length;
+    askConfirm("Chuyển việc trễ?", "Dời " + n + " việc quá hạn sang hôm nay? Giờ cũ của các việc này sẽ bỏ.", "Chuyển", () => {
+      const r = PL.moveOverdueToToday(tasks, today(), now(), stamp());
+      tasks = r.tasks;
+      markChanged(r.changed);
+    });
+  });
   $("mainView").addEventListener("click", (ev) => {
     const ck = ev.target.closest("[data-ck]");
     if (ck) { toggleDone(ck.dataset.ck); return; }
     const ed = ev.target.closest("[data-edit]");
-    if (ed) openTask(ed.dataset.edit);
+    if (ed) { openTask(ed.dataset.edit); return; }
+    const dy = ev.target.closest("[data-day]");
+    if (dy) { selDay = dy.dataset.day; render(); }
   });
 
   $("fldPriority").addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (b) setPriority(Number(b.dataset.p)); });
-  $("btnNoDue").addEventListener("click", () => { $("fldDue").value = ""; });
+  $("btnNoDue").addEventListener("click", () => { $("fldDue").value = ""; $("fldTime").value = ""; });
+  $("fldDue").addEventListener("change", () => { if (!$("fldDue").value) $("fldTime").value = ""; });
+  $("btnSubAdd").addEventListener("click", addSub);
+  $("fldSub").addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); addSub(); } });
+  $("subList").addEventListener("click", (ev) => {
+    const c = ev.target.closest("[data-sck]"), d = ev.target.closest("[data-sdel]");
+    if (c) { const s = editSubs[+c.dataset.sck]; s.done = !s.done; renderSubs(); }
+    if (d) { editSubs.splice(+d.dataset.sdel, 1); renderSubs(); }
+  });
   $("taskForm").addEventListener("submit", saveTask);
   $("btnTaskCancel").addEventListener("click", () => hide("taskOverlay"));
   $("btnTaskDelete").addEventListener("click", () => {
     const t = tasks.find((x) => x.id === editingId);
     if (!t) return;
-    $("confirmText").textContent = "Xoá \"" + t.title + "\"? Máy kia cũng sẽ không còn thấy việc này.";
-    show("confirmOverlay");
+    askConfirm("Xoá việc?", "Xoá \"" + t.title + "\"? Máy kia cũng sẽ không còn thấy việc này.", "Xoá", () => {
+      hide("taskOverlay");
+      t.deleted = true; touch(t);
+    });
   });
   $("btnConfirmCancel").addEventListener("click", () => hide("confirmOverlay"));
-  $("btnConfirmOk").addEventListener("click", () => {
-    const t = tasks.find((x) => x.id === editingId);
-    hide("confirmOverlay"); hide("taskOverlay");
-    if (t) { t.deleted = true; touch(t); }
-  });
+  $("btnConfirmOk").addEventListener("click", () => { hide("confirmOverlay"); if (confirmFn) confirmFn(); confirmFn = null; });
 
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { render(); sync(); } });
   window.addEventListener("online", sync);
+  // Vẽ lại mỗi phút để việc qua giờ tự lên khung Quá hạn.
+  setInterval(() => { if (session && document.visibilityState === "visible") render(); }, 60000);
 
   loadLocal();
   showView();
