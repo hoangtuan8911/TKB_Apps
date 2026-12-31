@@ -35,7 +35,6 @@ jobs:
 
           stamp_html index.html
           stamp_html cho-thu/index.html
-          stamp_html luu-mat-khau/index.html
           stamp_html theo-doi-luong/index.html
           stamp_html planner/index.html
           stamp_html chi-phi-cong-tac/index.html
@@ -46,7 +45,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          FILES=(index.html cho-thu/index.html luu-mat-khau/index.html theo-doi-luong/index.html planner/index.html chi-phi-cong-tac/index.html build-info.json)
+          FILES=(index.html cho-thu/index.html theo-doi-luong/index.html planner/index.html chi-phi-cong-tac/index.html build-info.json)
           if ! git diff --quiet -- "${FILES[@]}" 2>/dev/null; then
             git add "${FILES[@]}"
             git commit -m "chore: update build-info line [skip ci]"

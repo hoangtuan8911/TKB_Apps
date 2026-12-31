@@ -1,6 +1,6 @@
 # TKB_Apps
 
-Hub các app dùng trên trình duyệt. Trang chủ là menu, mỗi app một nút. Hiện có năm app: **Các khoản chờ thu**, **Lưu mật khẩu**, **Theo dõi lương**, **Planner** và **Chi phí công tác**. App **Bảng lương** đã xoá ngày 26/12/2026 theo lời Nick (Theo dõi lương thay thế). Dữ liệu nằm trên máy. Menu và từng app đều có **Backup** và **Khôi phục** bằng file JSON.
+Hub các app dùng trên trình duyệt. Trang chủ là menu, mỗi app một nút. Hiện có các app: **Theo dõi lương**, **Thu Chi Gia Đình**, **Planner**, **Chi phí công tác** và **Các khoản chờ thu**. App **Bảng lương** đã xoá ngày 26/12/2026 theo lời Nick (Theo dõi lương thay thế). App **Lưu mật khẩu** đã xoá ngày 31/12/2026 theo lời Nick. Dữ liệu nằm trên máy. Menu và từng app đều có **Backup** và **Khôi phục** bằng file JSON.
 
 ## Đăng nhập (26/12/2026)
 
@@ -8,7 +8,7 @@ Chỉ khóa **trang chủ**: mở trang chủ mà máy chưa đăng nhập thì 
 
 Code ở `auth.js` (gốc repo, mọi trang nạp sau `cache-bust.js`): `window.TKB_AUTH` có `enabled`, `loggedIn`, `login(user, pw)` (PBKDF2-SHA256 bằng Web Crypto), `logout`, `user`; tự ẩn `#btnHome` khi chưa đăng nhập. Tài khoản là chuỗi `ACCOUNT` (`tkb1$tên$số vòng$salt$mã băm`). Để `""` thì không khóa gì. Tạo / đổi mật khẩu: Nick mở `tao-tai-khoan.html` (không có nút trên menu), trang tạo chuỗi ngay trên máy, gửi chuỗi (không gửi mật khẩu) để dán vào `ACCOUNT`. Đổi chuỗi thì mọi máy phải đăng nhập lại.
 
-Đây không phải bảo mật thật: repo công khai nên ai cũng xem được code và chuỗi mã băm; dữ liệu vẫn nằm trong trình duyệt từng máy, đăng nhập không mã hóa thêm. Kho mật khẩu vẫn có mật khẩu chủ riêng.
+Đây không phải bảo mật thật: repo công khai nên ai cũng xem được code và chuỗi mã băm; dữ liệu vẫn nằm trong trình duyệt từng máy, đăng nhập không mã hóa thêm.
 
 ## Cách mở
 
@@ -16,7 +16,6 @@ Code ở `auth.js` (gốc repo, mọi trang nạp sau `cache-bust.js`): `window.
 - Trên GitHub Pages (khi Pages đang bật từ nhánh `main`, thư mục gốc):
   - Menu: https://hoangtuan8911.github.io/TKB_Apps/
   - App chờ thu: https://hoangtuan8911.github.io/TKB_Apps/cho-thu/
-  - App lưu mật khẩu: https://hoangtuan8911.github.io/TKB_Apps/luu-mat-khau/
   - App theo dõi lương: https://hoangtuan8911.github.io/TKB_Apps/theo-doi-luong/
   - App Planner: https://hoangtuan8911.github.io/TKB_Apps/planner/
   - App Chi phí công tác: https://hoangtuan8911.github.io/TKB_Apps/chi-phi-cong-tac/
@@ -29,13 +28,13 @@ Mọi trang có thanh trên cùng: nút ngôi nhà **⌂** về trang CV https:/
 
 ### Menu (`index.html`)
 
-Thanh trên cùng có nút ngôi nhà, tiêu đề **TKB_Apps**, và nút **↻**. Bên dưới là menu dạng widget (mẫu B anh chọn 31/12/2026): lưới 2 cột, **Theo dõi lương** ô lớn trên cùng (class `big`), rồi Planner, Chi phí công tác, Các khoản chờ thu, Lưu mật khẩu. Mỗi ô có icon emoji, tên và 1 dòng mô tả, nền chuyển màu từ `--app` sang `--app2` theo `id` ô (Chờ thu `#115e59`, Lưu mật khẩu `#3730a3`, Theo dõi lương `#1d4ed8`, Planner `#6d28d9`, Chi phí công tác `#15803d`). Thêm app mới thì thêm 1 thẻ `<a class="app-btn" id="btnTen">` có `<span class="ic">`, `<b>`, `<small>` và một dòng `#btnTen { --app: ...; --app2: ...; }`. Dưới menu là hai nút **Backup**, **Khôi phục** (nút trắng có viền), rồi dòng **Cập nhật lúc**. Trang chủ không có phím xem mã nguồn (bỏ Ctrl+Alt+T ngày 31/12/2026).
+Thanh trên cùng có nút ngôi nhà, tiêu đề **TKB_Apps**, và nút **↻**. Bên dưới là menu dạng widget (mẫu B anh chọn 31/12/2026): lưới 2 cột, **Theo dõi lương** ô lớn trên cùng (class `big`), rồi Planner, Chi phí công tác, Các khoản chờ thu. Mỗi ô có icon emoji, tên và 1 dòng mô tả, nền chuyển màu từ `--app` sang `--app2` theo `id` ô (Chờ thu `#115e59`, Theo dõi lương `#1d4ed8`, Planner `#6d28d9`, Chi phí công tác `#15803d`). Thêm app mới thì thêm 1 thẻ `<a class="app-btn" id="btnTen">` có `<span class="ic">`, `<b>`, `<small>` và một dòng `#btnTen { --app: ...; --app2: ...; }`. Dưới menu là hai nút **Backup**, **Khôi phục** (nút trắng có viền), rồi dòng **Cập nhật lúc**. Trang chủ không có phím xem mã nguồn (bỏ Ctrl+Alt+T ngày 31/12/2026).
 
-**Backup** trên menu tải file `TKB_Apps_backup_DDMMYYYY.json` (ngày trên máy, ví dụ `25122026`). File chứa dữ liệu mọi app đang có trong danh sách `APPS` ở cuối `index.html`. App chờ thu được ghi dạng đọc được như trước. App lưu mật khẩu chỉ được ghi khối đã mã hóa (salt, iv, ciphertext), không có mật khẩu chữ thường. App theo dõi lương được ghi các năm, các tháng đã nhập, tỷ giá USD và công thức thuế, dưới khóa `theo-doi-luong`. App chưa có dữ liệu thì vẫn được ghi chỗ trống.
+**Backup** trên menu tải file `TKB_Apps_backup_DDMMYYYY.json` (ngày trên máy, ví dụ `25122026`). File chứa dữ liệu mọi app đang có trong danh sách `APPS` ở cuối `index.html`. App chờ thu được ghi dạng đọc được như trước. App theo dõi lương được ghi các năm, các tháng đã nhập, tỷ giá USD và công thức thuế, dưới khóa `theo-doi-luong`. App chưa có dữ liệu thì vẫn được ghi chỗ trống.
 
-**Khôi phục** trên menu chỉ nhận file sao lưu cả hub. Chọn file xong, app hỏi xác nhận rồi ghi đè dữ liệu các app có trong file. File cũ chỉ có chờ thu, hoặc chờ thu kèm kho mật khẩu, vẫn khôi phục được như trước. Nếu file có kho mật khẩu đã mã hóa, menu hỏi mật khẩu chủ; đúng thì ghi đè khóa kho, sai hoặc bỏ qua thì kho trên máy giữ nguyên. File của riêng một app, hoặc file sai, thì báo lỗi và giữ nguyên dữ liệu.
+**Khôi phục** trên menu chỉ nhận file sao lưu cả hub. Chọn file xong, app hỏi xác nhận rồi ghi đè dữ liệu các app có trong file. File cũ còn khóa `luu-mat-khau` thì menu bỏ qua khóa đó (app đã xoá 31/12/2026). File của riêng một app, hoặc file sai, thì báo lỗi và giữ nguyên dữ liệu.
 
-Định dạng hub vẫn là `{ app: "TKB_Apps", version: 1, apps: { ... } }`. Có khóa `theo-doi-luong` trong `apps`. File hub cũ không có khóa này vẫn dùng được; file cũ còn khóa `bang-luong` thì menu bỏ qua khóa đó. App chờ thu và kho mật khẩu không đổi cách đọc file của chính chúng.
+Định dạng hub vẫn là `{ app: "TKB_Apps", version: 1, apps: { ... } }`. Có khóa `theo-doi-luong` trong `apps`. File hub cũ không có khóa này vẫn dùng được; file cũ còn khóa `bang-luong` thì menu bỏ qua khóa đó. App chờ thu không đổi cách đọc file của chính nó.
 
 ### Các khoản chờ thu (`cho-thu/index.html`)
 
@@ -71,28 +70,6 @@ Ngày dự kiến thu luôn sửa tay được. Sửa khác ngày app vừa tín
 - Khoản lưu từ bản cũ vẫn hiện. Mở sửa thì vào form mới, ô cũ điền sẵn, loại để trống cho đến khi chọn. Lưu lại thì phải đủ trường bắt buộc của loại đã chọn.
 - Không có phím xem mã nguồn (bỏ ngày 26/12/2026 theo quy tắc mới của anh).
 - Phiên bản: `APP_VERSION` (1.2.4), hiện dưới tên app kèm giờ cập nhật; chạm vào mở "Có gì mới" (`#newsOverlay`). Mỗi lần sửa: tăng số (nhỏ → số cuối, lớn → số giữa) và thêm 1 dòng vào Có gì mới.
-
-### Lưu mật khẩu (`luu-mat-khau/index.html`)
-
-Lưu mật khẩu trên một máy. Dữ liệu chỉ nằm trong `localStorage`, đã mã hóa. Không gửi lên mạng.
-
-Lần đầu mở app: đặt **mật khẩu chủ** và **mật khẩu thứ hai**. Mỗi cái ít nhất 8 ký tự, hai cái phải khác nhau. App báo quên mật khẩu chủ thì không lấy lại được.
-
-Mở lại app: nhập mật khẩu chủ. Sai thì không thấy mục nào. Đúng thì thấy danh sách, giá trị vẫn ẩn (`••••••`).
-
-Mỗi mục có: tên, tên đăng nhập, loại Password hoặc Passcode, giá trị, ghi chú, số ngày đổi (mặc định 90). Xóa phải xác nhận.
-
-Xem giá trị thật: bấm **Xem mật khẩu thật**, nhập mật khẩu thứ hai dùng chung cả kho. Sai thì không hiện. Đúng thì hiện, nút **Copy** dùng được. Giá trị ẩn lại khi rời mục hoặc sau 30 giây. Chưa nhập đúng mật khẩu thứ hai thì không copy được giá trị thật.
-
-**Gợi ý**: loại Password dài 8 đến 64, mặc định 16, luôn có chữ hoa, chữ thường, số và ký tự đặc biệt. Loại Passcode chỉ chữ số, độ dài chọn được, mặc định 6.
-
-Mục quá số ngày đổi bị tô nổi trên danh sách. Đổi giá trị thì tính lại từ ngày đổi.
-
-**Backup** tải `luu-mat-khau_backup_DDMMYYYY.json`. File chỉ chứa khối mã hóa, không có mật khẩu chữ thường. **Khôi phục** hỏi mật khẩu chủ, rồi hỏi xác nhận, rồi ghi đè. File sai hoặc sai mật khẩu chủ thì dữ liệu giữ nguyên. Hủy khôi phục hoặc hủy xóa thì dữ liệu giữ nguyên. Có thể khôi phục từ màn tạo kho hoặc màn khóa, không cần mở kho trước.
-
-Không có phím xem mã nguồn (bỏ ngày 26/12/2026). Không có nút Hướng dẫn.
-
-Phiên bản: `APP_VERSION` (1.0.3), hiện dưới tên app kèm giờ cập nhật; chạm vào mở "Có gì mới" (`#newsOverlay`). Mỗi lần sửa: tăng số và thêm 1 dòng vào Có gì mới.
 
 ### Theo dõi lương (`theo-doi-luong/index.html`)
 
@@ -210,8 +187,6 @@ TKB_Apps/
 ├── build-info.json         ← SHA và giờ cập nhật, workflow ghi sau mỗi push main
 ├── cho-thu/
 │   └── index.html          ← toàn bộ app Các khoản chờ thu (HTML + CSS + JS)
-├── luu-mat-khau/
-│   └── index.html          ← toàn bộ app Lưu mật khẩu (HTML + CSS + JS)
 ├── planner/
 │   ├── index.html          ← app Planner (HTML + CSS + JS, đồng bộ Supabase)
 │   └── test/logic.test.mjs ← test hàm thuần (node)
@@ -229,7 +204,7 @@ TKB_Apps/
     └── update-build-info.yml
 ```
 
-Muốn đổi giao diện hoặc luật của app chờ thu: sửa `cho-thu/index.html`. Muốn đổi kho mật khẩu: sửa `luu-mat-khau/index.html`. Muốn đổi theo dõi lương: sửa `theo-doi-luong/index.html`. Muốn thêm app mới: tạo thư mục mới có `index.html`, thêm một nút vào `#appList` trong `index.html` ở gốc, thêm một dòng vào mảng `APPS` cùng file nếu app lưu `localStorage`, và thêm file HTML đó vào `stamp_html` trong `.github/workflows/update-build-info.yml`. Nhớ gắn `cache-bust.js`, thanh trên cùng có nút ngôi nhà và nút ↻, và dòng Cập nhật lúc giống các trang hiện có.
+Muốn đổi giao diện hoặc luật của app chờ thu: sửa `cho-thu/index.html`. Muốn đổi theo dõi lương: sửa `theo-doi-luong/index.html`. Muốn thêm app mới: tạo thư mục mới có `index.html`, thêm một nút vào `#appList` trong `index.html` ở gốc, thêm một dòng vào mảng `APPS` cùng file nếu app lưu `localStorage`, và thêm file HTML đó vào `stamp_html` trong `.github/workflows/update-build-info.yml`. Nhớ gắn `cache-bust.js`, thanh trên cùng có nút ngôi nhà và nút ↻, và dòng Cập nhật lúc giống các trang hiện có.
 
 ## Chỗ lưu dữ liệu
 
@@ -237,27 +212,12 @@ App chờ thu lưu trên trình duyệt, `localStorage`, khóa `tkb_cho_thu_v1`.
 
 Mỗi khoản gồm: `id`, `name`, `type`, `claimSub`, `claimSubOther`, `otherType`, `payer`, `borrower`, `expense`, `amount` (số cần thu), `spendDate`, `notifyDate`, `dueDate`, `note`, `collected`, `collectedDate`, `actualAmount`, `mismatchReason`, `parentId` (nếu là khoản phụ), `postponements` (lịch sử dời ngày). Khoản bản cũ có thể chưa có các trường loại.
 
-App lưu mật khẩu dùng khóa `tkb_luu_mat_khau_v1`. Giá trị trong khóa này là JSON `{ app, version, kdf, hash, iterations, salt, iv, ciphertext }`. Không lưu mật khẩu chủ, mật khẩu thứ hai, hay giá trị mục ở dạng đọc được.
 
 App theo dõi lương dùng khóa `tkb_theo_doi_luong_v1`. JSON `{ app, version, currentYear, usdRate, years, taxRules }`. `usdRate` là tỷ giá USD, mặc định 26000. Mật khẩu PDF (nếu nhớ) ở khóa riêng `tkb_theo_doi_luong_pdf_pw`. Khóa cũ `tkb_bang_luong_v1` có thể còn trong trình duyệt nếu từng dùng Bảng lương; không app nào đọc nó nữa. Mỗi năm có 12 tháng; mỗi tháng có các ô nhập, số thực nhận, và cờ đã xác nhận. Ô trống lưu `null`.
 
-Sao lưu từng app: trong từng app, nút **Backup** tải JSON, nút **Khôi phục** đọc lại file đó. Sao lưu cả hub: trên menu, **Backup** đọc mọi khóa trong `APPS` và ghi vào một file; **Khôi phục** ghi đè từng khóa có trong file, riêng kho mật khẩu thì hỏi mật khẩu chủ. Khôi phục luôn thay hết, không gộp với dữ liệu đang có. File từng app và file cả hub không dùng lẫn chỗ. File chờ thu chỉ khôi phục trong app chờ thu. File bảng lương chỉ khôi phục trong app bảng lương.
+Sao lưu từng app: trong từng app, nút **Backup** tải JSON, nút **Khôi phục** đọc lại file đó. Sao lưu cả hub: trên menu, **Backup** đọc mọi khóa trong `APPS` và ghi vào một file; **Khôi phục** ghi đè từng khóa có trong file. Khôi phục luôn thay hết, không gộp với dữ liệu đang có. File từng app và file cả hub không dùng lẫn chỗ. File chờ thu chỉ khôi phục trong app chờ thu. File bảng lương chỉ khôi phục trong app bảng lương.
 
 Trong `theo-doi-luong/index.html`: `calcMonth`, `yearTotals`, `progressiveTax` tính bảo hiểm, thuế, thực nhận theo công thức trong Cài đặt. `exportExcel` ghi file `.xlsx` không dùng thư viện. `backupApp` / `importJsonFile` sao lưu JSON của app này.
-
-## Cách mã hóa kho mật khẩu
-
-Trình duyệt làm hết bằng Web Crypto, không dùng thư viện ngoài, không dịch bit, không cộng một số cố định.
-
-1. Từ mật khẩu chủ và `salt` ngẫu nhiên, `PBKDF2` với `SHA-256` (210000 vòng) tạo khóa `AES-GCM` 256 bit.
-2. Nội dung kho (danh sách mục, muối và bản kiểm tra của mật khẩu thứ hai) được `AES-GCM` mã hóa với `iv` ngẫu nhiên. Kết quả là `ciphertext`.
-3. Mật khẩu thứ hai cũng qua `PBKDF2`. App mã hóa một chuỗi kiểm tra cố định; lúc xem giá trị thật thì giải mã chuỗi đó. Sai mật khẩu thì giải mã thất bại, không hiện gì.
-4. Mở kho: lấy blob trong `localStorage` hoặc file backup, dẫn xuất lại khóa từ mật khẩu chủ, giải mã. Sai mật khẩu thì AES-GCM báo lỗi, danh sách không hiện.
-5. Backup của app và phần kho trong file hub chỉ chép blob đã mã hóa. Không giải mã rồi ghi lại chữ thường.
-
-Trong `luu-mat-khau/index.html`: `deriveKey`, `encryptText`, `decryptText`, `persistVault`, `openWithMaster`, `checkSecond`. Backup gọi `storedBlob` rồi tải file. Khôi phục: `importVaultFile` kiểm tra blob, `confirmRestorePassword` thử mở bằng mật khẩu chủ, rồi hỏi xác nhận mới `localStorage.setItem`.
-
-Code sao lưu chờ thu nằm cùng file HTML với giao diện. Trong `cho-thu/index.html`: `exportJson` đặt tên `cho-thu_backup_` cộng ngày, `validBackup` nhận file có `app` là `cho-thu` và mảng `items`, `importJsonFile` hỏi xác nhận rồi gọi `saveItems`. Trong `index.html`: mảng `APPS` giữ `id`, `storageKey`, dữ liệu trống, và hàm kiểm tra; `backupHub` đọc từng khóa; `restoreHubFile` từ chối file có `app` khác `TKB_Apps`, kiểm tra hết rồi mới hỏi xác nhận; kho mật khẩu chỉ ghi sau khi `unlockVaultBlob` mở được bằng mật khẩu chủ.
 
 ## Lối viết code
 
