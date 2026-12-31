@@ -62,6 +62,8 @@
   .day.hol { background: #fff7ed; border-color: #fdba74; }
   .day h4 .tag { display: inline-block; font-size: 0.75rem; font-weight: 800; border-radius: 99px; padding: 1px 8px; margin-left: 4px; background: #ffedd5; color: #9a3412; }
   .day h4 .tag.off { background: #fee2e2; color: #b91c1c; }
+  .day.doff { background: #fee2e2; border-color: #fca5a5; }
+  .day h4 .lunar { font-size: 0.75rem; font-weight: 600; color: #64748b; margin-left: 2px; }
   .day.today { border: 2px solid var(--accent); background: #ede9fe; }
   .empty { font-size: 0.85rem; color: #94a3b8; }
   .task {
@@ -138,6 +140,15 @@
   .mc.sun { background: #fef2f2; border-color: #fecaca; } .mc.sun .n { color: #dc2626; }
   .mc.hol { background: #fff7ed; border-color: #fdba74; } .mc.off .n { color: #dc2626; }
   .mc .ic { display: block; font-size: 0.95rem; line-height: 1.1; }
+  .mc { position: relative; }
+  .mc .lu { position: absolute; right: 3px; bottom: 2px; font-size: 0.58rem; font-weight: 600; color: #94a3b8; }
+  .mc .lu.m1 { color: #b91c1c; font-weight: 800; }
+  .mc.doff { background: #fee2e2; border-color: #fca5a5; } .mc.doff .n { color: #dc2626; }
+  .btn-lunar { height: 36px; padding: 0 10px; border: none; border-radius: 10px; font-weight: 700; font-size: 0.85rem; cursor: pointer; color: #fff; background: #16a34a; flex: 0 0 auto; }
+  .btn-lunar.off { background: #94a3b8; }
+  .offrow { display: flex; gap: 8px; align-items: center; border: 1px solid #fca5a5; background: #fff5f5; border-radius: 10px; padding: 6px 8px; margin: 6px 0; }
+  .offrow span { flex: 1; overflow-wrap: anywhere; }
+  .offrow small { color: var(--muted); display: block; }
   .mc.out { opacity: 0.45; }
   .mc.td { border: 2px solid var(--accent); background: #ede9fe; }
   .mc.sel { outline: 2px solid #c2410c; }
@@ -158,6 +169,7 @@
       <h1>Planner</h1>
       <button type="button" class="ver" id="appVer" title="Có gì mới"></button>
     </div>
+    <button id="btnLunar" class="btn-lunar" type="button" aria-pressed="true" title="Bật/tắt ngày âm">Âm lịch</button>
     <button id="btnHelp" class="btn-help" type="button" aria-label="Hướng dẫn" title="Hướng dẫn">?</button>
     <button id="btnRefresh" class="btn-refresh" type="button" aria-label="Làm mới" title="Làm mới">↻</button>
   </header>
@@ -199,6 +211,7 @@
       <div class="sync" id="syncLine"></div>
       <div class="foot">
         <span id="whoLine"></span>
+        <button class="btn btn-light" id="btnDaysOff" type="button">🏖️ Ngày nghỉ</button>
         <button class="btn btn-light" id="btnLogout" type="button">Đăng xuất</button>
       </div>
     </section>
@@ -252,10 +265,32 @@
     </div>
   </div>
 
+  <div id="offOverlay" class="overlay hidden">
+    <div class="card">
+      <h2>Ngày nghỉ</h2>
+      <p style="margin:0;color:var(--muted);font-size:0.9rem">Thêm ngày nghỉ theo lịch công ty, ví dụ nghỉ Tết, nghỉ bù. Lịch tô đỏ và ghi "Nghỉ" các ngày này.</p>
+      <div id="offList"></div>
+      <form id="offForm">
+        <label for="fldOffName">Tên</label>
+        <input id="fldOffName" type="text" maxlength="100" placeholder="Vd: Nghỉ Tết công ty" autocomplete="off">
+        <div class="date-row" style="margin-top:6px">
+          <div style="flex:1"><label for="fldOffStart" style="margin-top:0">Từ ngày</label><input id="fldOffStart" type="date"></div>
+          <div style="flex:1"><label for="fldOffEnd" style="margin-top:0">Đến ngày</label><input id="fldOffEnd" type="date"></div>
+        </div>
+        <p class="err" id="offErr"></p>
+        <div class="row-btns">
+          <button class="btn btn-primary grow" type="submit">Thêm ngày nghỉ</button>
+          <button class="btn" type="button" id="btnOffClose">Đóng</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="newsOverlay" class="overlay hidden">
     <div class="card">
       <h2>Có gì mới</h2>
       <ul>
+        <li><b>1.3.0 (31/12/2026):</b> ngày âm nhỏ trên lịch, nút "Âm lịch" bật/tắt (mỗi máy nhớ riêng); tự thêm ngày nghỉ (nghỉ Tết, nghỉ bù) ở nút "Ngày nghỉ" cuối trang, đồng bộ 2 máy.</li>
         <li><b>1.2.0 (31/12/2026):</b> Thứ 7 nền xanh, Chủ nhật nền đỏ nhạt; ngày lễ dương lịch và âm lịch có biểu tượng và tên, ngày nghỉ lễ cố định ghi "Nghỉ".</li>
         <li><b>1.1.0 (31/12/2026):</b> thêm giờ cho hạn (không bắt buộc, việc không giờ xếp sau); việc hôm nay qua giờ lên khung Quá hạn; ô thêm nhanh; thanh tiến độ hôm nay; nút chuyển hết việc trễ sang hôm nay; việc con; xem theo tháng.</li>
         <li><b>1.0.0 (30/12/2026):</b> bản đầu. Việc cần làm theo tuần, ưu tiên, tick xong, khung Quá hạn và Không có hạn, đồng bộ iPhone và máy tính qua tài khoản Thu Chi.</li>
@@ -279,7 +314,9 @@
         <li>Xem tháng: mỗi ô ghi số việc chưa xong (đỏ là có việc trễ). Bấm 1 ngày để xem việc ngày đó bên dưới.</li>
         <li>Thanh <b>tiến độ</b> trên cùng: số việc hôm nay đã xong / tổng việc hôm nay.</li>
         <li><span class="dot" style="background:#bfdbfe"></span>Thứ 7 nền xanh nhạt, <span class="dot" style="background:#fecaca"></span>Chủ nhật nền đỏ nhạt, <span class="dot" style="background:#fdba74"></span>ngày lễ nền cam nhạt có biểu tượng và tên (lễ âm lịch tính tự động).</li>
-        <li>Nhãn <b style="color:var(--overdue)">Nghỉ</b> chỉ ghi cho ngày nghỉ lễ cố định theo luật (1/1, mùng 1–3 Tết, Giỗ Tổ, 30/4, 1/5, 2/9). Ngày nghỉ thêm hay nghỉ bù do Nhà nước công bố từng năm nên app không ghi.</li>
+        <li>Nút <b>Âm lịch</b> trên cùng bật/tắt chữ ngày âm nhỏ (mùng 1 ghi cả tháng, màu đỏ). Mỗi máy nhớ riêng.</li>
+        <li>Nút <b>🏖️ Ngày nghỉ</b> cuối trang: thêm ngày nghỉ của công ty (tên, từ ngày, đến ngày), xoá được. Các ngày này nền đỏ nhạt, ghi "Nghỉ". Hai máy thấy chung.</li>
+        <li>Nhãn <b style="color:var(--overdue)">Nghỉ</b> có sẵn chỉ ghi cho ngày nghỉ lễ cố định theo luật (1/1, mùng 1–3 Tết, Giỗ Tổ, 30/4, 1/5, 2/9). Ngày nghỉ thêm hay nghỉ bù do Nhà nước công bố từng năm nên app không ghi.</li>
       </ul>
       <h3>Thêm, sửa, xoá</h3>
       <ul>
@@ -513,6 +550,24 @@ var PL = (function () {
   }
   // "sat" | "sun" | ""
   function weekendOf(iso) { var g = parseISO(iso).getDay(); return g === 6 ? "sat" : g === 0 ? "sun" : ""; }
+  // Chữ âm nhỏ: ngày 1 dương hoặc mùng 1 âm ghi cả tháng ("25/12", "1/1"), tháng nhuận thêm "n"; ngày khác chỉ ghi ngày.
+  function lunarLabel(iso) {
+    var l = solarToLunar(iso);
+    return (l.d === 1 || iso.slice(8) === "01") ? l.d + "/" + l.m + (l.leap ? "n" : "") : String(l.d);
+  }
+  // Ngày nghỉ anh tự thêm.
+  function validateDayOff(f) {
+    var name = String(f.name || "").trim(), a = String(f.start || ""), b = String(f.end || "");
+    if (!name) return { ok: false, error: "Chưa nhập tên ngày nghỉ." };
+    if (name.length > 100) return { ok: false, error: "Tên dài quá 100 ký tự." };
+    if (!parseISO(a) || !parseISO(b)) return { ok: false, error: "Ngày không đúng." };
+    if (b < a) return { ok: false, error: "Đến ngày phải sau hoặc bằng Từ ngày." };
+    if (daysLate(a, b) > 59) return { ok: false, error: "Tối đa 60 ngày." };
+    return { ok: true, error: "", value: { name: name, start_date: a, end_date: b } };
+  }
+  function daysOffOn(offs, iso) {
+    return offs.filter(function (o) { return !o.deleted && o.start_date <= iso && iso <= o.end_date; });
+  }
   // Gộp bản trên máy với bản tải về: mỗi việc giữ bản sửa sau cùng (updated_at).
   // Bản mây mới hơn hoặc bằng → lấy bản mây, bỏ khỏi hàng chờ; bản máy mới hơn → giữ, vẫn trong hàng chờ.
   function mergeTasks(local, remote, pending) {
@@ -530,21 +585,24 @@ var PL = (function () {
     isOverdue: isOverdue, sortTasks: sortTasks, groupWeek: groupWeek, dayTasks: dayTasks, lateText: lateText,
     validateTask: validateTask, moveOverdueToToday: moveOverdueToToday, todayProgress: todayProgress,
     monthGrid: monthGrid, countByDay: countByDay, subtaskCount: subtaskCount, mergeTasks: mergeTasks,
-    solarToLunar: solarToLunar, holidaysOn: holidaysOn, weekendOf: weekendOf };
+    solarToLunar: solarToLunar, holidaysOn: holidaysOn, weekendOf: weekendOf,
+    lunarLabel: lunarLabel, validateDayOff: validateDayOff, daysOffOn: daysOffOn };
 })();
 </script>
 
 <script>
 (function () {
-  const APP_VERSION = "1.2.0";
+  const APP_VERSION = "1.3.0";
   const STORE_KEY = "tkb_planner_v1";        // { tasks, pending }
   const SESSION_KEY = "tkb_planner_session"; // phiên Supabase
   // Project Supabase chung với Thu Chi. Khoá publishable được phép công khai; quyền do RLS (mỗi tài khoản chỉ thấy việc của mình).
   const SB_URL = "https://inggulkounwcukvjorho.supabase.co";
   const SB_KEY = "sb_publishable_mO7RqSGFy-reqqxpT9b2Pg_et44782l";
-  const TABLE = "planner_tasks";
+  const LUNAR_KEY = "tkb_planner_lunar";     // "0" = tắt ngày âm (mỗi máy nhớ riêng)
 
   let tasks = [], pending = [], session = null;
+  let offs = [], pendingOffs = [];                     // ngày nghỉ anh tự thêm
+  let showLunar = true;
   let mode = "week";                                   // "week" | "month"
   let viewStart = PL.weekStart(PL.toISO(new Date()));  // Thứ 2 của tuần đang xem
   let viewMonth = { y: new Date().getFullYear(), m: new Date().getMonth() + 1 };
@@ -567,10 +625,12 @@ var PL = (function () {
     try {
       const s = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
       if (s && Array.isArray(s.tasks)) { tasks = s.tasks.map(PL.normTask); pending = Array.isArray(s.pending) ? s.pending : []; }
+      if (s && Array.isArray(s.offs)) { offs = s.offs; pendingOffs = Array.isArray(s.pendingOffs) ? s.pendingOffs : []; }
     } catch (e) { /* hỏng thì coi như trống, mây sẽ tải lại */ }
+    try { showLunar = localStorage.getItem(LUNAR_KEY) !== "0"; } catch (e) { showLunar = true; }
     try { session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch (e) { session = null; }
   }
-  function saveLocal() { localStorage.setItem(STORE_KEY, JSON.stringify({ tasks: tasks, pending: pending })); }
+  function saveLocal() { localStorage.setItem(STORE_KEY, JSON.stringify({ tasks: tasks, pending: pending, offs: offs, pendingOffs: pendingOffs })); }
   function saveSession() {
     if (session) localStorage.setItem(SESSION_KEY, JSON.stringify(session));
     else localStorage.removeItem(SESSION_KEY);
@@ -597,42 +657,54 @@ var PL = (function () {
     if (r.status === 400 || r.status === 401) { logout(); throw new Error("login"); }
     throw new Error("net");
   }
-  async function rest(method, query, body) {
+  async function rest(table, method, query, body) {
     const t = await token();
     const headers = { apikey: SB_KEY, Authorization: "Bearer " + t, "Content-Type": "application/json" };
     if (method === "POST") headers.Prefer = "resolution=merge-duplicates,return=minimal";
-    const res = await fetch(SB_URL + "/rest/v1/" + TABLE + query, { method: method, headers: headers, body: body ? JSON.stringify(body) : undefined });
+    const res = await fetch(SB_URL + "/rest/v1/" + table + query, { method: method, headers: headers, body: body ? JSON.stringify(body) : undefined });
     if (res.status === 401) { logout(); throw new Error("login"); }
     if (!res.ok) throw new Error("http " + res.status);
     return method === "GET" ? res.json() : null;
+  }
+  function offRow(o) {
+    return { id: o.id, name: o.name, start_date: o.start_date, end_date: o.end_date, deleted: o.deleted, created_at: o.created_at, updated_at: o.updated_at };
   }
   function row(t) {
     return { id: t.id, title: t.title, due: t.due, due_time: t.due_time, priority: t.priority, note: t.note,
       subtasks: t.subtasks, done: t.done, done_at: t.done_at, deleted: t.deleted, created_at: t.created_at, updated_at: t.updated_at };
   }
 
-  // Tải về → gộp → gửi những việc trong hàng chờ.
+  // Một bảng: tải về → gộp (bản sửa sau cùng) → gửi những dòng trong hàng chờ.
+  async function syncTable(table, list, wait, toRow) {
+    const remote = await rest(table, "GET", "?select=*&order=updated_at.asc");
+    const m = PL.mergeTasks(list, remote, wait);
+    return { list: m.tasks, wait: m.pending, push: async (cur) => {
+      if (!m.pending.length) return m.pending;
+      const sent = m.pending.map((id) => cur.find((t) => t.id === id)).filter(Boolean);
+      await rest(table, "POST", "", sent.map(toRow));
+      return sent; // để bỏ khỏi hàng chờ những dòng không bị sửa thêm trong lúc gửi
+    } };
+  }
+  function stillPending(wait, sent, cur) {
+    return wait.filter((id) => {
+      const s = sent.find((t) => t.id === id), c = cur.find((t) => t.id === id);
+      return !(s && c && s.updated_at === c.updated_at);
+    });
+  }
   async function sync() {
     if (!session) return;
     if (syncing) { syncAgain = true; return; }
     syncing = true;
     try {
-      const remote = await rest("GET", "?select=*&order=updated_at.asc");
-      const m = PL.mergeTasks(tasks, remote, pending);
-      tasks = m.tasks; pending = m.pending; saveLocal(); render();
-      if (pending.length) {
-        const sent = pending.map((id) => tasks.find((t) => t.id === id)).filter(Boolean);
-        await rest("POST", "", sent.map(row));
-        // Chỉ bỏ khỏi hàng chờ những việc không bị sửa thêm trong lúc gửi.
-        pending = pending.filter((id) => {
-          const s = sent.find((t) => t.id === id), cur = tasks.find((t) => t.id === id);
-          return !(s && cur && s.updated_at === cur.updated_at);
-        });
-        saveLocal();
-      }
+      const a = await syncTable("planner_tasks", tasks, pending, row);
+      const b = await syncTable("planner_days_off", offs, pendingOffs, offRow);
+      tasks = a.list.map(PL.normTask); pending = a.wait; offs = b.list; pendingOffs = b.wait; saveLocal(); render();
+      if (pending.length) { const sent = await a.push(tasks); pending = stillPending(pending, sent, tasks); }
+      if (pendingOffs.length) { const sent = await b.push(offs); pendingOffs = stillPending(pendingOffs, sent, offs); }
+      saveLocal();
       setSync("Đã đồng bộ " + now(), false);
     } catch (e) {
-      if (e.message !== "login") setSync("Chưa đồng bộ (" + pending.length + ")", true);
+      if (e.message !== "login") setSync("Chưa đồng bộ (" + (pending.length + pendingOffs.length) + ")", true);
     } finally {
       syncing = false;
       if (syncAgain) { syncAgain = false; sync(); }
@@ -642,10 +714,11 @@ var PL = (function () {
   function setSync(text, bad) { const el = $("syncLine"); el.textContent = "● " + text; el.classList.toggle("bad", !!bad); }
 
   // ---- sửa dữ liệu (lưu máy trước, rồi gửi) ----
-  function markChanged(ids) {
-    ids.forEach((id) => { if (pending.indexOf(id) < 0) pending.push(id); });
-    saveLocal(); render();
-    setSync("Chưa đồng bộ (" + pending.length + ")", true);
+  function markChanged(ids, wait) {
+    wait = wait || pending;
+    ids.forEach((id) => { if (wait.indexOf(id) < 0) wait.push(id); });
+    saveLocal(); render(); renderOffs();
+    setSync("Chưa đồng bộ (" + (pending.length + pendingOffs.length) + ")", true);
     syncSoon();
   }
   function touch(t) { t.updated_at = stamp(); markChanged([t.id]); }
@@ -676,13 +749,18 @@ var PL = (function () {
   function listHtml(list) { return list.length ? list.map((t) => taskHtml(t, false)).join("") : '<div class="empty">Trống</div>'; }
   const DOW = ["Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7", "CN"];
   // Lớp màu cho ngày: cuối tuần (sat/sun) + ngày lễ (hol).
-  function dayCls(d, hs) { const w = PL.weekendOf(d); return (w ? " " + w : "") + (hs.length ? " hol" : ""); }
-  function tagsHtml(hs) { return hs.map((h) => '<span class="tag' + (h.off ? " off" : "") + '">' + h.icon + " " + esc(h.name) + (h.off ? " · Nghỉ" : "") + "</span>").join(""); }
+  function dayCls(d, hs) { const w = PL.weekendOf(d); return (w ? " " + w : "") + (hs.length ? " hol" : "") + (PL.daysOffOn(offs, d).length ? " doff" : ""); }
+  function tagsHtml(hs, d) {
+    return hs.map((h) => '<span class="tag' + (h.off ? " off" : "") + '">' + h.icon + " " + esc(h.name) + (h.off ? " · Nghỉ" : "") + "</span>").join("") +
+      PL.daysOffOn(offs, d).map((o) => '<span class="tag off">🏖️ ' + esc(o.name) + " · Nghỉ</span>").join("");
+  }
+  function lunarFull(d) { const l = PL.solarToLunar(d); return showLunar ? '<span class="lunar">· ' + l.d + "/" + l.m + (l.leap ? " nhuận" : "") + " âm</span>" : ""; }
   function dowName(iso) { return DOW[(PL.parseISO(iso).getDay() + 6) % 7]; }
   function render() {
     const td = today(), hm = now();
     const g = PL.groupWeek(tasks, viewStart, td, hm);
     const pr = PL.todayProgress(tasks, td);
+    $("btnLunar").classList.toggle("off", !showLunar); $("btnLunar").setAttribute("aria-pressed", String(showLunar));
     $("progLabel").textContent = "Hôm nay " + PL.formatDate(td).slice(0, 5);
     $("progText").textContent = pr.text;
     $("progBar").style.width = pr.pct + "%";
@@ -701,7 +779,7 @@ var PL = (function () {
       $("dayList").innerHTML = PL.weekDays(viewStart).map((d, i) => {
         const hs = PL.holidaysOn(d);
         return '<div class="day' + dayCls(d, hs) + (d === td ? " today" : "") + '"><h4>' + DOW[i] + " " + PL.formatDate(d).slice(0, 5) +
-          (d === td ? " · Hôm nay" : "") + tagsHtml(hs) + "</h4>" + listHtml(g.days[d]) + "</div>";
+          (d === td ? " · Hôm nay" : "") + lunarFull(d) + tagsHtml(hs, d) + "</h4>" + listHtml(g.days[d]) + "</div>";
       }).join("");
     } else {
       $("weekLabel").textContent = "Tháng " + viewMonth.m + "/" + viewMonth.y;
@@ -710,14 +788,16 @@ var PL = (function () {
       $("monthGrid").innerHTML = DOW.map((h, i) => '<div class="mh' + (i === 5 ? " sat" : i === 6 ? " sun" : "") + '">' + (h === "CN" ? "CN" : "T" + h.slice(4)) + "</div>").join("") +
         grid.map((d) => {
           const out = +d.slice(5, 7) !== viewMonth.m, c = cnt[d], hs = PL.holidaysOn(d);
+          const lu = showLunar ? PL.lunarLabel(d) : "";
           return '<button type="button" class="mc' + dayCls(d, hs) + (hs.some((h) => h.off) ? " off" : "") + (out ? " out" : "") + (d === td ? " td" : "") + (d === selDay ? " sel" : "") +
             '" data-day="' + d + '" aria-label="' + PL.formatDate(d) + hs.map((h) => ", " + h.name).join("") + ", " + c.open + ' việc chưa xong"><span class="n">' + (+d.slice(8)) + "</span>" +
             (hs.length ? '<span class="ic">' + hs.map((h) => h.icon).join("") + "</span>" : "") +
-            (c.open ? '<span class="c' + (c.late ? " r" : "") + '">' + c.open + "</span>" : "") + "</button>";
+            (c.open ? '<span class="c' + (c.late ? " r" : "") + '">' + c.open + "</span>" : "") +
+            (lu ? '<span class="lu' + (lu.indexOf("/") > 0 ? " m1" : "") + '">' + lu + "</span>" : "") + "</button>";
         }).join("");
       const shs = PL.holidaysOn(selDay);
       $("monthDay").innerHTML = '<div class="day' + dayCls(selDay, shs) + (selDay === td ? " today" : "") + '"><h4>' + dowName(selDay) + " " + PL.formatDate(selDay) +
-        (selDay === td ? " · Hôm nay" : "") + tagsHtml(shs) + "</h4>" + listHtml(PL.dayTasks(tasks, selDay, td, hm)) + "</div>";
+        (selDay === td ? " · Hôm nay" : "") + lunarFull(selDay) + tagsHtml(shs, selDay) + "</h4>" + listHtml(PL.dayTasks(tasks, selDay, td, hm)) + "</div>";
     }
   }
   function showView() {
@@ -780,9 +860,17 @@ var PL = (function () {
     touch(t);
   }
 
+  // ---- ngày nghỉ ----
+  function renderOffs() {
+    const list = offs.filter((o) => !o.deleted).sort((x, y) => y.start_date.localeCompare(x.start_date));
+    $("offList").innerHTML = list.length ? list.map((o) => '<div class="offrow"><span>🏖️ <b>' + esc(o.name) + "</b><small>" + PL.formatDate(o.start_date) +
+      (o.end_date !== o.start_date ? " – " + PL.formatDate(o.end_date) : "") + '</small></span><button type="button" class="btn btn-light" data-offdel="' + o.id + '" aria-label="Xoá ngày nghỉ">✕</button></div>').join("")
+      : '<p class="empty">Chưa có ngày nghỉ nào.</p>';
+  }
+
   function logout() {
     session = null; saveSession();
-    tasks = []; pending = []; localStorage.removeItem(STORE_KEY);
+    tasks = []; pending = []; offs = []; pendingOffs = []; localStorage.removeItem(STORE_KEY);
     showView();
   }
 
@@ -791,6 +879,34 @@ var PL = (function () {
   $("appVer").addEventListener("click", () => show("newsOverlay"));
   $("btnCloseNews").addEventListener("click", () => hide("newsOverlay"));
   $("btnHelp").addEventListener("click", () => show("helpOverlay"));
+  $("btnLunar").addEventListener("click", () => {
+    showLunar = !showLunar;
+    try { localStorage.setItem(LUNAR_KEY, showLunar ? "1" : "0"); } catch (e) { /* máy không cho lưu thì chỉ đổi lần này */ }
+    render();
+  });
+  $("btnDaysOff").addEventListener("click", () => {
+    $("fldOffName").value = ""; $("fldOffStart").value = today(); $("fldOffEnd").value = today(); $("offErr").textContent = "";
+    renderOffs(); show("offOverlay");
+  });
+  $("btnOffClose").addEventListener("click", () => hide("offOverlay"));
+  $("offForm").addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    const v = PL.validateDayOff({ name: $("fldOffName").value, start: $("fldOffStart").value, end: $("fldOffEnd").value });
+    if (!v.ok) { $("offErr").textContent = v.error; return; }
+    const o = Object.assign({ id: crypto.randomUUID(), deleted: false, created_at: stamp(), updated_at: stamp() }, v.value);
+    offs.push(o); $("fldOffName").value = ""; $("offErr").textContent = "";
+    markChanged([o.id], pendingOffs);
+  });
+  $("offList").addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-offdel]");
+    if (!b) return;
+    const o = offs.find((x) => x.id === b.dataset.offdel);
+    if (!o) return;
+    hide("offOverlay");
+    askConfirm("Xoá ngày nghỉ?", "Xoá \"" + o.name + "\"? Máy kia cũng sẽ không còn thấy ngày nghỉ này.", "Xoá", () => {
+      o.deleted = true; o.updated_at = stamp(); markChanged([o.id], pendingOffs); show("offOverlay");
+    });
+  });
   $("btnCloseHelp").addEventListener("click", () => hide("helpOverlay"));
   $("btnRefresh").addEventListener("click", () => { if (window.tkbHardRefresh) window.tkbHardRefresh(); else location.reload(); });
 
@@ -807,7 +923,7 @@ var PL = (function () {
   });
   $("btnLogout").addEventListener("click", () => {
     // Đăng xuất xoá dữ liệu trên máy: còn việc chưa gửi thì chặn lại để không mất.
-    if (pending.length) { setSync("Còn " + pending.length + " việc chưa đồng bộ. Có mạng rồi hãy đăng xuất.", true); return; }
+    if (pending.length + pendingOffs.length) { setSync("Còn " + (pending.length + pendingOffs.length) + " mục chưa đồng bộ. Có mạng rồi hãy đăng xuất.", true); return; }
     logout();
   });
 

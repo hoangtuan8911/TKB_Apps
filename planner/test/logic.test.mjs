@@ -185,5 +185,28 @@ test("T18 weekendOf", () => {
   assert.equal(PL.weekendOf("2026-12-31"), "");
 });
 
+test("T19 lunarLabel", () => {
+  assert.equal(PL.lunarLabel("2027-02-01"), "25/12");
+  assert.equal(PL.lunarLabel("2027-02-02"), "26");
+  assert.equal(PL.lunarLabel("2027-02-06"), "1/1");
+  assert.equal(PL.lunarLabel("2028-06-23"), "1/5n");
+});
+test("T20 validateDayOff", () => {
+  assert.equal(PL.validateDayOff({ name: " ", start: "2027-02-04", end: "2027-02-10" }).ok, false);
+  assert.equal(PL.validateDayOff({ name: "Tết", start: "2027-02-10", end: "2027-02-04" }).ok, false);
+  assert.equal(PL.validateDayOff({ name: "Dài", start: "2027-01-01", end: "2027-03-02" }).ok, false); // 61 ngày
+  assert.equal(PL.validateDayOff({ name: "Đủ 60", start: "2027-01-01", end: "2027-03-01" }).ok, true);
+  const v = PL.validateDayOff({ name: "  Nghỉ Tết công ty ", start: "2027-02-04", end: "2027-02-10" });
+  assert.equal(v.ok, true); assert.equal(v.value.name, "Nghỉ Tết công ty");
+});
+test("T21 daysOffOn", () => {
+  const offs = [{ id: "a", name: "Tết", start_date: "2027-02-04", end_date: "2027-02-10", deleted: false },
+    { id: "b", name: "Cũ", start_date: "2027-02-05", end_date: "2027-02-05", deleted: true }];
+  assert.deepEqual(plain(PL.daysOffOn(offs, "2027-02-04").map((o) => o.id)), ["a"]);
+  assert.deepEqual(plain(PL.daysOffOn(offs, "2027-02-10").map((o) => o.id)), ["a"]);
+  assert.deepEqual(plain(PL.daysOffOn(offs, "2027-02-05").map((o) => o.id)), ["a"]);
+  assert.equal(PL.daysOffOn(offs, "2027-02-11").length, 0);
+});
+
 console.log(`\n${pass} đạt, ${fail} lỗi`);
 if (fail) process.exit(1);
