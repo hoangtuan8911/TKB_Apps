@@ -278,6 +278,7 @@
           <div style="flex:1"><label for="fldOffEnd" style="margin-top:0">Đến ngày</label><input id="fldOffEnd" type="date"></div>
         </div>
         <p class="err" id="offErr"></p>
+        <p id="offNote" style="margin:4px 0 0;color:var(--muted);font-size:0.9rem"></p>
         <div class="row-btns">
           <button class="btn btn-primary grow" type="submit">Thêm ngày nghỉ</button>
           <button class="btn" type="button" id="btnOffClose">Đóng</button>
@@ -290,6 +291,7 @@
     <div class="card">
       <h2>Có gì mới</h2>
       <ul>
+        <li><b>1.3.1 (31/12/2026):</b> thêm ngày nghỉ theo khoảng thì tự bỏ ngày đã nghỉ sẵn (ngày nghỉ đã nhập, ngày lễ nghỉ, Thứ 7, CN) và báo các ngày đã bỏ; thêm 1 ngày lẻ thì vẫn thêm. Lễ nghỉ rơi vào Thứ 7, CN thì tự ghi "Nghỉ bù lễ …" vào ngày đi làm kế tiếp.</li>
         <li><b>1.3.0 (31/12/2026):</b> ngày âm nhỏ trên lịch, nút "Âm lịch" bật/tắt (mỗi máy nhớ riêng); tự thêm ngày nghỉ (nghỉ Tết, nghỉ bù) ở nút "Ngày nghỉ" cuối trang, đồng bộ 2 máy.</li>
         <li><b>1.2.0 (31/12/2026):</b> Thứ 7 nền xanh, Chủ nhật nền đỏ nhạt; ngày lễ dương lịch và âm lịch có biểu tượng và tên, ngày nghỉ lễ cố định ghi "Nghỉ".</li>
         <li><b>1.1.0 (31/12/2026):</b> thêm giờ cho hạn (không bắt buộc, việc không giờ xếp sau); việc hôm nay qua giờ lên khung Quá hạn; ô thêm nhanh; thanh tiến độ hôm nay; nút chuyển hết việc trễ sang hôm nay; việc con; xem theo tháng.</li>
@@ -315,8 +317,8 @@
         <li>Thanh <b>tiến độ</b> trên cùng: số việc hôm nay đã xong / tổng việc hôm nay.</li>
         <li><span class="dot" style="background:#bfdbfe"></span>Thứ 7 nền xanh nhạt, <span class="dot" style="background:#fecaca"></span>Chủ nhật nền đỏ nhạt, <span class="dot" style="background:#fdba74"></span>ngày lễ nền cam nhạt có biểu tượng và tên (lễ âm lịch tính tự động).</li>
         <li>Nút <b>Âm lịch</b> trên cùng bật/tắt chữ ngày âm nhỏ (mùng 1 ghi cả tháng, màu đỏ). Mỗi máy nhớ riêng.</li>
-        <li>Nút <b>🏖️ Ngày nghỉ</b> cuối trang: thêm ngày nghỉ của công ty (tên, từ ngày, đến ngày), xoá được. Các ngày này nền đỏ nhạt, ghi "Nghỉ". Hai máy thấy chung.</li>
-        <li>Nhãn <b style="color:var(--overdue)">Nghỉ</b> có sẵn chỉ ghi cho ngày nghỉ lễ cố định theo luật (1/1, mùng 1–3 Tết, Giỗ Tổ, 30/4, 1/5, 2/9). Ngày nghỉ thêm hay nghỉ bù do Nhà nước công bố từng năm nên app không ghi.</li>
+        <li>Nút <b>🏖️ Ngày nghỉ</b> cuối trang: thêm ngày nghỉ của công ty (tên, từ ngày, đến ngày), xoá được. Các ngày này nền đỏ nhạt, ghi "Nghỉ". Hai máy thấy chung. Thêm theo khoảng thì app tự bỏ ngày đã nghỉ sẵn (ngày nghỉ đã nhập, ngày lễ nghỉ, Thứ 7, CN); muốn thêm đúng 1 ngày nào đó thì chọn Từ ngày = Đến ngày.</li>
+        <li>Nhãn <b style="color:var(--overdue)">Nghỉ</b> có sẵn chỉ ghi cho ngày nghỉ lễ cố định theo luật (1/1, mùng 1–3 Tết, Giỗ Tổ, 30/4, 1/5, 2/9). Lễ nghỉ rơi vào Thứ 7 hoặc CN thì app tự ghi "Nghỉ bù lễ …" vào ngày đi làm kế tiếp (nhiều lễ dồn cuối tuần thì bù nối tiếp). Ngày nghỉ thêm do Nhà nước công bố từng năm thì anh tự thêm ở nút Ngày nghỉ.</li>
       </ul>
       <h3>Thêm, sửa, xoá</h3>
       <ul>
@@ -525,7 +527,7 @@ var PL = (function () {
     if (lunarMonth >= 11 && diff < 4) lunarYear -= 1;
     return { d: lunarDay, m: lunarMonth, y: lunarYear, leap: leap };
   }
-  // Ngày lễ. off = ngày nghỉ cố định theo Điều 112 Bộ luật Lao động 2019 (nghỉ thêm/nghỉ bù do Nhà nước công bố từng năm, app không biết).
+  // Ngày lễ. off = ngày nghỉ cố định theo Điều 112 Bộ luật Lao động 2019 (nghỉ thêm do Nhà nước công bố từng năm, app không biết; nghỉ bù tính ở holidaysOn).
   var SOLAR_HOL = {
     "01-01": ["🎆", "Tết Dương lịch", true], "02-14": ["💝", "Valentine", false], "03-08": ["🌸", "Quốc tế Phụ nữ", false],
     "04-30": ["🇻🇳", "Giải phóng miền Nam", true], "05-01": ["🛠️", "Quốc tế Lao động", true], "06-01": ["🎈", "Quốc tế Thiếu nhi", false],
@@ -537,7 +539,7 @@ var PL = (function () {
     "1-3": ["🧧", "Mùng 3 Tết", true], "1-15": ["🏮", "Rằm tháng Giêng", false], "3-10": ["🏯", "Giỗ Tổ Hùng Vương", true],
     "5-5": ["🍑", "Tết Đoan Ngọ", false], "7-15": ["🪷", "Vu Lan", false], "8-15": ["🏮", "Trung thu", false]
   };
-  function holidaysOn(iso) {
+  function baseHolidays(iso) {
     var out = [], s = SOLAR_HOL[iso.slice(5)], l = solarToLunar(iso);
     if (s) out.push({ icon: s[0], name: s[1], off: s[2] });
     if (!l.leap) {
@@ -546,6 +548,18 @@ var PL = (function () {
       // Giao thừa = ngày cuối tháng Chạp (hôm sau là mùng 1 Tết).
       if (l.m === 12) { var n = solarToLunar(addDays(iso, 1)); if (n.d === 1 && n.m === 1 && !n.leap) out.push({ icon: "🎆", name: "Giao thừa", off: false }); }
     }
+    return out;
+  }
+  // Lễ nghỉ rơi vào T7/CN → nghỉ bù ngày đi làm kế tiếp (không phải T7/CN, không phải lễ nghỉ).
+  // Nhiều lễ dồn cuối tuần thì bù nối tiếp. Ngày nghỉ anh tự thêm không làm dời ngày bù.
+  function holidaysOn(iso) {
+    var out = baseHolidays(iso), queue = [], mine = [];
+    for (var d = addDays(iso, -14); d <= iso; d = addDays(d, 1)) {
+      var offs = baseHolidays(d).filter(function (h) { return h.off; });
+      if (weekendOf(d)) queue = queue.concat(offs);
+      else if (!offs.length && queue.length) { var h = queue.shift(); if (d === iso) mine.push(h); }
+    }
+    mine.forEach(function (h) { out.push({ icon: h.icon, name: "Nghỉ bù lễ " + h.name, off: true, bu: true }); });
     return out;
   }
   // "sat" | "sun" | ""
@@ -568,6 +582,19 @@ var PL = (function () {
   function daysOffOn(offs, iso) {
     return offs.filter(function (o) { return !o.deleted && o.start_date <= iso && iso <= o.end_date; });
   }
+  // Thêm khoảng ngày nghỉ: bỏ ngày đã có (ngày nghỉ đã nhập, ngày lễ nghỉ có sẵn, Thứ 7, CN),
+  // phần còn lại tách thành các đoạn liền nhau. Thêm 1 ngày (start = end) thì luôn giữ.
+  function splitDayOff(offs, start, end) {
+    if (start === end) return { segments: [[start, end]], skipped: [] };
+    var segs = [], skipped = [], cur = null;
+    for (var d = start; d <= end; d = addDays(d, 1)) {
+      var taken = weekendOf(d) || daysOffOn(offs, d).length || holidaysOn(d).some(function (h) { return h.off; });
+      if (taken) { skipped.push(d); cur = null; }
+      else if (cur) cur[1] = d;
+      else { cur = [d, d]; segs.push(cur); }
+    }
+    return { segments: segs, skipped: skipped };
+  }
   // Gộp bản trên máy với bản tải về: mỗi việc giữ bản sửa sau cùng (updated_at).
   // Bản mây mới hơn hoặc bằng → lấy bản mây, bỏ khỏi hàng chờ; bản máy mới hơn → giữ, vẫn trong hàng chờ.
   function mergeTasks(local, remote, pending) {
@@ -586,13 +613,13 @@ var PL = (function () {
     validateTask: validateTask, moveOverdueToToday: moveOverdueToToday, todayProgress: todayProgress,
     monthGrid: monthGrid, countByDay: countByDay, subtaskCount: subtaskCount, mergeTasks: mergeTasks,
     solarToLunar: solarToLunar, holidaysOn: holidaysOn, weekendOf: weekendOf,
-    lunarLabel: lunarLabel, validateDayOff: validateDayOff, daysOffOn: daysOffOn };
+    lunarLabel: lunarLabel, validateDayOff: validateDayOff, daysOffOn: daysOffOn, splitDayOff: splitDayOff };
 })();
 </script>
 
 <script>
 (function () {
-  const APP_VERSION = "1.3.0";
+  const APP_VERSION = "1.3.1";
   const STORE_KEY = "tkb_planner_v1";        // { tasks, pending }
   const SESSION_KEY = "tkb_planner_session"; // phiên Supabase
   // Project Supabase chung với Thu Chi. Khoá publishable được phép công khai; quyền do RLS (mỗi tài khoản chỉ thấy việc của mình).
@@ -751,7 +778,7 @@ var PL = (function () {
   // Lớp màu cho ngày: cuối tuần (sat/sun) + ngày lễ (hol).
   function dayCls(d, hs) { const w = PL.weekendOf(d); return (w ? " " + w : "") + (hs.length ? " hol" : "") + (PL.daysOffOn(offs, d).length ? " doff" : ""); }
   function tagsHtml(hs, d) {
-    return hs.map((h) => '<span class="tag' + (h.off ? " off" : "") + '">' + h.icon + " " + esc(h.name) + (h.off ? " · Nghỉ" : "") + "</span>").join("") +
+    return hs.map((h) => '<span class="tag' + (h.off ? " off" : "") + '">' + h.icon + " " + esc(h.name) + (h.off && !h.bu ? " · Nghỉ" : "") + "</span>").join("") +
       PL.daysOffOn(offs, d).map((o) => '<span class="tag off">🏖️ ' + esc(o.name) + " · Nghỉ</span>").join("");
   }
   function lunarFull(d) { const l = PL.solarToLunar(d); return showLunar ? '<span class="lunar">· ' + l.d + "/" + l.m + (l.leap ? " nhuận" : "") + " âm</span>" : ""; }
@@ -885,17 +912,24 @@ var PL = (function () {
     render();
   });
   $("btnDaysOff").addEventListener("click", () => {
-    $("fldOffName").value = ""; $("fldOffStart").value = today(); $("fldOffEnd").value = today(); $("offErr").textContent = "";
+    $("fldOffName").value = ""; $("fldOffStart").value = today(); $("fldOffEnd").value = today(); $("offErr").textContent = ""; $("offNote").textContent = "";
     renderOffs(); show("offOverlay");
   });
   $("btnOffClose").addEventListener("click", () => hide("offOverlay"));
   $("offForm").addEventListener("submit", (ev) => {
     ev.preventDefault();
     const v = PL.validateDayOff({ name: $("fldOffName").value, start: $("fldOffStart").value, end: $("fldOffEnd").value });
+    $("offNote").textContent = "";
     if (!v.ok) { $("offErr").textContent = v.error; return; }
-    const o = Object.assign({ id: crypto.randomUUID(), deleted: false, created_at: stamp(), updated_at: stamp() }, v.value);
-    offs.push(o); $("fldOffName").value = ""; $("offErr").textContent = "";
-    markChanged([o.id], pendingOffs);
+    const sp = PL.splitDayOff(offs, v.value.start_date, v.value.end_date);
+    if (!sp.segments.length) { $("offErr").textContent = "Các ngày này đều đã nghỉ sẵn (ngày nghỉ đã có, ngày lễ, Thứ 7, CN). Không thêm."; return; }
+    const ids = sp.segments.map(([a, b]) => {
+      const o = { id: crypto.randomUUID(), name: v.value.name, start_date: a, end_date: b, deleted: false, created_at: stamp(), updated_at: stamp() };
+      offs.push(o); return o.id;
+    });
+    $("fldOffName").value = ""; $("offErr").textContent = "";
+    if (sp.skipped.length) $("offNote").textContent = "Đã bỏ " + sp.skipped.length + " ngày trùng: " + sp.skipped.map((d) => d.slice(8) + "/" + d.slice(5, 7)).join(", ") + ".";
+    markChanged(ids, pendingOffs);
   });
   $("offList").addEventListener("click", (ev) => {
     const b = ev.target.closest("[data-offdel]");

@@ -208,5 +208,42 @@ test("T21 daysOffOn", () => {
   assert.equal(PL.daysOffOn(offs, "2027-02-11").length, 0);
 });
 
+test("T22 splitDayOff", () => {
+  // Tết 2027: mùng 1–3 = 06 (T7), 07 (CN), 08/02, nghỉ bù 09, 10 → bỏ hết, còn 04–05.
+  let r = PL.splitDayOff([], "2027-02-04", "2027-02-12");
+  assert.deepEqual(plain(r.segments), [["2027-02-04", "2027-02-05"], ["2027-02-11", "2027-02-12"]]);
+  assert.deepEqual(plain(r.skipped), ["2027-02-06", "2027-02-07", "2027-02-08", "2027-02-09", "2027-02-10"]);
+  // Trùng ngày nghỉ đã nhập; ngày đã xoá thì không tính.
+  const offs = [{ id: "a", start_date: "2027-03-03", end_date: "2027-03-03", deleted: false },
+    { id: "b", start_date: "2027-03-01", end_date: "2027-03-01", deleted: true }];
+  r = PL.splitDayOff(offs, "2027-03-01", "2027-03-05");
+  assert.deepEqual(plain(r.segments), [["2027-03-01", "2027-03-02"], ["2027-03-04", "2027-03-05"]]);
+  // 1 ngày lẻ: luôn thêm, kể cả ngày lễ hoặc ngày đã nhập.
+  assert.deepEqual(plain(PL.splitDayOff(offs, "2027-02-08", "2027-02-08")), { segments: [["2027-02-08", "2027-02-08"]], skipped: [] });
+  assert.deepEqual(plain(PL.splitDayOff(offs, "2027-03-03", "2027-03-03").segments), [["2027-03-03", "2027-03-03"]]);
+  // Cả khoảng đều trùng (T7 + CN) → không còn đoạn nào.
+  r = PL.splitDayOff([], "2027-01-02", "2027-01-03");
+  assert.equal(r.segments.length, 0); assert.equal(r.skipped.length, 2);
+  // Qua năm: 31/12 (T5) giữ, 1/1 lễ, 2–3 cuối tuần, 4/1 giữ.
+  r = PL.splitDayOff([], "2026-12-31", "2027-01-04");
+  assert.deepEqual(plain(r.segments), [["2026-12-31", "2026-12-31"], ["2027-01-04", "2027-01-04"]]);
+  // Không có ngày trùng → giữ nguyên 1 đoạn.
+  r = PL.splitDayOff([], "2027-03-01", "2027-03-05");
+  assert.deepEqual(plain(r.segments), [["2027-03-01", "2027-03-05"]]); assert.equal(r.skipped.length, 0);
+});
+
+test("T23 nghỉ bù lễ rơi vào T7, CN", () => {
+  const bu = (d) => plain(PL.holidaysOn(d).filter((h) => h.bu).map((h) => h.name));
+  assert.deepEqual(bu("2026-04-27"), ["Nghỉ bù lễ Giỗ Tổ Hùng Vương"]);   // Giỗ Tổ CN 26/4 → T2
+  assert.deepEqual(bu("2027-02-09"), ["Nghỉ bù lễ Mùng 1 Tết"]);          // mùng 1 T7, mùng 2 CN, mùng 3 T2
+  assert.deepEqual(bu("2027-02-10"), ["Nghỉ bù lễ Mùng 2 Tết"]);
+  assert.deepEqual(bu("2027-02-08"), []);                                  // mùng 3 vẫn là lễ, không bù
+  assert.deepEqual(bu("2028-05-02"), ["Nghỉ bù lễ Giải phóng miền Nam"]);  // 30/4 CN, 1/5 T2 lễ → T3
+  assert.deepEqual(bu("2028-09-04"), ["Nghỉ bù lễ Quốc khánh"]);          // 2/9 T7 → T2
+  assert.deepEqual(bu("2026-02-14"), []);                                  // Valentine T7: không phải lễ nghỉ
+  const h = PL.holidaysOn("2027-02-09").find((x) => x.bu);
+  assert.equal(h.off, true);
+});
+
 console.log(`\n${pass} đạt, ${fail} lỗi`);
 if (fail) process.exit(1);
