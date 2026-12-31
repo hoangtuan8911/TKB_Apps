@@ -722,3 +722,10 @@ input.ai, select.ai { background: var(--warn-bg); border-color: var(--warn); }
 /* Nút sổ 🏠/👤 (trái tháng) và nút 📷 Chọn từ ảnh (phải tháng): tròn, cùng cỡ. */
 .mn .scope-btn, .mn .cam-btn { font-size: 18px; }
 .mn .cam-btn:disabled { opacity: 0.6; }
+
+/* Điện thoại: nhường chỗ cho nút ⌂ và Apps, tên app xuống 2 dòng nếu cần. */
+@media (max-width: 560px) {
+  .brand-logo { display: none; }
+  .brand h1 { font-size: 15px; white-space: normal; }
+  .apps-btn { padding-left: 8px; padding-right: 8px; font-size: 13px; }
+}
