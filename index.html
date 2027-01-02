@@ -33,7 +33,7 @@
     flex: 1; margin: 0; font-size: 1.05rem; font-weight: 800;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .btn-home, .btn-refresh {
+  .btn-home {
     width: 36px; height: 36px; padding: 0; border: none; border-radius: 10px;
     display: inline-flex; align-items: center; justify-content: center;
     color: #fff; font-size: 1.15rem; font-weight: 700; cursor: pointer;
@@ -42,7 +42,6 @@
   .btn-home { background: #334155; }
   /* Trang chủ: nút Home (icon ngôi nhà + chữ) về trang CV. */
   #btnHome { width: auto; flex: none; padding: 0 12px; gap: 5px; font-size: 0.95rem; background: #3b82f6; }
-  .btn-refresh { background: #475569; }
   .wrap {
     min-height: calc(100vh - 52px); min-height: calc(100dvh - 52px);
     display: flex; justify-content: center;
@@ -131,7 +130,6 @@
   <header class="topbar">
     <a id="btnHome" class="btn-home" href="https://laihoangtuan.com/" aria-label="Home" title="Home"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg><span>Home</span></a>
     <h1>TKB_Apps</h1>
-    <button id="btnRefresh" class="btn-refresh" type="button" aria-label="Làm mới" title="Làm mới">↻</button>
   </header>
   <div class="wrap">
     <div class="inner">
@@ -354,10 +352,6 @@
     confirmAction = null;
     hide("confirmOverlay");
   });
-  document.getElementById("btnRefresh").addEventListener("click", function () {
-    if (window.tkbHardRefresh) window.tkbHardRefresh();
-    else location.reload();
-  });
 
   // Đăng nhập chung (tkb-sso.js).
   const SSO = window.TKB_SSO;
@@ -381,6 +375,30 @@
     SSO.logVisit("apps");
   }
   renderLogin();
+})();
+</script>
+<script>
+// Kéo xuống để tải lại: chỉ khi mở từ bookmark màn hình chính (Safari thường đã có sẵn).
+(function(){
+  if (!(navigator.standalone || matchMedia("(display-mode: standalone)").matches)) return;
+  var LIMIT = 70, y0 = null, d = 0;
+  var tip = document.createElement("div");
+  tip.textContent = "↻";
+  tip.style.cssText = "position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 70px);z-index:999;width:38px;height:38px;margin-left:-19px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 20px/1 system-ui,sans-serif;background:#334155;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .15s";
+  document.body.appendChild(tip);
+  addEventListener("touchstart", function(e){ y0 = (scrollY <= 0 && e.touches.length === 1) ? e.touches[0].clientY : null; d = 0; }, {passive:true});
+  addEventListener("touchmove", function(e){
+    if (y0 === null) return;
+    d = e.touches[0].clientY - y0;
+    tip.style.opacity = d > 10 ? Math.min(d / LIMIT, 1) : 0;
+    tip.style.transform = "rotate(" + Math.max(d, 0) * 3 + "deg)";
+    tip.style.background = d >= LIMIT ? "#2563eb" : "#334155";
+  }, {passive:true});
+  addEventListener("touchend", function(){
+    if (y0 !== null && d >= LIMIT) { if (window.tkbHardRefresh) window.tkbHardRefresh(); else location.reload(); }
+    else tip.style.opacity = 0;
+    y0 = null;
+  });
 })();
 </script>
 </body>
