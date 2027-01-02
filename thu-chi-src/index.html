@@ -18,5 +18,44 @@
     <div id="root"></div>
     <script src="../tkb-sso.js"></script>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+    // Kéo xuống để tải lại: chỉ khi mở từ bookmark màn hình chính (Safari thường đã có sẵn).
+    (function(){
+      if (!(navigator.standalone || matchMedia("(display-mode: standalone)").matches)) return;
+      var LIMIT = 70, y0 = null, x0 = 0, d = 0;
+      var tip = document.createElement("div");
+      tip.textContent = "↻";
+      tip.style.cssText = "position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 70px);z-index:9999;width:38px;height:38px;margin-left:-19px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 20px/1 system-ui,sans-serif;background:#334155;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .15s";
+      document.body.appendChild(tip);
+      // Chỉ bắt đầu khi trang (và khung cuộn chứa chỗ chạm) đang ở đầu, không chạm trong hộp nổi, không đang gõ.
+      function atTop(el) {
+        if (scrollY > 0) return false;
+        var a = document.activeElement;
+        if (a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) return false;
+        for (; el && el !== document.body && el.nodeType === 1; el = el.parentElement) {
+          if (el.scrollTop > 0 || getComputedStyle(el).position === "fixed") return false;
+        }
+        return true;
+      }
+      addEventListener("touchstart", function(e){
+        d = 0;
+        y0 = (e.touches.length === 1 && atTop(e.target)) ? e.touches[0].clientY : null;
+        if (y0 !== null) x0 = e.touches[0].clientX;
+      }, {passive:true});
+      addEventListener("touchmove", function(e){
+        if (y0 === null) return;
+        d = e.touches[0].clientY - y0;
+        if (Math.abs(e.touches[0].clientX - x0) > Math.max(d, 0)) { y0 = null; tip.style.opacity = 0; return; }
+        tip.style.opacity = d > 10 ? Math.min(d / LIMIT, 1) : 0;
+        tip.style.transform = "rotate(" + Math.max(d, 0) * 3 + "deg)";
+        tip.style.background = d >= LIMIT ? "#2563eb" : "#334155";
+      }, {passive:true});
+      addEventListener("touchend", function(){
+        if (y0 !== null && d >= LIMIT) { location.reload(); }
+        else tip.style.opacity = 0;
+        y0 = null;
+      });
+    })();
+    </script>
   </body>
 </html>

@@ -11,6 +11,13 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.4.2",
+    date: "2027-01-02",
+    items: [
+      "Kéo xuống ở đầu trang để tải lại (khi mở từ bookmark hoặc icon Màn hình chính), bỏ nút ↻.",
+    ],
+  },
+  {
     version: "1.4.1",
     date: "2027-01-01",
     items: [
