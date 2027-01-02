@@ -364,5 +364,66 @@ test("T30 Đêm giao thừa Tết Nguyên Đán là ngày nghỉ (1.4.5)", () =>
   assert.ok(r.off.some((x) => x.date === "2027-02-05" && x.name === "Đêm giao thừa") && !r.ev.some((x) => x.date === "2027-02-05"));
 });
 
+// ---- 1.6.0 Kế hoạch PDCA ----
+const PH = { P: { s: "2027-01-01", e: "2027-01-15" }, D: { s: "2027-01-10", e: "2027-05-31" }, C: { s: "2027-03-01", e: "2027-06-15" }, A: { s: "2027-06-10", e: "2027-06-30" } };
+test("T31 validatePlan: tên, ngày giai đoạn, chỉ tiêu", () => {
+  assert.equal(PL.validatePlan({ name: "  ", phases: PH }).error, "Chưa nhập tên kế hoạch.");
+  assert.equal(PL.validatePlan({ name: "HSK", phases: { P: PH.P, D: PH.D, C: PH.C } }).error, "Chưa nhập đủ ngày của giai đoạn A.");
+  assert.equal(PL.validatePlan({ name: "HSK", phases: Object.assign({}, PH, { D: { s: "2027-05-01", e: "2027-04-01" } }) }).error, "Giai đoạn D: đến ngày phải sau từ ngày.");
+  assert.equal(PL.validatePlan({ name: "HSK", phases: PH, metrics: [{ id: "m", name: "Từ", kind: "num", target: "0" }] }).ok, false);
+  const v = PL.validatePlan({ name: " HSK 1 ", phases: PH, metrics: [{ id: "m1", name: "Từ vựng", kind: "num", target: "1,500", unit: "từ" }, { id: "m2", name: "Giao tiếp", kind: "text", goal: "tự giới thiệu 2 phút" }] });
+  assert.equal(v.ok, true);
+  assert.equal(v.value.name, "HSK 1");
+  assert.deepEqual(plain(v.value.metrics), [{ id: "m1", name: "Từ vựng", kind: "num", target: 1500, unit: "từ" }, { id: "m2", name: "Giao tiếp", kind: "text", goal: "tự giới thiệu 2 phút" }]);
+  assert.deepEqual(plain(PL.planRange({ phases: PH })), { s: "2027-01-01", e: "2027-06-30" });
+});
+test("T32 planProgress: % từng giai đoạn và cả kế hoạch", () => {
+  const plan = { id: "p1", phases: PH, reviews: [] };
+  const tk = (id, phase, done, o) => T(Object.assign({ id, plan_id: "p1", phase, done }, o));
+  const list = [tk("a", "P", true), tk("b", "P", true), tk("c", "D", true), tk("d", "D", false), tk("e", "D", false), tk("f", "D", false),
+    tk("g", "D", true, { deleted: true }), T({ id: "h", done: true }), tk("i", "A", true, { plan_id: "p2" })];
+  const r = PL.planProgress(plan, list);
+  assert.equal(r.phases.P.pct, 100); assert.equal(r.phases.D.pct, 25);
+  assert.equal(r.done, 3); assert.equal(r.total, 6); assert.equal(r.pct, 50);
+  const e = PL.planProgress(plan, []);
+  assert.equal(e.total, 0); assert.equal(e.pct, 0);
+  const rv = PL.planProgress({ id: "p1", phases: PH, reviews: [{ id: "r1", date: "2027-03-01", done: true }, { id: "r2", date: "2027-04-01", done: false }] }, []);
+  assert.equal(rv.phases.C.total, 2); assert.equal(rv.phases.C.pct, 50);
+});
+test("T33 phaseState: chưa tới / đang làm / xong / trễ", () => {
+  const p = { s: "2027-01-10", e: "2027-05-31" };
+  assert.equal(PL.phaseState(p, { done: 1, total: 4 }, "2027-06-01"), "late");
+  assert.equal(PL.phaseState(p, { done: 0, total: 0 }, "2027-06-01"), "late");
+  assert.equal(PL.phaseState(p, { done: 0, total: 4 }, "2027-01-09"), "wait");
+  assert.equal(PL.phaseState(p, { done: 1, total: 4 }, "2027-01-10"), "go");
+  assert.equal(PL.phaseState(p, { done: 1, total: 4 }, "2027-05-31"), "go");
+  assert.equal(PL.phaseState(p, { done: 4, total: 4 }, "2027-06-05"), "done");
+});
+test("T34 chỉ tiêu số: % so mục tiêu, đọc số có dấu phẩy", () => {
+  const m = { kind: "num", target: 1000000 };
+  assert.deepEqual(plain(PL.metricPct(m, "600,000")), { pct: 60, bad: false });
+  assert.deepEqual(plain(PL.metricPct(m, 400000)), { pct: 40, bad: true });
+  assert.equal(PL.metricPct(m, ""), null);
+  assert.equal(PL.metricPct({ kind: "text", goal: "x" }, "600"), null);
+  assert.equal(PL.parseNum("1,000,000"), 1000000); assert.equal(PL.parseNum("1,234.5"), 1234.5); assert.ok(isNaN(PL.parseNum("abc")));
+  assert.equal(PL.fmtNum(1234567.5), "1,234,567.5"); assert.equal(PL.fmtNum(600), "600");
+});
+test("T35 reviewsOn: mốc review đúng ngày, bỏ kế hoạch đã xoá", () => {
+  const plans = [{ id: "p1", name: "HSK", reviews: [{ id: "r1", date: "2027-03-01" }, { id: "r2", date: "2027-04-01" }] },
+    { id: "p2", name: "Xoá", deleted: true, reviews: [{ id: "r3", date: "2027-03-01" }] }];
+  const r = PL.reviewsOn(plans, "2027-03-01");
+  assert.equal(r.length, 1); assert.equal(r[0].plan.id, "p1"); assert.equal(r[0].review.id, "r1");
+  assert.equal(PL.reviewsOn(plans, "2027-03-02").length, 0);
+});
+test("T36 newCycle: vòng mới chép mục tiêu + chỉ tiêu, không chép việc, đóng vòng cũ", () => {
+  const old = { id: "p1", name: "HSK 1", goal: "Thi đạt", phases: PH, metrics: [{ id: "m1", name: "Từ", kind: "num", target: 1500, unit: "từ" }],
+    reviews: [{ id: "r1", date: "2027-03-01", done: true }], act_note: "x", status: "active", cycle: 1 };
+  const r = PL.newCycle(old, "p9", "2027-07-01T00:00:00Z");
+  assert.equal(r.plan.name, "HSK 1 (vòng 2)"); assert.equal(r.plan.cycle, 2); assert.equal(r.plan.parent_id, "p1");
+  assert.deepEqual(plain(r.plan.metrics), plain(old.metrics)); assert.deepEqual(plain(r.plan.reviews), []); assert.deepEqual(plain(r.plan.phases), {});
+  assert.equal(r.plan.status, "active"); assert.equal(r.old.status, "done"); assert.equal(old.status, "active");
+  assert.equal(PL.newCycle(Object.assign({}, old, { name: "HSK 1 (vòng 2)", cycle: 2 }), "p10", "x").plan.name, "HSK 1 (vòng 3)");
+});
+
 console.log(`\n${pass} đạt, ${fail} lỗi`);
 if (fail) process.exit(1);

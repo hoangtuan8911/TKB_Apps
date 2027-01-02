@@ -135,7 +135,7 @@ Không có phím xem mã nguồn (bỏ ở 1.12.2 theo quy tắc mới của anh
 
 > Bàn giao cho Cursor: thư mục `theo-doi-luong/` do Claude viết. Trong `index.html`, `emptyBangLuong(appId)` và `validBangLuong(data, appId)` (giữ tên cũ) dựng / kiểm tra dữ liệu Theo dõi lương, `appId` bắt buộc. Thư mục `bang-luong/` đã xoá 26/12/2026 theo lời Nick; lấy lại từ lịch sử git nếu cần.
 
-### Planner (`planner/index.html`) — 1.4.7, 31/12/2026
+### Planner (`planner/index.html`) — 1.6.0, 02/01/2027
 
 Việc cần làm theo ngày, xem theo tuần (Thứ 2 → CN), dùng chung trên iPhone và máy tính. Nick chọn mẫu B: máy tính và iPhone cùng là danh sách dọc theo ngày (rộng tối đa 720px). Thanh trên màu tím `#6d28d9`, có nút **?** (Hướng dẫn), **↻**, **⌂**, dòng phiên bản bấm ra **Có gì mới**. Không logo (Nick để sau).
 
@@ -156,6 +156,7 @@ Việc cần làm theo ngày, xem theo tuần (Thứ 2 → CN), dùng chung trê
 - **Đêm giao thừa (1.4.4–1.4.5):** cả 2 Tết ghi "Đêm giao thừa" (Nick chốt). 31/12 dương: 🥂, chỉ là sự kiện. Ngày cuối tháng Chạp: 🎆, `off: true` (Nick: Tết luôn nghỉ giao thừa + mùng 1–3), nên có nghỉ bù khi rơi T7/CN và bị bỏ khi thêm khoảng ngày nghỉ.
 - **Sửa ngày nghỉ (1.4.6):** trong Các sự kiện, dòng ngày nghỉ Nick thêm có `data-offedit` → `fillOffEdit(o)` (tên, từ/đến, icon; khoá loại sự kiện). Lưu sửa: `splitDayOff` với các ngày nghỉ khác (bỏ chính nó), đoạn đầu ghi vào bản cũ, đoạn sau thành bản mới cùng tên/icon; sửa xong quay về danh sách.
 - **Chạm nhãn (1.4.7):** nhãn ngày nghỉ/sự kiện của Nick ở khung ngày (xem tuần và tháng) có `data-tagoff` / `data-tagev`, chạm → mở khung sửa (`editFromTag`, lưu/huỷ thì đóng khung). Khung sửa có nút Xoá `#btnSpDelete`. Nhãn lễ có sẵn không chạm được.
+- **Kế hoạch PDCA (1.6.0, Nick duyệt 02/01/2027):** nút thanh dưới `#btnPlans` "🎯 Kế hoạch" (6 nút) mở `#planView` (ẩn lịch, `planOpen`). Bảng Supabase `public.planner_plans` (`id`, `user_id` mặc định `auth.uid()`, `name` 1–100, `goal` ≤1000, `phases` jsonb `{P|D|C|A: {s, e}}`, `metrics` jsonb `[{id, name, kind num|text, target, unit | goal}]`, `reviews` jsonb `[{id, date, done, results {metricId: số|chữ}, note}]`, `act_note` ≤1000, `status` active|done, `cycle`, `parent_id`, `deleted`, `created_at`, `updated_at`; RLS như `planner_events`, không DELETE). `planner_tasks` thêm `plan_id` uuid null, `phase` P|D|C|A null. Hàm: `PL.validatePlan`, `planRange`, `planProgress` (% theo việc xong; C tính thêm mốc review), `phaseState` (wait/go/done/late), `metricPct` (dưới 50% = đỏ), `reviewsOn`, `newCycle`, `timeline`, `parseNum`, `fmtNum`. Việc của kế hoạch hiện trên lịch có nhãn `.ptag` `data-plan` (chạm mở kế hoạch); mốc review là nhãn `data-tagrv` "🔍 Review" và icon 🔍 ở ô tháng (chạm mở `#reviewOverlay`). Xoá kế hoạch là xoá mềm, việc của nó vẫn giữ. Ô số chèn phẩy khi gõ (`liveNum`).
 - **Ngoài phạm vi (tới 1.1.0):** nhắc giờ, thói quen, mục tiêu, việc lặp lại, thống kê, kéo thả, nhãn, xuất file, Backup hub (dữ liệu nằm trên Supabase nên Planner không có trong `APPS`).
 
 ### Chi phí công tác (`chi-phi-cong-tac/index.html`) — 1.0.0, 31/12/2026

@@ -90,7 +90,7 @@
   .build-info { display: none; } /* giờ cập nhật đã hiện ở dòng phiên bản trên cùng */
   /* thanh dưới */
   .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; display: flex; align-items: flex-end; background: #fff; border-top: 1px solid var(--line); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
-  .tabbar button { flex: 1; min-width: 0; border: none; background: none; font: inherit; font-size: 0.7rem; font-weight: 700; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 2px 0; cursor: pointer; }
+  .tabbar button { flex: 1; min-width: 0; border: none; background: none; font: inherit; font-size: 0.66rem; font-weight: 700; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 2px 0; cursor: pointer; }
   .tabbar button i { font-style: normal; font-size: 1.3rem; line-height: 1.2; }
   .tabbar button.on { color: var(--accent); }
   .tabbar .plus i { width: 50px; height: 50px; margin-top: -22px; border-radius: 50%; background: #c2410c; color: #fff; display: grid; place-items: center; font-size: 1.7rem; box-shadow: 0 3px 10px rgba(0,0,0,.22); }
@@ -190,6 +190,42 @@
   .subl .srow.d .sck { background: #16a34a; border-color: #16a34a; }
   .subl .sdel { border: none; background: none; color: var(--muted); font-size: 1rem; cursor: pointer; padding: 4px 6px; }
   input[type="time"] { height: 44px; min-height: 44px; max-height: 44px; padding: 0 10px; line-height: 42px; display: block; -webkit-appearance: none; appearance: none; }
+  /* kế hoạch PDCA */
+  :root { --P: #2563eb; --D: #16a34a; --C: #d97706; --A: #db2777; }
+  .plrow { background: #fff; border: 1px solid #ddd6fe; border-radius: 12px; padding: 9px 10px; margin-bottom: 8px; cursor: pointer; }
+  .plrow.dn { opacity: 0.65; }
+  .plrow .h, .plcard .h { display: flex; justify-content: space-between; gap: 8px; font-weight: 800; }
+  .plrow .h span, .plcard .h span { overflow-wrap: anywhere; }
+  .plrow .bar, .plcard .bar, .phc .bar { margin: 6px 0 4px; }
+  .pmut { font-size: 0.78rem; color: var(--muted); overflow-wrap: anywhere; }
+  .red { color: var(--overdue); font-weight: 800; } .grn { color: #15803d; font-weight: 800; }
+  .plhead { display: flex; gap: 6px; margin-bottom: 8px; } .plhead .grow { flex: 1; }
+  .plcard { background: #fff; border: 1px solid #ddd6fe; border-radius: 12px; padding: 10px; margin-bottom: 8px; }
+  .plcard .goal { margin: 6px 0 0; font-size: 0.88rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .tl { position: relative; height: 24px; border-radius: 6px; background: #f1f5f9; margin: 10px 0 2px; }
+  .tl span { position: absolute; top: 3px; height: 18px; border-radius: 4px; color: #fff; font-size: 0.66rem; font-weight: 800; text-align: center; line-height: 18px; overflow: hidden; }
+  .tl span.C { opacity: 0.85; } .tl .now { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--overdue); }
+  .phc { background: #fff; border: 1px solid var(--line); border-left: 5px solid var(--c); border-radius: 12px; padding: 9px 10px; margin-bottom: 8px; }
+  .phc .bar i { background: var(--c); }
+  .phc .hd { display: flex; align-items: center; gap: 6px; font-weight: 800; margin-bottom: 2px; }
+  .phc .hd b { background: var(--c); color: #fff; border-radius: 6px; padding: 0 7px; font-size: 0.82rem; }
+  .pst { margin-left: auto; font-size: 0.72rem; font-weight: 800; border-radius: 99px; padding: 1px 8px; white-space: nowrap; }
+  .pst.done { background: #dcfce7; color: #166534; } .pst.go { background: #ede9fe; color: #5b21b6; } .pst.late { background: #fee2e2; color: var(--overdue); } .pst.wait { background: #f1f5f9; color: #475569; }
+  .phc .padd { border: none; background: none; color: var(--accent); font-weight: 800; font-size: 0.85rem; padding: 4px 0; cursor: pointer; }
+  .mline { font-size: 0.82rem; margin: 3px 0; overflow-wrap: anywhere; }
+  .rvrow { display: flex; gap: 8px; align-items: center; border: 1px solid #fde68a; background: #fffbeb; border-radius: 10px; padding: 6px 8px; margin: 5px 0; cursor: pointer; font-size: 0.88rem; }
+  .rvrow span { flex: 1; } .rvrow small { font-weight: 800; }
+  .actnote { font-size: 0.85rem; white-space: pre-wrap; overflow-wrap: anywhere; margin: 4px 0; }
+  .task .ptag { display: inline-block; font-size: 0.7rem; font-weight: 800; border-radius: 99px; padding: 0 7px; margin-left: 6px; background: #ede9fe; color: #5b21b6; white-space: nowrap; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 2px; }
+  .day h4 .tag.rv { background: #fef3c7; color: #92400e; }
+  .mrow { border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; margin: 6px 0; background: #faf5ff; }
+  .mrow .two { display: flex; gap: 6px; margin-top: 6px; } .mrow .two > * { flex: 1; min-width: 0; }
+  .mrow .top { display: flex; gap: 6px; } .mrow .top select { flex: 0 0 96px; } .mrow .top input { flex: 1; min-width: 0; }
+  .mrow .mdel { border: none; background: none; color: var(--muted); font-size: 1rem; cursor: pointer; padding: 0 6px; }
+  .phrow { display: flex; gap: 6px; align-items: center; margin: 4px 0; } .phrow b { flex: 0 0 26px; text-align: center; color: #fff; border-radius: 6px; padding: 4px 0; }
+  .phrow input { flex: 1; min-width: 0; }
+  .rvres { margin: 6px 0; } .rvres .pc { font-weight: 800; margin-left: 6px; }
+  .tline { font-size: 0.85rem; font-weight: 800; color: #5b21b6; margin: 2px 0 0; }
   .hidden { display: none !important; }
 </style>
 </head>
@@ -206,13 +242,13 @@
 
   <div class="wrap">
     <section id="mainView" class="hidden">
-      <div class="nav">
+      <div class="nav" id="navBar">
         <button class="btn" id="btnPrev" type="button" aria-label="Trước">◀</button>
         <div class="wk" id="weekLabel"></div>
         <button class="btn" id="btnNext" type="button" aria-label="Sau">▶</button>
         <button class="btn btn-primary" id="btnToday" type="button">Hôm nay</button>
       </div>
-      <div class="prog"><div class="l"><span id="progLabel"></span><span id="progText"></span></div><div class="bar"><i id="progBar"></i></div>
+      <div class="prog" id="progBox"><div class="l"><span id="progLabel"></span><span id="progText"></span></div><div class="bar"><i id="progBar"></i></div>
         <form class="qa" id="qaForm">
           <input id="fldQuick" type="text" maxlength="200" placeholder="Thêm nhanh việc hôm nay…" autocomplete="off" aria-label="Thêm nhanh việc hôm nay">
           <button class="btn btn-primary" type="submit" aria-label="Thêm">＋</button>
@@ -222,12 +258,14 @@
       <div id="dayList"></div>
       <div id="monthView" class="hidden"><div class="mgrid" id="monthGrid"></div><div id="monthDay"></div></div>
       <div id="nodueBox" class="box nd hidden"><h3 id="nodueTitle"></h3><div id="nodueList"></div></div>
+      <div id="planView" class="hidden"></div>
       <div class="sync" id="syncLine"></div>
       <nav class="tabbar">
         <button type="button" id="btnWeek" class="on"><i>📋</i>Tuần</button>
         <button type="button" id="btnMonth"><i>🗓️</i>Tháng</button>
         <button type="button" id="btnAdd" class="plus"><i>＋</i>Thêm việc</button>
         <button type="button" id="btnDaysOff"><i>🎉</i>Ngày đặc biệt</button>
+        <button type="button" id="btnPlans"><i>🎯</i>Kế hoạch</button>
         <button type="button" id="btnMore"><i>☰</i>Khác</button>
       </nav>
     </section>
@@ -238,6 +276,7 @@
     <div class="card">
       <h2 id="taskTitle">Thêm việc</h2>
       <form id="taskForm">
+        <p class="tline hidden" id="taskPlanLine"></p>
         <label for="fldTitle">Tên việc</label>
         <input id="fldTitle" type="text" maxlength="200" autocomplete="off">
         <label for="fldDue">Ngày hạn và giờ (giờ không bắt buộc)</label>
@@ -324,6 +363,53 @@
     </div>
   </div>
 
+  <div id="planOverlay" class="overlay hidden">
+    <div class="card">
+      <h2 id="plTitle">Kế hoạch mới</h2>
+      <form id="planForm">
+        <label for="fldPlName">Tên kế hoạch</label>
+        <input id="fldPlName" type="text" maxlength="100" autocomplete="off" placeholder="Vd: Học tiếng Hoa HSK 1">
+        <label for="fldPlGoal">P · Mục tiêu</label>
+        <textarea id="fldPlGoal" maxlength="1000" placeholder="Muốn đạt gì, vì sao"></textarea>
+        <label>Chỉ tiêu (cách đo thành công)</label>
+        <div id="plMetrics"></div>
+        <button class="btn btn-light" type="button" id="btnPlMetricAdd">＋ Chỉ tiêu</button>
+        <label>Lịch từng giai đoạn (từ ngày – đến ngày)</label>
+        <div class="phrow"><b style="background:var(--P)">P</b><input id="fldPhPs" type="date" aria-label="P từ ngày"><input id="fldPhPe" type="date" aria-label="P đến ngày"></div>
+        <div class="phrow"><b style="background:var(--D)">D</b><input id="fldPhDs" type="date" aria-label="D từ ngày"><input id="fldPhDe" type="date" aria-label="D đến ngày"></div>
+        <div class="phrow"><b style="background:var(--C)">C</b><input id="fldPhCs" type="date" aria-label="C từ ngày"><input id="fldPhCe" type="date" aria-label="C đến ngày"></div>
+        <div class="phrow"><b style="background:var(--A)">A</b><input id="fldPhAs" type="date" aria-label="A từ ngày"><input id="fldPhAe" type="date" aria-label="A đến ngày"></div>
+        <p class="hint">Các giai đoạn được chồng lên nhau, vd vừa làm (D) vừa review (C).</p>
+        <label for="fldPlAct">A · Ghi chú điều chỉnh</label>
+        <textarea id="fldPlAct" maxlength="1000" placeholder="Không bắt buộc, ghi khi review xong"></textarea>
+        <p class="err" id="plErr"></p>
+        <div class="row-btns">
+          <button class="btn btn-primary grow" type="submit" id="btnPlSave">Lưu</button>
+          <button class="btn" type="button" id="btnPlCancel">Huỷ</button>
+          <button class="btn btn-danger hidden" type="button" id="btnPlDelete">Xoá</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="reviewOverlay" class="overlay hidden">
+    <div class="card">
+      <h2 id="rvTitle">Mốc review</h2>
+      <form id="reviewForm">
+        <p class="tline" id="rvPlan"></p>
+        <label for="fldRvDate">Ngày review</label>
+        <input id="fldRvDate" type="date">
+        <div id="rvResults"></div>
+        <p class="err" id="rvErr"></p>
+        <div class="row-btns">
+          <button class="btn btn-primary grow" type="submit" id="btnRvSave">Lưu</button>
+          <button class="btn" type="button" id="btnRvCancel">Huỷ</button>
+          <button class="btn btn-danger hidden" type="button" id="btnRvDelete">Xoá mốc</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="moreOverlay" class="overlay hidden">
     <div class="card">
       <h2>Khác</h2>
@@ -353,6 +439,7 @@
     <div class="card">
       <h2>Có gì mới</h2>
       <ul>
+        <li><b>1.6.0 (02/01/2027):</b> thêm <b>🎯 Kế hoạch</b> dài hạn kiểu PDCA: lịch 4 giai đoạn, % theo việc đã xong, chỉ tiêu số và chữ, mốc review hiện trên lịch, mở vòng mới. Việc của kế hoạch hiện trên lịch như việc thường. Đồng bộ 2 máy.</li>
         <li><b>1.5.2 (02/01/2027):</b> kéo xuống ở đầu trang để tải lại (khi mở từ bookmark màn hình chính), bỏ nút ↻.</li>
         <li><b>1.5.1 (01/01/2027):</b> nút Home đổi sang icon ngôi nhà kèm chữ Home cho dễ nhìn.</li>
         <li><b>1.5.0 (31/12/2026):</b> dùng tài khoản chung của trang: đăng nhập 1 lần ở Home là vào, không còn đăng nhập riêng trong Planner. Dữ liệu trên máy tách theo tài khoản.</li>
@@ -387,7 +474,7 @@
       </ul>
       <h3>Thanh dưới cùng</h3>
       <ul>
-        <li><b>📋 Tuần</b>, <b>🗓️ Tháng</b>: đổi kiểu xem. <b>＋ Thêm việc</b>: mở khung thêm việc. <b>🎉 Ngày đặc biệt</b>: ngày nghỉ công ty và sự kiện. <b>☰ Khác</b>: bật/tắt ngày âm, Các sự kiện, Có gì mới, Đăng xuất.</li>
+        <li><b>📋 Tuần</b>, <b>🗓️ Tháng</b>: đổi kiểu xem. <b>＋ Thêm việc</b>: mở khung thêm việc. <b>🎉 Ngày đặc biệt</b>: ngày nghỉ công ty và sự kiện. <b>🎯 Kế hoạch</b>: kế hoạch dài hạn kiểu PDCA. <b>☰ Khác</b>: bật/tắt ngày âm, Các sự kiện, Có gì mới, Đăng xuất.</li>
       </ul>
       <h3>Xem theo tuần</h3>
       <ul>
@@ -408,6 +495,17 @@
         <li>Âm lịch: tháng nhuận không tính; sự kiện ngày 30 mà năm đó tháng chỉ có 29 ngày thì hiện ngày 29. Dương lịch: 29/2 năm không nhuận hiện ngày 28/2.</li>
         <li><b>Chạm nhãn</b> ngày nghỉ hoặc sự kiện của anh (gạch chân chấm) ở khung ngày dưới lịch để sửa hoặc xoá; nhãn ngày lễ có sẵn chỉ để xem.</li>
         <li><b>☰ Khác → 📋 Các sự kiện</b>: danh sách 12 tháng tới, chọn <b>Ngày nghỉ</b> (ngày lễ nghỉ có sẵn, nghỉ bù và ngày nghỉ anh thêm) hoặc <b>Sự kiện</b> (sự kiện anh thêm và các ngày lễ khác). Mục "Có sẵn" chỉ để xem. Chạm ngày nghỉ hoặc sự kiện anh đã nhập để sửa (ngày nghỉ sửa được tên, từ/đến ngày, biểu tượng), ✕ để xoá. Hai máy thấy chung.</li>
+      </ul>
+      <h3>🎯 Kế hoạch (PDCA)</h3>
+      <ul>
+        <li><b>🎯 Kế hoạch</b> ở thanh dưới: danh sách kế hoạch, mỗi kế hoạch có thanh % việc đã xong. Nhóm <b>Đang làm</b> và <b>Đã xong</b>. Bấm <b>＋ Kế hoạch mới</b> để thêm.</li>
+        <li>Mỗi kế hoạch có 4 giai đoạn: <b style="color:#2563eb">P</b> Mục tiêu, <b style="color:#16a34a">D</b> Thực hiện, <b style="color:#d97706">C</b> Kiểm tra, <b style="color:#db2777">A</b> Điều chỉnh. Mỗi giai đoạn có từ ngày – đến ngày riêng, được chồng lên nhau. Thanh thời gian 4 màu có vạch đỏ là hôm nay.</li>
+        <li><b>Chỉ tiêu</b>: loại <b>Số</b> (mục tiêu + đơn vị, gõ tự có dấu phẩy) hoặc <b>Chữ</b> (đạt khi nào).</li>
+        <li><b>＋ Việc</b> ở từng giai đoạn: thêm việc như bình thường, việc hiện trên lịch tuần/tháng kèm nhãn <b>🎯 Tên kế hoạch · D</b>. Tick xong ở lịch hay ở kế hoạch đều được, % tự tăng.</li>
+        <li><b>%</b>: mỗi giai đoạn = việc xong / số việc (giai đoạn C tính cả mốc review). % cả kế hoạch = tổng việc xong / tổng việc. Qua ngày kết thúc mà chưa 100% thì ghi <b style="color:var(--overdue)">trễ</b> màu đỏ.</li>
+        <li><b>＋ Mốc review</b> (giai đoạn C): chọn ngày, mốc hiện trên lịch là <b>🔍 Review</b>. Tới ngày, chạm mốc để nhập kết quả từng chỉ tiêu và nhận xét. Chỉ tiêu số đạt dưới 50% mục tiêu hiện màu đỏ.</li>
+        <li><b>A</b>: ghi điều chỉnh trong <b>✎ Sửa</b>. <b>Đóng kế hoạch</b> chuyển sang Đã xong. <b>Mở vòng mới</b> tạo kế hoạch "(vòng 2)" chép mục tiêu và chỉ tiêu (không chép việc), anh nhập ngày mới; kế hoạch cũ chuyển sang Đã xong.</li>
+        <li>Chạm nhãn 🎯 trên lịch để mở kế hoạch. Xoá kế hoạch thì việc của nó vẫn giữ trên lịch như việc thường.</li>
       </ul>
       <h3>Thêm, sửa, xoá</h3>
       <ul>
@@ -763,6 +861,118 @@ var PL = (function () {
     past.off.sort(function (a, b) { return a.date < b.date ? 1 : -1; });
     return { off: off, ev: ev, past: past };
   }
+  // ---- Kế hoạch PDCA ----
+  var PHASES = ["P", "D", "C", "A"];
+  var PHASE_NAME = { P: "Mục tiêu", D: "Thực hiện", C: "Kiểm tra", A: "Điều chỉnh" };
+  // "1,234,567.5" → 1234567.5; trống hoặc sai → NaN.
+  function parseNum(s) {
+    var t = String(s == null ? "" : s).replace(/,/g, "").trim();
+    return /^-?\d+(\.\d+)?$/.test(t) ? Number(t) : NaN;
+  }
+  // 1234567.5 → "1,234,567.5" (kiểu quốc tế).
+  function fmtNum(n) {
+    if (n === null || n === undefined || n === "" || isNaN(n)) return "";
+    var p = String(n).split("."), neg = p[0][0] === "-";
+    var i = (neg ? p[0].slice(1) : p[0]).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return (neg ? "-" : "") + i + (p[1] ? "." + p[1] : "");
+  }
+  // Form kế hoạch → { ok, error, value }. phases: { P: { s, e }, ... }; metrics: [{ id, name, kind: "num"|"text", target, unit, goal }].
+  function validatePlan(f) {
+    var name = String(f.name || "").trim(), goal = String(f.goal || ""), act = String(f.act_note || ""), phases = {}, metrics = [];
+    if (!name) return { ok: false, error: "Chưa nhập tên kế hoạch." };
+    if (name.length > 100) return { ok: false, error: "Tên dài quá 100 ký tự." };
+    if (goal.length > 1000) return { ok: false, error: "Mục tiêu dài quá 1000 ký tự." };
+    if (act.length > 1000) return { ok: false, error: "Ghi chú điều chỉnh dài quá 1000 ký tự." };
+    for (var i = 0; i < 4; i++) {
+      var k = PHASES[i], ph = (f.phases || {})[k] || {};
+      if (!parseISO(ph.s) || !parseISO(ph.e)) return { ok: false, error: "Chưa nhập đủ ngày của giai đoạn " + k + "." };
+      if (ph.e < ph.s) return { ok: false, error: "Giai đoạn " + k + ": đến ngày phải sau từ ngày." };
+      phases[k] = { s: ph.s, e: ph.e };
+    }
+    var ms = f.metrics || [];
+    if (ms.length > 10) return { ok: false, error: "Tối đa 10 chỉ tiêu." };
+    for (var j = 0; j < ms.length; j++) {
+      var m = ms[j], mn = String(m.name || "").trim();
+      if (!mn) return { ok: false, error: "Chỉ tiêu " + (j + 1) + " chưa có tên." };
+      if (mn.length > 100) return { ok: false, error: "Tên chỉ tiêu dài quá 100 ký tự." };
+      if (m.kind === "num") {
+        var tg = typeof m.target === "number" ? m.target : parseNum(m.target);
+        if (!(tg > 0)) return { ok: false, error: "Chỉ tiêu \"" + mn + "\": mục tiêu phải là số lớn hơn 0." };
+        var un = String(m.unit || "").trim();
+        if (un.length > 20) return { ok: false, error: "Đơn vị dài quá 20 ký tự." };
+        metrics.push({ id: m.id, name: mn, kind: "num", target: tg, unit: un });
+      } else {
+        var gl = String(m.goal || "").trim();
+        if (gl.length > 200) return { ok: false, error: "\"Đạt khi\" dài quá 200 ký tự." };
+        metrics.push({ id: m.id, name: mn, kind: "text", goal: gl });
+      }
+    }
+    return { ok: true, error: "", value: { name: name, goal: goal, phases: phases, metrics: metrics, act_note: act } };
+  }
+  // Ngày đầu – cuối của kế hoạch (sớm nhất / muộn nhất trong 4 giai đoạn).
+  function planRange(plan) {
+    var s = "", e = "";
+    PHASES.forEach(function (k) { var ph = (plan.phases || {})[k]; if (!ph) return; if (!s || ph.s < s) s = ph.s; if (!e || ph.e > e) e = ph.e; });
+    return { s: s, e: e };
+  }
+  // % theo việc con đã xong; giai đoạn C tính thêm mốc review (mốc đã review = 1 phần xong).
+  function planProgress(plan, tasks) {
+    var out = { phases: {}, done: 0, total: 0, pct: 0 };
+    PHASES.forEach(function (k) { out.phases[k] = { done: 0, total: 0, pct: 0 }; });
+    tasks.forEach(function (t) {
+      if (t.deleted || t.plan_id !== plan.id || !out.phases[t.phase]) return;
+      out.phases[t.phase].total++; if (t.done) out.phases[t.phase].done++;
+    });
+    (plan.reviews || []).forEach(function (r) { out.phases.C.total++; if (r.done) out.phases.C.done++; });
+    PHASES.forEach(function (k) {
+      var p = out.phases[k];
+      p.pct = p.total ? Math.round(p.done * 100 / p.total) : 0;
+      out.done += p.done; out.total += p.total;
+    });
+    out.pct = out.total ? Math.round(out.done * 100 / out.total) : 0;
+    return out;
+  }
+  // "wait" chưa tới | "go" đang làm | "done" xong | "late" qua ngày kết thúc mà chưa 100%.
+  function phaseState(ph, prog, today) {
+    if (prog.total && prog.done === prog.total) return "done";
+    if (!ph) return "wait";
+    if (today > ph.e) return "late";
+    return today < ph.s ? "wait" : "go";
+  }
+  // % chỉ tiêu số so với mục tiêu (làm tròn); chỉ tiêu chữ hoặc chưa nhập → null. bad: dưới 50%.
+  function metricPct(m, actual) {
+    if (!m || m.kind !== "num" || !(m.target > 0)) return null;
+    var a = typeof actual === "number" ? actual : parseNum(actual);
+    if (isNaN(a)) return null;
+    var pct = Math.round(a * 100 / m.target);
+    return { pct: pct, bad: pct < 50 };
+  }
+  // Mốc review của ngày iso: [{ plan, review }] (bỏ kế hoạch đã xoá).
+  function reviewsOn(plans, iso) {
+    var out = [];
+    plans.forEach(function (p) { if (!p.deleted) (p.reviews || []).forEach(function (r) { if (r.date === iso) out.push({ plan: p, review: r }); }); });
+    return out;
+  }
+  // Vòng mới: chép tên (thêm "(vòng N)"), mục tiêu, chỉ tiêu; không chép việc, ngày, review. Kế hoạch cũ đóng lại.
+  function newCycle(plan, id, stampIso) {
+    var c = (plan.cycle || 1) + 1, base = String(plan.name).replace(/ \(vòng \d+\)$/, "");
+    var np = { id: id, name: (base + " (vòng " + c + ")").slice(0, 100), goal: plan.goal || "", phases: {}, metrics: JSON.parse(JSON.stringify(plan.metrics || [])),
+      reviews: [], act_note: "", status: "active", cycle: c, parent_id: plan.id, deleted: false, created_at: stampIso, updated_at: stampIso };
+    var old = Object.assign({}, plan, { status: "done", updated_at: stampIso });
+    return { plan: np, old: old };
+  }
+  // Vị trí thanh thời gian: mỗi giai đoạn { left, width } theo % của cả kế hoạch; now: % của hôm nay (null nếu ngoài khoảng).
+  function timeline(plan, today) {
+    var r = planRange(plan), out = { bars: {}, now: null };
+    if (!r.s) return out;
+    var total = daysLate(r.s, r.e) + 1;
+    PHASES.forEach(function (k) {
+      var ph = plan.phases[k]; if (!ph) return;
+      out.bars[k] = { left: daysLate(r.s, ph.s) * 100 / total, width: (daysLate(ph.s, ph.e) + 1) * 100 / total };
+    });
+    if (today >= r.s && today <= r.e) out.now = (daysLate(r.s, today) + 0.5) * 100 / total;
+    return out;
+  }
   // Gộp bản trên máy với bản tải về: mỗi việc giữ bản sửa sau cùng (updated_at).
   // Bản mây mới hơn hoặc bằng → lấy bản mây, bỏ khỏi hàng chờ; bản máy mới hơn → giữ, vẫn trong hàng chờ.
   function mergeTasks(local, remote, pending) {
@@ -781,13 +991,15 @@ var PL = (function () {
     validateTask: validateTask, moveOverdueToToday: moveOverdueToToday, todayProgress: todayProgress,
     monthGrid: monthGrid, countByDay: countByDay, subtaskCount: subtaskCount, mergeTasks: mergeTasks,
     solarToLunar: solarToLunar, holidaysOn: holidaysOn, weekendOf: weekendOf,
-    lunarLabel: lunarLabel, validateDayOff: validateDayOff, daysOffOn: daysOffOn, splitDayOff: splitDayOff, validateEvent: validateEvent, eventsOn: eventsOn, nextEventDate: nextEventDate, listSpecial: listSpecial, ICON_GROUPS: ICON_GROUPS, defaultIcon: defaultIcon };
+    lunarLabel: lunarLabel, validateDayOff: validateDayOff, daysOffOn: daysOffOn, splitDayOff: splitDayOff, validateEvent: validateEvent, eventsOn: eventsOn, nextEventDate: nextEventDate, listSpecial: listSpecial, ICON_GROUPS: ICON_GROUPS, defaultIcon: defaultIcon,
+    PHASES: PHASES, PHASE_NAME: PHASE_NAME, parseNum: parseNum, fmtNum: fmtNum, validatePlan: validatePlan, planRange: planRange, planProgress: planProgress,
+    phaseState: phaseState, metricPct: metricPct, reviewsOn: reviewsOn, newCycle: newCycle, timeline: timeline };
 })();
 </script>
 
 <script>
 (function () {
-  const APP_VERSION = "1.5.2";
+  const APP_VERSION = "1.6.0";
   let STORE_KEY = "tkb_planner_v1";          // { tasks, pending }; có đuôi __<id tài khoản> (đăng nhập chung)
   const OLD_SESSION_KEY = "tkb_planner_session"; // phiên riêng cũ, chỉ để biết dữ liệu cũ trên máy của ai
   const SSO = window.TKB_SSO;                // đăng nhập chung TKB (tkb-sso.js)
@@ -800,6 +1012,8 @@ var PL = (function () {
   let tasks = [], pending = [], session = null;
   let offs = [], pendingOffs = [];                     // ngày nghỉ anh tự thêm
   let events = [], pendingEvents = [];                 // sự kiện (sinh nhật, kỷ niệm...)
+  let plans = [], pendingPlans = [];                   // kế hoạch PDCA
+  let planOpen = false, curPlanId = null, editingPlanId = null, cycleFrom = null, plDraft = [], editPlan = null, rvCtx = null;
   let editingEvId = null, editingOffId = null, evKind = "off", evCal = "solar";
   let spIcon = "🏖️", iconPicked = false;                // biểu tượng đang chọn; chưa chọn thì theo loại      // evKind: "off" | birthday | anniv | other (form Ngày đặc biệt)
   let showLunar = true;
@@ -827,6 +1041,7 @@ var PL = (function () {
       if (s && Array.isArray(s.tasks)) { tasks = s.tasks.map(PL.normTask); pending = Array.isArray(s.pending) ? s.pending : []; }
       if (s && Array.isArray(s.offs)) { offs = s.offs; pendingOffs = Array.isArray(s.pendingOffs) ? s.pendingOffs : []; }
       if (s && Array.isArray(s.events)) { events = s.events; pendingEvents = Array.isArray(s.pendingEvents) ? s.pendingEvents : []; }
+      if (s && Array.isArray(s.plans)) { plans = s.plans; pendingPlans = Array.isArray(s.pendingPlans) ? s.pendingPlans : []; }
     } catch (e) { /* hỏng thì coi như trống, mây sẽ tải lại */ }
     try { showLunar = localStorage.getItem(LUNAR_KEY) !== "0"; } catch (e) { showLunar = true; }
     try { mode = localStorage.getItem(VIEW_KEY) === "month" ? "month" : "week"; } catch (e) { mode = "week"; }
@@ -839,7 +1054,7 @@ var PL = (function () {
     STORE_KEY = SSO.claimLocal("tkb_planner_v1", oldEmail || "-").key;
     try { localStorage.removeItem(OLD_SESSION_KEY); } catch (e) { /* bỏ qua */ }
   }
-  function saveLocal() { localStorage.setItem(STORE_KEY, JSON.stringify({ tasks: tasks, pending: pending, offs: offs, pendingOffs: pendingOffs, events: events, pendingEvents: pendingEvents })); }
+  function saveLocal() { localStorage.setItem(STORE_KEY, JSON.stringify({ tasks: tasks, pending: pending, offs: offs, pendingOffs: pendingOffs, events: events, pendingEvents: pendingEvents, plans: plans, pendingPlans: pendingPlans })); }
 
   // ---- Supabase qua fetch (không dùng thư viện) ----
   async function token() {
@@ -862,10 +1077,15 @@ var PL = (function () {
     return { id: e.id, name: e.name, kind: e.kind, cal: e.cal, month: e.month, day: e.day, year: e.year, yearly: e.yearly,
       note: e.note, icon: e.icon || "", deleted: e.deleted, created_at: e.created_at, updated_at: e.updated_at };
   }
-  function pendCount() { return pending.length + pendingOffs.length + pendingEvents.length; }
+  function planRow(p) {
+    return { id: p.id, name: p.name, goal: p.goal || "", phases: p.phases, metrics: p.metrics || [], reviews: p.reviews || [], act_note: p.act_note || "",
+      status: p.status, cycle: p.cycle || 1, parent_id: p.parent_id || null, deleted: p.deleted, created_at: p.created_at, updated_at: p.updated_at };
+  }
+  function pendCount() { return pending.length + pendingOffs.length + pendingEvents.length + pendingPlans.length; }
   function row(t) {
     return { id: t.id, title: t.title, due: t.due, due_time: t.due_time, priority: t.priority, note: t.note,
-      subtasks: t.subtasks, done: t.done, done_at: t.done_at, deleted: t.deleted, created_at: t.created_at, updated_at: t.updated_at };
+      subtasks: t.subtasks, done: t.done, done_at: t.done_at, deleted: t.deleted, created_at: t.created_at, updated_at: t.updated_at,
+      plan_id: t.plan_id || null, phase: t.phase || null };
   }
 
   // Một bảng: tải về → gộp (bản sửa sau cùng) → gửi những dòng trong hàng chờ.
@@ -893,11 +1113,13 @@ var PL = (function () {
       const a = await syncTable("planner_tasks", tasks, pending, row);
       const b = await syncTable("planner_days_off", offs, pendingOffs, offRow);
       const c = await syncTable("planner_events", events, pendingEvents, evRow);
-      tasks = a.list.map(PL.normTask); pending = a.wait; offs = b.list; pendingOffs = b.wait; events = c.list; pendingEvents = c.wait;
+      const e = await syncTable("planner_plans", plans, pendingPlans, planRow);
+      tasks = a.list.map(PL.normTask); pending = a.wait; offs = b.list; pendingOffs = b.wait; events = c.list; pendingEvents = c.wait; plans = e.list; pendingPlans = e.wait;
       saveLocal(); render(); renderOffs();
       if (pending.length) { const sent = await a.push(tasks); pending = stillPending(pending, sent, tasks); }
       if (pendingOffs.length) { const sent = await b.push(offs); pendingOffs = stillPending(pendingOffs, sent, offs); }
       if (pendingEvents.length) { const sent = await c.push(events); pendingEvents = stillPending(pendingEvents, sent, events); }
+      if (pendingPlans.length) { const sent = await e.push(plans); pendingPlans = stillPending(pendingPlans, sent, plans); }
       saveLocal();
       setSync("Đã đồng bộ " + now(), false);
     } catch (e) {
@@ -932,7 +1154,9 @@ var PL = (function () {
   }
 
   // ---- vẽ ----
-  function taskHtml(t, late) {
+  function planOf(t) { return t.plan_id ? plans.find((p) => p.id === t.plan_id && !p.deleted) : null; }
+  function taskHtml(t, late, noTag) {
+    const pl = !noTag && planOf(t);
     const meta = [];
     if (late) meta.push(PL.lateText(t, today(), now()));
     if (t.note) meta.push(esc(t.note));
@@ -940,7 +1164,7 @@ var PL = (function () {
     return '<div class="task pr' + t.priority + (t.done ? " done" : "") + (late ? " late" : "") + '">' +
       '<button class="ck" type="button" data-ck="' + t.id + '" aria-label="Tick xong">' + (t.done ? "✓" : "") + "</button>" +
       '<div class="body" data-edit="' + t.id + '"><div class="tt">' + (t.due_time && !late ? '<span class="time">' + t.due_time + "</span>" : "") +
-      esc(t.title) + (sub ? '<span class="sub">' + sub + "</span>" : "") + "</div>" +
+      esc(t.title) + (sub ? '<span class="sub">' + sub + "</span>" : "") + (pl ? '<span class="ptag" data-plan="' + pl.id + '">🎯 ' + esc(pl.name) + (t.phase ? " · " + t.phase : "") + "</span>" : "") + "</div>" +
       (meta.length ? '<div class="meta">' + meta.join(" · ") + "</div>" : "") + "</div></div>";
   }
   function listHtml(list) { return list.length ? list.map((t) => taskHtml(t, false)).join("") : '<div class="empty">Trống</div>'; }
@@ -950,7 +1174,8 @@ var PL = (function () {
   function tagsHtml(hs, d) {
     return hs.map((h) => '<span class="tag' + (h.off ? " off" : "") + '">' + h.icon + " " + esc(h.name) + (h.off && !h.bu ? " · Nghỉ" : "") + "</span>").join("") +
       PL.daysOffOn(offs, d).map((o) => '<span class="tag off tap" data-tagoff="' + o.id + '">' + (o.icon || "🏖️") + " " + esc(o.name) + " · Nghỉ</span>").join("") +
-      PL.eventsOn(events, d).map((e) => '<span class="tag ev tap" data-tagev="' + e.id + '">' + e.icon + " " + esc(e.name) + (e.label ? " · " + e.label : "") + "</span>").join("");
+      PL.eventsOn(events, d).map((e) => '<span class="tag ev tap" data-tagev="' + e.id + '">' + e.icon + " " + esc(e.name) + (e.label ? " · " + e.label : "") + "</span>").join("") +
+      PL.reviewsOn(plans, d).map((x) => '<span class="tag rv tap" data-tagrv="' + x.plan.id + "|" + x.review.id + '">🔍 Review: ' + esc(x.plan.name) + "</span>").join("");
   }
   function lunarFull(d) { const l = PL.solarToLunar(d); return showLunar ? '<span class="lunar">· ' + l.d + "/" + l.m + (l.leap ? " nhuận" : "") + " âm</span>" : ""; }
   function dowName(iso) { return DOW[(PL.parseISO(iso).getDay() + 6) % 7]; }
@@ -969,8 +1194,12 @@ var PL = (function () {
     $("nodueTitle").textContent = "Không có hạn (" + g.nodue.length + ")";
     $("nodueList").innerHTML = g.nodue.map((t) => taskHtml(t, false)).join("");
     $("nodueBox").classList.toggle("hidden", !g.nodue.length);
-    $("btnWeek").classList.toggle("on", mode === "week");
-    $("btnMonth").classList.toggle("on", mode === "month");
+    $("btnWeek").classList.toggle("on", !planOpen && mode === "week");
+    $("btnMonth").classList.toggle("on", !planOpen && mode === "month");
+    $("btnPlans").classList.toggle("on", planOpen);
+    ["navBar", "progBox"].forEach((id) => $(id).classList.toggle("hidden", planOpen));
+    $("planView").classList.toggle("hidden", !planOpen);
+    if (planOpen) { ["overdueBox", "nodueBox", "dayList", "monthView"].forEach(hide); renderPlans(); return; }
     $("dayList").classList.toggle("hidden", mode !== "week");
     $("monthView").classList.toggle("hidden", mode !== "month");
     if (mode === "week") {
@@ -987,7 +1216,7 @@ var PL = (function () {
       $("monthGrid").innerHTML = DOW.map((h, i) => '<div class="mh' + (i === 5 ? " sat" : i === 6 ? " sun" : "") + '">' + (h === "CN" ? "CN" : "T" + h.slice(4)) + "</div>").join("") +
         grid.map((d) => {
           const out = +d.slice(5, 7) !== viewMonth.m, c = cnt[d], hs = PL.holidaysOn(d), evs = PL.eventsOn(events, d);
-          const icons = hs.map((h) => h.icon).concat(PL.daysOffOn(offs, d).map((o) => o.icon || "🏖️"), evs.map((e) => e.icon));
+          const icons = hs.map((h) => h.icon).concat(PL.daysOffOn(offs, d).map((o) => o.icon || "🏖️"), evs.map((e) => e.icon), PL.reviewsOn(plans, d).map(() => "🔍"));
           const lu = showLunar ? PL.lunarLabel(d) : "";
           return '<button type="button" class="mc' + dayCls(d, hs) + (hs.some((h) => h.off) ? " off" : "") + (out ? " out" : "") + (d === td ? " td" : "") + (d === selDay ? " sel" : "") +
             '" data-day="' + d + '" aria-label="' + PL.formatDate(d) + hs.concat(evs).map((h) => ", " + h.name).join("") + ", " + c.open + ' việc chưa xong"><span class="n">' + (+d.slice(8)) + "</span>" +
@@ -1031,12 +1260,17 @@ var PL = (function () {
     editSubs.push({ id: crypto.randomUUID(), title: v, done: false });
     $("fldSub").value = ""; renderSubs();
   }
-  function openTask(id) {
+  function openTask(id, planCtx) {
     const t = id ? tasks.find((x) => x.id === id) : null;
     editingId = t ? t.id : null;
+    editPlan = t ? (t.plan_id ? { plan_id: t.plan_id, phase: t.phase } : null) : planCtx || null;
+    const epl = editPlan && plans.find((x) => x.id === editPlan.plan_id && !x.deleted);
+    $("taskPlanLine").textContent = epl ? "🎯 " + epl.name + " · " + editPlan.phase + " " + PL.PHASE_NAME[editPlan.phase] : "";
+    $("taskPlanLine").classList.toggle("hidden", !epl);
     $("taskTitle").textContent = t ? "Sửa việc" : "Thêm việc";
     $("fldTitle").value = t ? t.title : "";
-    $("fldDue").value = t ? (t.due || "") : (mode === "month" ? selDay : today());
+    const eph = !t && epl && epl.phases[editPlan.phase];
+    $("fldDue").value = t ? (t.due || "") : eph ? (today() < eph.s ? eph.s : today() > eph.e ? eph.e : today()) : (mode === "month" ? selDay : today());
     $("fldTime").value = t ? (t.due_time || "") : "";
     $("fldNote").value = t ? t.note : "";
     $("fldSub").value = "";
@@ -1055,10 +1289,147 @@ var PL = (function () {
       priority: editPriority, note: $("fldNote").value, subtasks: editSubs });
     if (!v.ok) { $("taskErr").textContent = v.error; return; }
     let t = editingId && tasks.find((x) => x.id === editingId);
-    if (!t) t = newTask({});
+    if (!t) t = newTask(editPlan ? { plan_id: editPlan.plan_id, phase: editPlan.phase } : {});
     Object.assign(t, v.value);
     hide("taskOverlay");
     touch(t);
+  }
+
+  // ---- Kế hoạch PDCA ----
+  const PH_LABEL = { wait: "chưa tới", go: "đang làm", done: "xong", late: "trễ" };
+  function dm(iso) { return iso ? PL.formatDate(iso).slice(0, 5) : ""; }
+  function rangeText(p) { const r = PL.planRange(p); return r.s ? PL.formatDate(r.s).slice(0, 5) + " – " + PL.formatDate(r.e) : ""; }
+  function lateList(p, pr, td) { return PL.PHASES.filter((k) => PL.phaseState(p.phases[k], pr.phases[k], td) === "late"); }
+  function lastResult(p, m) {
+    const rs = (p.reviews || []).filter((r) => r.done && r.results && r.results[m.id] !== undefined && r.results[m.id] !== null && r.results[m.id] !== "")
+      .sort((a, b) => (a.date < b.date ? -1 : 1));
+    return rs.length ? rs[rs.length - 1].results[m.id] : null;
+  }
+  function metricLine(p, m) {
+    const v = lastResult(p, m);
+    if (m.kind === "num") {
+      const pc = PL.metricPct(m, v);
+      return '<div class="mline">📏 ' + esc(m.name) + ": " + (v === null ? "chưa đo" : PL.fmtNum(v)) + " / " + PL.fmtNum(m.target) + (m.unit ? " " + esc(m.unit) : "") +
+        (pc ? ' <span class="' + (pc.bad ? "red" : "grn") + '">' + pc.pct + "%</span>" : "") + "</div>";
+    }
+    return '<div class="mline">📝 ' + esc(m.name) + (m.goal ? " · đạt khi: " + esc(m.goal) : "") + (v !== null ? " · <b>" + esc(v) + "</b>" : "") + "</div>";
+  }
+  function renderPlans() {
+    const td = today(), hm = now(), el = $("planView");
+    const p = curPlanId && plans.find((x) => x.id === curPlanId && !x.deleted);
+    if (!p) {
+      curPlanId = null;
+      const live = plans.filter((x) => !x.deleted), byStart = (a, b) => (PL.planRange(a).s < PL.planRange(b).s ? -1 : 1);
+      const rowHtml = (x) => {
+        const pr = PL.planProgress(x, tasks), late = x.status !== "done" ? lateList(x, pr, td) : [];
+        return '<div class="plrow' + (x.status === "done" ? " dn" : "") + '" data-plopen="' + x.id + '"><div class="h"><span>' + esc(x.name) + '</span><span class="' + (late.length ? "red" : "") + '">' + pr.pct + "%</span></div>" +
+          '<div class="bar"><i style="width:' + pr.pct + "%" + (late.length ? ";background:var(--overdue)" : x.status === "done" ? ";background:#16a34a" : "") + '"></i></div>' +
+          '<div class="pmut">' + (late.length ? '<span class="red">' + late.join(", ") + " trễ</span> · " : "") + rangeText(x) + (x.cycle > 1 ? " · vòng " + x.cycle : "") + " · " + pr.done + "/" + pr.total + " việc</div></div>";
+      };
+      const act = live.filter((x) => x.status !== "done").sort(byStart), dn = live.filter((x) => x.status === "done").sort(byStart).reverse();
+      el.innerHTML = '<div class="lsec">Đang làm</div>' + (act.length ? act.map(rowHtml).join("") : '<div class="empty">Chưa có kế hoạch. Bấm ＋ Kế hoạch mới để bắt đầu.</div>') +
+        (dn.length ? '<div class="lsec">Đã xong</div>' + dn.map(rowHtml).join("") : "") +
+        '<div class="row-btns"><button class="btn btn-primary grow" type="button" data-plnew="1">＋ Kế hoạch mới</button></div>';
+      return;
+    }
+    const pr = PL.planProgress(p, tasks), tl = PL.timeline(p, td);
+    let h = '<div class="plhead"><button class="btn btn-light grow" type="button" data-plback="1">‹ Danh sách kế hoạch</button><button class="btn btn-light" type="button" data-pledit="1">✎ Sửa</button></div>' +
+      '<div class="plcard"><div class="h"><span>🎯 ' + esc(p.name) + (p.status === "done" ? " · đã xong" : "") + "</span><span>" + pr.pct + "%</span></div>" +
+      '<div class="bar"><i style="width:' + pr.pct + '%"></i></div><div class="pmut">' + rangeText(p) + " · " + pr.done + "/" + pr.total + " việc xong" + (p.cycle > 1 ? " · vòng " + p.cycle : "") + "</div>" +
+      '<div class="tl">' + PL.PHASES.map((k) => tl.bars[k] ? '<span class="' + k + '" style="left:' + tl.bars[k].left.toFixed(2) + "%;width:" + tl.bars[k].width.toFixed(2) + "%;background:var(--" + k + ')">' + k + "</span>" : "").join("") +
+      (tl.now !== null ? '<i class="now" style="left:' + tl.now.toFixed(2) + '%"></i>' : "") + "</div>" +
+      (tl.now !== null ? '<div class="pmut">Vạch đỏ là hôm nay.</div>' : "") + (p.goal ? '<p class="goal">' + esc(p.goal) + "</p>" : "") + "</div>";
+    PL.PHASES.forEach((k) => {
+      const ph = p.phases[k], g = pr.phases[k], st = PL.phaseState(ph, g, td);
+      const list = PL.sortTasks(tasks.filter((t) => !t.deleted && t.plan_id === p.id && t.phase === k));
+      h += '<div class="phc" style="--c:var(--' + k + ')"><div class="hd"><b>' + k + "</b> " + PL.PHASE_NAME[k] + '<span class="pst ' + st + '">' + PH_LABEL[st] + (st === "go" || st === "late" ? " " + g.pct + "%" : st === "done" ? " 100%" : "") + "</span></div>" +
+        '<div class="pmut">' + (ph ? dm(ph.s) + " – " + dm(ph.e) : "") + " · " + (g.total ? g.done + "/" + g.total + (k === "C" ? " việc + mốc" : " việc") : "chưa có việc") + "</div>" +
+        '<div class="bar"><i style="width:' + g.pct + '%"></i></div>';
+      if (k === "P") h += (p.metrics || []).map((m) => metricLine(p, m)).join("");
+      if (k === "C") {
+        h += (p.reviews || []).slice().sort((a, b) => (a.date < b.date ? -1 : 1)).map((r) =>
+          '<div class="rvrow" data-rvopen="' + r.id + '"><span>🔍 Review ' + PL.formatDate(r.date) + "</span>" +
+          (r.done ? '<small class="grn">✓ đã review</small>' : r.date < td ? '<small class="red">chưa review</small>' : "<small>chờ</small>") + "</div>").join("") +
+          '<button class="padd" type="button" data-rvadd="1">＋ Mốc review</button>';
+      }
+      h += list.map((t) => taskHtml(t, PL.isOverdue(t, td, hm), true)).join("") + '<button class="padd" type="button" data-padd="' + k + '">＋ Việc ' + k + "</button>";
+      if (k === "A") {
+        h += (p.act_note ? '<div class="actnote">' + esc(p.act_note) + "</div>" : "") +
+          '<div class="row-btns">' + (p.status === "done" ? '<button class="btn" type="button" data-plreopen="1">Mở lại kế hoạch</button>' :
+            '<button class="btn" type="button" data-plclose="1">Đóng kế hoạch</button>') +
+          '<button class="btn btn-add" type="button" data-plcycle="1">Mở vòng mới</button></div>';
+      }
+      h += "</div>";
+    });
+    el.innerHTML = h;
+  }
+  function openPlans(id) { planOpen = true; curPlanId = id || null; render(); window.scrollTo(0, 0); }
+  // Ô số: tự chèn dấu phẩy phần nghìn khi gõ (kiểu 1,234,567.5).
+  function liveNum(el) {
+    const raw = el.value, pos = el.selectionStart === null ? raw.length : el.selectionStart, right = raw.length - pos;
+    let t = raw.replace(/[^\d.]/g, "");
+    const i = t.indexOf(".");
+    if (i >= 0) t = t.slice(0, i + 1) + t.slice(i + 1).replace(/\./g, "");
+    const parts = t.split(".");
+    const f = parts[0].replace(/^0+(?=\d)/, "").replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (parts.length > 1 ? "." + parts[1] : "");
+    el.value = f;
+    const np = Math.max(0, f.length - right);
+    try { el.setSelectionRange(np, np); } catch (e) { /* ô không cho đặt con trỏ */ }
+  }
+  function renderMetricRows() {
+    $("plMetrics").innerHTML = plDraft.map((m, i) =>
+      '<div class="mrow"><div class="top"><select data-mi="' + i + '" data-f="kind" aria-label="Loại chỉ tiêu"><option value="num"' + (m.kind === "num" ? " selected" : "") + '>Số</option><option value="text"' + (m.kind === "text" ? " selected" : "") + ">Chữ</option></select>" +
+      '<input type="text" maxlength="100" data-mi="' + i + '" data-f="name" placeholder="Tên chỉ tiêu" value="' + esc(m.name || "") + '">' +
+      '<button type="button" class="mdel" data-mdel="' + i + '" aria-label="Xoá chỉ tiêu">✕</button></div>' +
+      (m.kind === "num"
+        ? '<div class="two"><input type="text" inputmode="decimal" class="numin" data-mi="' + i + '" data-f="target" placeholder="Mục tiêu (số)" value="' + esc(typeof m.target === "number" ? PL.fmtNum(m.target) : m.target || "") + '">' +
+          '<input type="text" maxlength="20" data-mi="' + i + '" data-f="unit" placeholder="Đơn vị (vd từ, km)" value="' + esc(m.unit || "") + '"></div>'
+        : '<div class="two"><input type="text" maxlength="200" data-mi="' + i + '" data-f="goal" placeholder="Đạt khi nào (vd tự giới thiệu 2 phút)" value="' + esc(m.goal || "") + '"></div>') +
+      "</div>").join("");
+  }
+  function fillPlanForm(p, title) {
+    $("plTitle").textContent = title;
+    $("fldPlName").value = p ? p.name : ""; $("fldPlGoal").value = p ? p.goal || "" : ""; $("fldPlAct").value = p ? p.act_note || "" : "";
+    const td = today();
+    PL.PHASES.forEach((k) => {
+      const ph = p && p.phases && p.phases[k];
+      $("fldPh" + k + "s").value = ph ? ph.s : (p || k !== "P" ? "" : td); $("fldPh" + k + "e").value = ph ? ph.e : "";
+    });
+    plDraft = p ? JSON.parse(JSON.stringify(p.metrics || [])) : [];
+    renderMetricRows();
+    $("plErr").textContent = "";
+    $("btnPlDelete").classList.toggle("hidden", !editingPlanId);
+    show("planOverlay");
+  }
+  function openReview(planId, reviewId) {
+    const p = plans.find((x) => x.id === planId && !x.deleted);
+    if (!p) return;
+    const r = reviewId && (p.reviews || []).find((x) => x.id === reviewId);
+    rvCtx = { planId: p.id, reviewId: r ? r.id : null };
+    $("rvPlan").textContent = "🎯 " + p.name;
+    $("rvTitle").textContent = r ? "🔍 Review " + PL.formatDate(r.date) : "＋ Mốc review";
+    $("fldRvDate").value = r ? r.date : (mode === "month" && !planOpen ? selDay : today());
+    const res = (r && r.results) || {};
+    $("rvResults").innerHTML = r ? ((p.metrics || []).map((m) => {
+      const v = res[m.id];
+      if (m.kind === "num") return '<div class="rvres"><label>' + esc(m.name) + " · mục tiêu " + PL.fmtNum(m.target) + (m.unit ? " " + esc(m.unit) : "") + "</label>" +
+        '<div class="phrow"><input type="text" inputmode="decimal" class="numin" data-rm="' + m.id + '" value="' + esc(v === undefined || v === null ? "" : PL.fmtNum(v)) + '" placeholder="Thực tế"><span class="pc" data-rpc="' + m.id + '"></span></div></div>';
+      return '<div class="rvres"><label>' + esc(m.name) + (m.goal ? " · đạt khi: " + esc(m.goal) : "") + '</label><input type="text" maxlength="200" data-rm="' + m.id + '" value="' + esc(v || "") + '" placeholder="Kết quả"></div>';
+    }).join("") + '<label for="fldRvNote">Nhận xét</label><textarea id="fldRvNote" maxlength="500" placeholder="Không bắt buộc">' + esc(r.note || "") + "</textarea>") : '<p class="hint">Mốc sẽ hiện trên lịch. Tới ngày thì chạm mốc để nhập kết quả chỉ tiêu.</p>';
+    $("btnRvSave").textContent = r ? "Lưu kết quả" : "Thêm mốc";
+    $("btnRvDelete").classList.toggle("hidden", !r);
+    $("rvErr").textContent = "";
+    show("reviewOverlay");
+    updateRvPct();
+  }
+  function updateRvPct() {
+    const p = rvCtx && plans.find((x) => x.id === rvCtx.planId);
+    if (!p) return;
+    document.querySelectorAll("#rvResults [data-rpc]").forEach((sp) => {
+      const m = p.metrics.find((x) => x.id === sp.dataset.rpc), inp = document.querySelector('#rvResults [data-rm="' + sp.dataset.rpc + '"]');
+      const pc = m && inp && PL.metricPct(m, inp.value);
+      sp.textContent = pc ? pc.pct + "%" : ""; sp.className = "pc " + (pc ? (pc.bad ? "red" : "grn") : "");
+    });
   }
 
   // ---- ngày đặc biệt: ngày nghỉ + sự kiện, 1 danh sách, 1 form ----
@@ -1295,14 +1666,108 @@ var PL = (function () {
     render();
   });
   function rememberView() { try { localStorage.setItem(VIEW_KEY, mode); } catch (e) { /* máy không cho lưu thì chỉ đổi lần này */ } }
-  $("btnWeek").addEventListener("click", () => { mode = "week"; rememberView(); viewStart = PL.weekStart(selDay); render(); });
+  $("btnWeek").addEventListener("click", () => { planOpen = false; mode = "week"; rememberView(); viewStart = PL.weekStart(selDay); render(); });
   $("btnMonth").addEventListener("click", () => {
-    mode = "month"; rememberView();
+    planOpen = false; mode = "month"; rememberView();
     const d = PL.parseISO(viewStart <= today() && today() <= PL.addDays(viewStart, 6) ? today() : viewStart);
     viewMonth = { y: d.getFullYear(), m: d.getMonth() + 1 }; selDay = PL.toISO(d);
     render();
   });
   $("btnAdd").addEventListener("click", () => openTask(null));
+  $("btnPlans").addEventListener("click", () => openPlans(null));
+  function curPlan() { return curPlanId && plans.find((x) => x.id === curPlanId && !x.deleted); }
+  $("btnPlMetricAdd").addEventListener("click", () => {
+    if (plDraft.length >= 10) { $("plErr").textContent = "Tối đa 10 chỉ tiêu."; return; }
+    plDraft.push({ id: crypto.randomUUID(), name: "", kind: "num", target: "", unit: "" }); renderMetricRows();
+  });
+  $("plMetrics").addEventListener("input", (ev) => {
+    const f = ev.target.dataset.f, i = ev.target.dataset.mi;
+    if (f === undefined || i === undefined) return;
+    if (ev.target.classList.contains("numin")) liveNum(ev.target);
+    plDraft[+i][f] = ev.target.value;
+  });
+  $("plMetrics").addEventListener("change", (ev) => {
+    if (ev.target.dataset.f === "kind") { plDraft[+ev.target.dataset.mi].kind = ev.target.value; renderMetricRows(); }
+  });
+  $("plMetrics").addEventListener("click", (ev) => { const b = ev.target.closest("[data-mdel]"); if (b) { plDraft.splice(+b.dataset.mdel, 1); renderMetricRows(); } });
+  // Đổi "từ ngày" của giai đoạn thì "đến ngày" theo cùng nếu đang trống hoặc nhỏ hơn.
+  PL.PHASES.forEach((k) => $("fldPh" + k + "s").addEventListener("change", () => {
+    const a = $("fldPh" + k + "s").value, b = $("fldPh" + k + "e").value;
+    if (a && (!b || b < a)) $("fldPh" + k + "e").value = a;
+  }));
+  $("btnPlCancel").addEventListener("click", () => { cycleFrom = null; hide("planOverlay"); });
+  $("planForm").addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    const phases = {};
+    PL.PHASES.forEach((k) => { phases[k] = { s: $("fldPh" + k + "s").value, e: $("fldPh" + k + "e").value }; });
+    const v = PL.validatePlan({ name: $("fldPlName").value, goal: $("fldPlGoal").value, act_note: $("fldPlAct").value, phases: phases, metrics: plDraft });
+    if (!v.ok) { $("plErr").textContent = v.error; return; }
+    const st = stamp();
+    let p, ids;
+    if (cycleFrom) {
+      const old = plans.find((x) => x.id === cycleFrom);
+      const r = PL.newCycle(old, crypto.randomUUID(), st);
+      p = Object.assign(r.plan, v.value);
+      Object.assign(old, { status: "done", updated_at: st });
+      plans.push(p); ids = [p.id, old.id]; cycleFrom = null;
+    } else if (editingPlanId) {
+      p = plans.find((x) => x.id === editingPlanId);
+      Object.assign(p, v.value, { updated_at: st }); ids = [p.id];
+    } else {
+      p = Object.assign({ id: crypto.randomUUID(), reviews: [], status: "active", cycle: 1, parent_id: null, deleted: false, created_at: st, updated_at: st }, v.value);
+      plans.push(p); ids = [p.id];
+    }
+    hide("planOverlay");
+    planOpen = true; curPlanId = p.id;
+    markChanged(ids, pendingPlans);
+  });
+  $("btnPlDelete").addEventListener("click", () => {
+    const p = plans.find((x) => x.id === editingPlanId);
+    if (!p) return;
+    hide("planOverlay");
+    const n = tasks.filter((t) => !t.deleted && t.plan_id === p.id).length;
+    askConfirm("Xoá kế hoạch?", "Xoá \"" + p.name + "\"? " + (n ? n + " việc của kế hoạch vẫn giữ trên lịch như việc thường. " : "") + "Máy kia cũng sẽ không còn thấy kế hoạch này.", "Xoá", () => {
+      p.deleted = true; p.updated_at = stamp(); curPlanId = null; markChanged([p.id], pendingPlans);
+    });
+  });
+  $("btnRvCancel").addEventListener("click", () => hide("reviewOverlay"));
+  $("rvResults").addEventListener("input", (ev) => { if (ev.target.classList.contains("numin")) { liveNum(ev.target); updateRvPct(); } });
+  $("reviewForm").addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    const p = rvCtx && plans.find((x) => x.id === rvCtx.planId);
+    if (!p) return;
+    const date = $("fldRvDate").value;
+    if (!PL.parseISO(date)) { $("rvErr").textContent = "Chưa chọn ngày review."; return; }
+    const reviews = (p.reviews || []).map((x) => Object.assign({}, x));
+    let r = rvCtx.reviewId && reviews.find((x) => x.id === rvCtx.reviewId);
+    if (r) {
+      const results = {};
+      for (const inp of document.querySelectorAll("#rvResults [data-rm]")) {
+        const m = p.metrics.find((x) => x.id === inp.dataset.rm);
+        if (!m || !inp.value.trim()) continue;
+        if (m.kind === "num") {
+          const n = PL.parseNum(inp.value);
+          if (isNaN(n)) { $("rvErr").textContent = "\"" + m.name + "\": nhập số."; return; }
+          results[m.id] = n;
+        } else results[m.id] = inp.value.trim();
+      }
+      Object.assign(r, { date: date, results: results, note: $("fldRvNote").value.slice(0, 500), done: true });
+    } else {
+      if (reviews.length >= 50) { $("rvErr").textContent = "Tối đa 50 mốc review."; return; }
+      reviews.push({ id: crypto.randomUUID(), date: date, done: false, results: {}, note: "" });
+    }
+    p.reviews = reviews; p.updated_at = stamp();
+    hide("reviewOverlay");
+    markChanged([p.id], pendingPlans);
+  });
+  $("btnRvDelete").addEventListener("click", () => {
+    const p = rvCtx && plans.find((x) => x.id === rvCtx.planId);
+    if (!p) return;
+    hide("reviewOverlay");
+    askConfirm("Xoá mốc review?", "Xoá mốc review này của \"" + p.name + "\"? Kết quả đã nhập ở mốc này cũng mất.", "Xoá", () => {
+      p.reviews = (p.reviews || []).filter((x) => x.id !== rvCtx.reviewId); p.updated_at = stamp(); markChanged([p.id], pendingPlans);
+    });
+  });
   $("qaForm").addEventListener("submit", (ev) => {
     ev.preventDefault();
     const v = PL.validateTask({ title: $("fldQuick").value, due: today(), priority: 2 });
@@ -1319,6 +1784,31 @@ var PL = (function () {
     });
   });
   $("mainView").addEventListener("click", (ev) => {
+    const pt = ev.target.closest("[data-plan]");
+    if (pt) { openPlans(pt.dataset.plan); return; }
+    const rt = ev.target.closest("[data-tagrv]");
+    if (rt) { const [pid, rid] = rt.dataset.tagrv.split("|"); openReview(pid, rid); return; }
+    const po = ev.target.closest("[data-plopen]");
+    if (po) { openPlans(po.dataset.plopen); return; }
+    if (ev.target.closest("[data-plback]")) { openPlans(null); return; }
+    if (ev.target.closest("[data-plnew]")) { editingPlanId = null; cycleFrom = null; fillPlanForm(null, "Kế hoạch mới"); $("fldPlName").focus(); return; }
+    const cp = curPlan();
+    if (cp) {
+      if (ev.target.closest("[data-pledit]")) { editingPlanId = cp.id; cycleFrom = null; fillPlanForm(cp, "Sửa kế hoạch"); return; }
+      const pa = ev.target.closest("[data-padd]");
+      if (pa) { openTask(null, { plan_id: cp.id, phase: pa.dataset.padd }); return; }
+      if (ev.target.closest("[data-rvadd]")) { openReview(cp.id, null); return; }
+      const ro = ev.target.closest("[data-rvopen]");
+      if (ro) { openReview(cp.id, ro.dataset.rvopen); return; }
+      if (ev.target.closest("[data-plclose]")) { cp.status = "done"; cp.updated_at = stamp(); markChanged([cp.id], pendingPlans); return; }
+      if (ev.target.closest("[data-plreopen]")) { cp.status = "active"; cp.updated_at = stamp(); markChanged([cp.id], pendingPlans); return; }
+      if (ev.target.closest("[data-plcycle]")) {
+        editingPlanId = null; cycleFrom = cp.id;
+        fillPlanForm(PL.newCycle(cp, "", stamp()).plan, "Mở vòng mới");
+        $("plErr").textContent = "Nhập ngày cho vòng mới. Lưu xong thì kế hoạch cũ chuyển sang Đã xong.";
+        return;
+      }
+    }
     const tg = ev.target.closest("[data-tagoff],[data-tagev]");
     if (tg) {
       const o = tg.dataset.tagoff && offs.find((x) => x.id === tg.dataset.tagoff), e = tg.dataset.tagev && events.find((x) => x.id === tg.dataset.tagev);
