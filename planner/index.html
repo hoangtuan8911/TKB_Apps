@@ -218,6 +218,7 @@
   .actnote { font-size: 0.85rem; white-space: pre-wrap; overflow-wrap: anywhere; margin: 4px 0; }
   .task .ptag { display: inline-block; font-size: 0.7rem; font-weight: 800; border-radius: 99px; padding: 0 7px; margin-left: 6px; background: #ede9fe; color: #5b21b6; white-space: nowrap; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 2px; }
   .day h4 .tag.rv { background: #fef3c7; color: #92400e; }
+  .day h4 .tag.pm { background: #ede9fe; color: #5b21b6; }
   .mrow { border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; margin: 6px 0; background: #faf5ff; }
   .mrow .two { display: flex; gap: 6px; margin-top: 6px; } .mrow .two > * { flex: 1; min-width: 0; }
   .mrow .top { display: flex; gap: 6px; } .mrow .top select { flex: 0 0 96px; } .mrow .top input { flex: 1; min-width: 0; }
@@ -439,6 +440,7 @@
     <div class="card">
       <h2>Có gì mới</h2>
       <ul>
+        <li><b>1.6.1 (02/01/2027):</b> ngày bắt đầu và kết thúc từng giai đoạn kế hoạch hiện trên lịch (▶️ Bắt đầu, 🏁 Hết), ô tháng có 🎯. Chạm nhãn để mở kế hoạch.</li>
         <li><b>1.6.0 (02/01/2027):</b> thêm <b>🎯 Kế hoạch</b> dài hạn kiểu PDCA: lịch 4 giai đoạn, % theo việc đã xong, chỉ tiêu số và chữ, mốc review hiện trên lịch, mở vòng mới. Việc của kế hoạch hiện trên lịch như việc thường. Đồng bộ 2 máy.</li>
         <li><b>1.5.2 (02/01/2027):</b> kéo xuống ở đầu trang để tải lại (khi mở từ bookmark màn hình chính), bỏ nút ↻.</li>
         <li><b>1.5.1 (01/01/2027):</b> nút Home đổi sang icon ngôi nhà kèm chữ Home cho dễ nhìn.</li>
@@ -505,7 +507,7 @@
         <li><b>%</b>: mỗi giai đoạn = việc xong / số việc (giai đoạn C tính cả mốc review). % cả kế hoạch = tổng việc xong / tổng việc. Qua ngày kết thúc mà chưa 100% thì ghi <b style="color:var(--overdue)">trễ</b> màu đỏ.</li>
         <li><b>＋ Mốc review</b> (giai đoạn C): chọn ngày, mốc hiện trên lịch là <b>🔍 Review</b>. Tới ngày, chạm mốc để nhập kết quả từng chỉ tiêu và nhận xét. Chỉ tiêu số đạt dưới 50% mục tiêu hiện màu đỏ.</li>
         <li><b>A</b>: ghi điều chỉnh trong <b>✎ Sửa</b>. <b>Đóng kế hoạch</b> chuyển sang Đã xong. <b>Mở vòng mới</b> tạo kế hoạch "(vòng 2)" chép mục tiêu và chỉ tiêu (không chép việc), anh nhập ngày mới; kế hoạch cũ chuyển sang Đã xong.</li>
-        <li>Chạm nhãn 🎯 trên lịch để mở kế hoạch. Xoá kế hoạch thì việc của nó vẫn giữ trên lịch như việc thường.</li>
+        <li>Lịch ghi ngày <b>▶️ Bắt đầu</b> và <b>🏁 Hết</b> của từng giai đoạn (ô tháng có 🎯). Chạm nhãn 🎯, ▶️, 🏁 trên lịch để mở kế hoạch. Xoá kế hoạch thì việc của nó vẫn giữ trên lịch như việc thường.</li>
       </ul>
       <h3>Thêm, sửa, xoá</h3>
       <ul>
@@ -953,6 +955,20 @@ var PL = (function () {
     plans.forEach(function (p) { if (!p.deleted) (p.reviews || []).forEach(function (r) { if (r.date === iso) out.push({ plan: p, review: r }); }); });
     return out;
   }
+  // Mốc giai đoạn trên lịch: ngày bắt đầu (kind "s") và kết thúc ("e") của P/D/C/A; cùng 1 ngày thì kind "se". Bỏ kế hoạch đã xoá.
+  function phaseMarksOn(plans, iso) {
+    var out = [];
+    plans.forEach(function (p) {
+      if (p.deleted) return;
+      PHASES.forEach(function (k) {
+        var ph = (p.phases || {})[k];
+        if (!ph) return;
+        var kind = (ph.s === iso ? "s" : "") + (ph.e === iso ? "e" : "");
+        if (kind) out.push({ plan: p, phase: k, kind: kind });
+      });
+    });
+    return out;
+  }
   // Vòng mới: chép tên (thêm "(vòng N)"), mục tiêu, chỉ tiêu; không chép việc, ngày, review. Kế hoạch cũ đóng lại.
   function newCycle(plan, id, stampIso) {
     var c = (plan.cycle || 1) + 1, base = String(plan.name).replace(/ \(vòng \d+\)$/, "");
@@ -993,13 +1009,13 @@ var PL = (function () {
     solarToLunar: solarToLunar, holidaysOn: holidaysOn, weekendOf: weekendOf,
     lunarLabel: lunarLabel, validateDayOff: validateDayOff, daysOffOn: daysOffOn, splitDayOff: splitDayOff, validateEvent: validateEvent, eventsOn: eventsOn, nextEventDate: nextEventDate, listSpecial: listSpecial, ICON_GROUPS: ICON_GROUPS, defaultIcon: defaultIcon,
     PHASES: PHASES, PHASE_NAME: PHASE_NAME, parseNum: parseNum, fmtNum: fmtNum, validatePlan: validatePlan, planRange: planRange, planProgress: planProgress,
-    phaseState: phaseState, metricPct: metricPct, reviewsOn: reviewsOn, newCycle: newCycle, timeline: timeline };
+    phaseState: phaseState, metricPct: metricPct, reviewsOn: reviewsOn, phaseMarksOn: phaseMarksOn, newCycle: newCycle, timeline: timeline };
 })();
 </script>
 
 <script>
 (function () {
-  const APP_VERSION = "1.6.0";
+  const APP_VERSION = "1.6.1";
   let STORE_KEY = "tkb_planner_v1";          // { tasks, pending }; có đuôi __<id tài khoản> (đăng nhập chung)
   const OLD_SESSION_KEY = "tkb_planner_session"; // phiên riêng cũ, chỉ để biết dữ liệu cũ trên máy của ai
   const SSO = window.TKB_SSO;                // đăng nhập chung TKB (tkb-sso.js)
@@ -1175,7 +1191,8 @@ var PL = (function () {
     return hs.map((h) => '<span class="tag' + (h.off ? " off" : "") + '">' + h.icon + " " + esc(h.name) + (h.off && !h.bu ? " · Nghỉ" : "") + "</span>").join("") +
       PL.daysOffOn(offs, d).map((o) => '<span class="tag off tap" data-tagoff="' + o.id + '">' + (o.icon || "🏖️") + " " + esc(o.name) + " · Nghỉ</span>").join("") +
       PL.eventsOn(events, d).map((e) => '<span class="tag ev tap" data-tagev="' + e.id + '">' + e.icon + " " + esc(e.name) + (e.label ? " · " + e.label : "") + "</span>").join("") +
-      PL.reviewsOn(plans, d).map((x) => '<span class="tag rv tap" data-tagrv="' + x.plan.id + "|" + x.review.id + '">🔍 Review: ' + esc(x.plan.name) + "</span>").join("");
+      PL.reviewsOn(plans, d).map((x) => '<span class="tag rv tap" data-tagrv="' + x.plan.id + "|" + x.review.id + '">🔍 Review: ' + esc(x.plan.name) + "</span>").join("") +
+      PL.phaseMarksOn(plans, d).map((x) => '<span class="tag pm tap" data-plan="' + x.plan.id + '">' + (x.kind === "s" ? "▶️ Bắt đầu " : x.kind === "e" ? "🏁 Hết " : "▶️🏁 ") + x.phase + " · " + esc(x.plan.name) + "</span>").join("");
   }
   function lunarFull(d) { const l = PL.solarToLunar(d); return showLunar ? '<span class="lunar">· ' + l.d + "/" + l.m + (l.leap ? " nhuận" : "") + " âm</span>" : ""; }
   function dowName(iso) { return DOW[(PL.parseISO(iso).getDay() + 6) % 7]; }
@@ -1216,7 +1233,7 @@ var PL = (function () {
       $("monthGrid").innerHTML = DOW.map((h, i) => '<div class="mh' + (i === 5 ? " sat" : i === 6 ? " sun" : "") + '">' + (h === "CN" ? "CN" : "T" + h.slice(4)) + "</div>").join("") +
         grid.map((d) => {
           const out = +d.slice(5, 7) !== viewMonth.m, c = cnt[d], hs = PL.holidaysOn(d), evs = PL.eventsOn(events, d);
-          const icons = hs.map((h) => h.icon).concat(PL.daysOffOn(offs, d).map((o) => o.icon || "🏖️"), evs.map((e) => e.icon), PL.reviewsOn(plans, d).map(() => "🔍"));
+          const icons = hs.map((h) => h.icon).concat(PL.daysOffOn(offs, d).map((o) => o.icon || "🏖️"), evs.map((e) => e.icon), PL.reviewsOn(plans, d).map(() => "🔍"), PL.phaseMarksOn(plans, d).length ? ["🎯"] : []);
           const lu = showLunar ? PL.lunarLabel(d) : "";
           return '<button type="button" class="mc' + dayCls(d, hs) + (hs.some((h) => h.off) ? " off" : "") + (out ? " out" : "") + (d === td ? " td" : "") + (d === selDay ? " sel" : "") +
             '" data-day="' + d + '" aria-label="' + PL.formatDate(d) + hs.concat(evs).map((h) => ", " + h.name).join("") + ", " + c.open + ' việc chưa xong"><span class="n">' + (+d.slice(8)) + "</span>" +

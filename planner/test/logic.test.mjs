@@ -425,5 +425,15 @@ test("T36 newCycle: vòng mới chép mục tiêu + chỉ tiêu, không chép vi
   assert.equal(PL.newCycle(Object.assign({}, old, { name: "HSK 1 (vòng 2)", cycle: 2 }), "p10", "x").plan.name, "HSK 1 (vòng 3)");
 });
 
+test("T37 phaseMarksOn: ngày bắt đầu/kết thúc giai đoạn, bỏ kế hoạch đã xoá", () => {
+  const plans = [{ id: "p1", name: "HSK", phases: PH }, { id: "p2", name: "Xoá", deleted: true, phases: PH },
+    { id: "p3", name: "1 ngày", phases: { P: { s: "2027-02-01", e: "2027-02-01" } } }];
+  assert.deepEqual(plain(PL.phaseMarksOn(plans, "2027-01-10").map((x) => x.phase + x.kind)), ["Ds"]);
+  assert.deepEqual(plain(PL.phaseMarksOn(plans, "2027-01-15").map((x) => x.phase + x.kind)), ["Pe"]);
+  assert.deepEqual(plain(PL.phaseMarksOn(plans, "2027-06-15").map((x) => x.plan.id + x.phase + x.kind)), ["p1Ce"]);
+  assert.deepEqual(plain(PL.phaseMarksOn(plans, "2027-02-01").map((x) => x.plan.id + x.phase + x.kind)), ["p3Pse"]);
+  assert.equal(PL.phaseMarksOn(plans, "2027-01-11").length, 0);
+});
+
 console.log(`\n${pass} đạt, ${fail} lỗi`);
 if (fail) process.exit(1);
